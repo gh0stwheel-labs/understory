@@ -217,8 +217,10 @@ def test_no_data_leakage_in_model_payload(monkeypatch):
         assert rows == [
             [m[k] for k in ("m", "timestamp", "role", "reply_to", "text")] for m in item.messages
         ]
-    assert json.dumps(ref["cases"]) not in markers[0][0]["content"]
-    assert json.dumps(ref["cases"]) in markers[1][0]["content"]
+    constraints = json.loads(markers[1][0]["content"].splitlines()[-1])
+    assert constraints == {f"case_{i}": group for i, group in enumerate(ref["cases"], 1)}
+    assert markers[0][0]["content"] == model.PROMPT
+    assert json.dumps(constraints) not in markers[0][0]["content"]
 
 
 def test_irc_preserves_context_edges_self_links_and_unknown_positions():
