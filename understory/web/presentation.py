@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from datetime import datetime
+from fractions import Fraction
 
 NAMES = {
     "mixed": "Переводы и аренда",
@@ -118,6 +119,17 @@ def plural(count: int, one: str, few: str, many: str) -> str:
     return many
 
 
+def percent(n: int, d: int) -> str:
+    """Preserve exact frequencies, including repeating decimal ratios."""
+    if d == 0:
+        return "не определена"
+    whole, remainder = divmod(100 * n, d)
+    if not remainder:
+        return f"{whole} %"
+    part = Fraction(remainder, d)
+    return (f"{whole} " if whole else "") + f"{part} %"
+
+
 def select(query: dict, name: str, length: int, default: int = 0) -> int:
     try:
         index = int(query.get(name, default))
@@ -170,12 +182,12 @@ def _conversation(chat: dict, index: int, focus: int) -> dict:
     }
 
 
-def _evidence(chat: dict, index: int, positions: list[int], case_id: str) -> list[dict]:
-    case_index, case = next((i, c) for i, c in enumerate(chat["cases"]) if c["id"] == case_id)
+def _evidence(chat: dict, index: int, refs: list[dict], case_id: str) -> list[dict]:
+    case_index = next(i for i, c in enumerate(chat["cases"]) if c["id"] == case_id)
     rows = []
-    for m in sorted(set(positions)):
+    for m in sorted({ref["m"] for ref in refs}):
         message = chat["messages"][m - 1]
-        events = [(case_index, event) for event in case["events"] if event["m"] == m]
+        events = [(case_index, ref) for ref in refs if ref["m"] == m]
         rows.append(
             {
                 **message,
@@ -200,20 +212,18 @@ def _finding(result: dict, query: dict, source: str, by_chat: dict) -> dict:
     ep = card["episodes"][which]
     chat_idx = by_chat[ep["conversation_id"]]
     chat = result["chats"][chat_idx]
-    positions = [*ep["positions"], *ep["reminders"]]
-    if card["signal"] == "commitment":
-        positions = [ref["m"] for ref in card["evidence_refs"]]
-    rows = _evidence(chat, chat_idx, positions, ep["case_id"])
+    proof = card["evidence_refs"] if card["signal"] == "commitment" else ep["evidence"]
+    rows = _evidence(chat, chat_idx, proof, ep["case_id"])
     comparison = []
     if refs := card["counterexample"]:
         first = refs[0]
         idx = by_chat[first["conversation_id"]]
-        other_positions = [
-            ref["m"]
+        other_refs = [
+            ref
             for ref in refs
             if ref["conversation_id"] == first["conversation_id"] and ref["case_id"] == first["case_id"]
         ]
-        comparison = _evidence(result["chats"][idx], idx, other_positions, first["case_id"])
+        comparison = _evidence(result["chats"][idx], idx, other_refs, first["case_id"])
     timeline = rows.copy()
     if ep["next_agent"] and ep["next_agent"] != ep["update"]:
         next_agent = chat["messages"][ep["next_agent"] - 1]

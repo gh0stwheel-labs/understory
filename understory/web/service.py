@@ -63,6 +63,7 @@ class Store:
         self.meta = Metadata(os.getenv("DATABASE_URL", "sqlite:///.local/understory.sqlite"))
         self.imports: dict[str, Import] = {}
         self.runs: dict[str, Run] = {}
+        self.reading: dict[str, object] = {}
         self.slot = asyncio.Lock()
 
     def cleanup(self) -> None:
@@ -103,7 +104,8 @@ class Store:
         self.imports[item.id] = item
         return {"id": item.id, "preview": preview, "state": "preview", "expires_at": item.expires_at}
 
-    def create(self, owner: str, data: bytes, kind: str) -> dict:
+    @staticmethod
+    def _parse(data: bytes, kind: str) -> dict:
         from understory.importer import parse
 
         if len(data) > MAX_UPLOAD:
@@ -111,10 +113,26 @@ class Store:
         if kind not in ("csv", "txt", "json"):
             raise HTTPException(415, "Нужен файл CSV, TXT или JSON из Telegram.")
         try:
-            parsed = parse(data, kind)
+            return parse(data, kind)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return self._add(Import(owner, parsed, time() + self.ttl))
+
+    def create(self, owner: str, data: bytes, kind: str) -> dict:
+        return self._add(Import(owner, self._parse(data, kind), time() + self.ttl))
+
+    async def upload(self, owner: str, data: bytes, kind: str) -> dict:
+        """Keep decoding off the event loop. Invalidate late previews on deletion."""
+        if owner in self.reading or len(self.reading) >= self.queue_limit + 1:
+            raise HTTPException(429, "Уже обрабатывается загрузка. Попробуйте позже.")
+        ticket = self.reading[owner] = object()
+        try:
+            parsed = await asyncio.to_thread(self._parse, data, kind)
+            if self.reading.get(owner) is not ticket:
+                raise HTTPException(410, MISSING)
+            return self._add(Import(owner, parsed, time() + self.ttl))
+        finally:
+            if self.reading.get(owner) is ticket:
+                self.reading.pop(owner)
 
     def edit(
         self,
@@ -185,6 +203,8 @@ class Store:
         source = self._source(owner, import_id)
         if source.run_id:
             return self.status(owner, source.run_id)
+        if complete_window and not as_of:
+            raise HTTPException(422, "Для проверки полного окна укажите конец наблюдения.")
         if not source.parsed["chats"]:
             raise HTTPException(422, "После исключений не осталось переписок для анализа.")
         if set(source.parsed["preview"]["participants"]) != set(roles) or not set(roles.values()) <= {
@@ -307,11 +327,13 @@ class Store:
         self._drop(self._source(owner, import_id))
 
     def delete_all(self, owner: str) -> None:
+        self.reading.pop(owner, None)
         for item in list(self.imports.values()):
             if item.owner == owner:
                 self._drop(item)
 
     async def close(self) -> None:
+        self.reading.clear()
         pending = [r.task for r in self.runs.values() if r.task and not r.task.done()]
         for item in list(self.imports.values()):
             self._drop(item)

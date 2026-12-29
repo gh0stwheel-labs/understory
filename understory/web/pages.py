@@ -7,11 +7,13 @@ from fastapi.responses import FileResponse
 from fastapi.templating import Jinja2Templates
 
 from .api import ROOT, snapshot
-from .presentation import build_view, clock, date_time, label, plural
+from .presentation import build_view, clock, date_time, label, percent, plural
 
 pages = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).parents[1] / "templates")
-templates.env.filters.update(clock=clock, date_time=date_time, label=label, plural=plural)
+templates.env.filters.update(
+    clock=clock, date_time=date_time, label=label, plural=plural, percent=percent
+)
 
 
 def _render(request: Request, result: dict, name: str, run: dict | None = None):

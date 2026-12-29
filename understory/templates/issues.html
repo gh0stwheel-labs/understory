@@ -28,7 +28,7 @@
       {% if not deadline %}
       <div class="population">
         <div class="pop-count">{{ pop.n }} <span>из</span> {{ pop.d }}</div>
-        <div>подходящих обращений<br><span class="quiet">{{ pop.episode_count }} {{ pop.episode_count|plural("эпизод","эпизода","эпизодов") }}{% if pop.small_sample %} · малая выборка{% endif %}</span></div>
+        <div>подходящих обращений{% if mining.conversation_count > 1 and (not pop.small_sample or (source == 'finance' and identifier)) %} · {{ pop.n|percent(pop.d) }}{% endif %}<br><span class="quiet">{{ pop.episode_count }} {{ pop.episode_count|plural("эпизод","эпизода","эпизодов") }}{% if pop.small_sample %} · малая выборка{% endif %}</span></div>
       </div>
       {% endif %}
     {% endif %}

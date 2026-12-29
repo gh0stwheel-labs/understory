@@ -20,7 +20,7 @@
   <details class="extra" open>
     <summary>Обещанные сроки {{ icon("chevron") }}</summary>
     {% if t.rate is not none %}
-    <p>В срок ответили {{ t.on_time }} раз из {{ t.on_time + t.late }} наблюдаемых ответов.{% if t.on_time+t.late < 10 %} Малая выборка.{% endif %}</p>
+    <p>В срок ответили {{ t.on_time }} раз из {{ t.on_time + t.late }} наблюдаемых ответов.{% if t.on_time+t.late < 10 %} Малая выборка.{% elif mining.conversation_count > 1 %} Доля — {{ t.on_time|percent(t.on_time + t.late) }}.{% endif %}</p>
     {% else %}<p>Доля ответов в срок не определена. Нет наблюдаемых ответов с вычислимым сроком.</p>{% endif %}
     <p class="fine">Срок прошёл, ответа не видно — {{ t.unobserved }}. Срок впереди — {{ t.pending }}. Нужна проверка — {{ t.review }}. Эти случаи не входят в знаменатель.</p>
     {% for ep in mining.commitments %}
@@ -39,7 +39,7 @@
     <summary>{{ row.signal|label }} · {{ row.process|label }} · {{ 'номер указан сразу' if row.kind == 'first_id' else row.object|label }} · {{ (n ~ ' из ' ~ d) if d else 'нет выборки' }} {{ icon("chevron") }}</summary>
     {% if row.kind == 'first_id' %}<p>Обращений о статусе перевода с ответом — {{ mining.status_ids|length }}. Номер дан сразу — {{ d }}. Запрошен повторно — {{ n }}.</p>
     {% else %}<p>Случаев с предоставлением данных и последующей реакцией оператора — {{ d }}. Затронуто — {{ n }}.</p>{% endif %}
-    <p class="fine">Эпизодов — {{ row.episode_count }}.{% if 0 < d < 10 %} Малая выборка.{% endif %}</p>
+    <p class="fine">Эпизодов — {{ row.episode_count }}.{% if 0 < d < 10 %} Малая выборка.{% elif d >= 10 and mining.conversation_count > 1 %} Доля — {{ n|percent(d) }}.{% endif %}</p>
     {% for key,count in row.excluded_by_reason.items() %}<span class="fine">{{ key|label }} · {{ count }} </span>{% endfor %}
   </details>
   {% endif %}
@@ -57,12 +57,22 @@
   <h2>Трасса запуска</h2>
   <p>{{ result.model }} · промпт {{ result.version }} · правила {{ mining.detector_version }}</p>
   {% if result.model_sha256 %}<p class="hash">SHA-256 · {{ result.model_sha256 }}</p>{% endif %}
+  {% if result.source_sha256 %}<p class="hash">CSV SHA-256 · {{ result.source_sha256 }}</p>{% endif %}
   <div class="trace">
     {% for step in result.trace %}
       <div>
         <strong>{{ step.stage|label }}</strong>
         <span>{{ step.ms|round(3) }} мс</span>
-        <span>{% if step.stage == "extract" %}токены {{ step.input_tokens }} → {{ step.output_tokens }} · повторы {{ step.retries }}{% if step.code %} · {{ step.code|label }}{% endif %}{% endif %}</span>
+        <span>{% if step.stage == "extract" %}токены {{ step.input_tokens }} → {{ step.output_tokens }} · повторы {{ step.retries }}{% if step.code %} · {{ step.code|label }}{% endif %}
+          {% if step.attempts %}
+            <details><summary>Детали вызова {{ icon("chevron") }}</summary>
+              <span class="fine">Контекст · {{ step.context }} · {{ step.server }}</span>
+              {% for attempt in step.attempts %}
+              <small>Вызов {{ loop.index }} · {{ attempt.input_tokens }} → {{ attempt.output_tokens }} · {{ attempt.stop }}{% if attempt.rejection %} · {{ attempt.rejection }}{% endif %}</small>
+              {% endfor %}
+            </details>
+          {% endif %}
+        {% endif %}</span>
       </div>
     {% endfor %}
   </div>

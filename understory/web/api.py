@@ -138,7 +138,7 @@ async def telegram(request: Request, response: Response) -> dict:
 @api.post("/imports")
 async def create(request: Request) -> dict:
     data, kind = await _upload(request)
-    return request.app.state.store.create(request.state.owner, data, kind)
+    return await request.app.state.store.upload(request.state.owner, data, kind)
 
 
 @api.post("/imports/{key}/runs")

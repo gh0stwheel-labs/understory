@@ -216,3 +216,135 @@ def test_telegram_validity_and_freshness(monkeypatch):
     for malformed in (data + "&user=foo", data + "x", signed(now - 301), signed(now + 60), "bogus"):
         with pytest.raises(HTTPException):
             telegram_owner(malformed)
+
+
+def test_large_file_stays_in_memory(client, monkeypatch):
+    import tempfile
+
+    login(client)
+    monkeypatch.setattr(
+        tempfile.SpooledTemporaryFile,
+        "rollover",
+        lambda self: pytest.fail("Unmasked upload touched disk"),
+    )
+    text = ("customer: " + "x" * 3500 + "\n") * 320
+    result = client.post("/imports", files={"file": ("sample.txt", text.encode())})
+    assert result.status_code == 200
+    assert result.json()["preview"]["message_count"] == 320
+
+
+def test_restart_invalidates_old_cookie_and_preview(monkeypatch, tmp_path):
+    origin = "https://testserver"
+    with TestClient(app, base_url=origin) as client:
+        login(client)
+        item = client.post("/imports", json={"text": TEXT}).json()
+        token, csrf = client.cookies, client.headers["X-CSRF-Token"]
+    with TestClient(app, base_url=origin) as client:
+        client.cookies = token
+        client.headers["X-CSRF-Token"] = csrf
+        assert client.post("/imports/" + item["id"] + "/runs", json={}).status_code == 401
+        login(client)
+        assert client.post("/imports/" + item["id"] + "/runs", json={}).status_code == 404
+        with sqlite3.connect(tmp_path / "metadata.sqlite") as db:
+            assert db.execute("SELECT COUNT(*) FROM imports").fetchone()[0] == 0
+
+
+def test_upload_metadata_and_failure_diagnostics_do_not_leak(client, monkeypatch, caplog):
+    async def fail(*args, **kwargs):
+        raise RuntimeError("private-sentinel")
+
+    monkeypatch.setattr(pipeline, "analyze", fail)
+    login(client)
+    imported = client.post("/imports", json={"text": TEXT}).json()
+    start = f"/imports/{imported['id']}/runs"
+    assert client.post(start, json={"as_of": "2026-01-02"}).status_code == 422
+    assert client.post(start, json={"complete_window": True}).status_code == 422
+    run = client.post(start, json={}).json()["id"]
+    status = client.get("/runs/" + run)
+    assert status.json()["state"] == "failed"
+    assert "private-sentinel" not in caplog.text + status.text
+    assert client.get("/runs/" + run + "/report").status_code == 409
+
+
+def test_revision_reuses_exact_prior_catalog_and_cutoff(client, monkeypatch):
+    from test_mining_mixed import mixed
+
+    from understory.web import api
+
+    source = mixed()
+    source["catalog"] = ["transfer_status"]
+    snapshot = _report([source])
+    captured = []
+
+    async def analyze(parsed, previous, **kwargs):
+        captured.append((parsed, previous))
+        return _report([])
+
+    monkeypatch.setattr(api, "snapshot", lambda _: snapshot)
+    monkeypatch.setattr(pipeline, "analyze", analyze)
+    login(client)
+    path = "/revise/demo/mixed"
+    assert (
+        client.post(path, json={"changes": [{"chat": 0, "m": 51, "text": "extra"}]}).status_code == 422
+    )
+    edited = "Проверьте заказ OP-533."
+    response = client.post(path, json={"changes": [{"chat": 0, "m": 1, "text": edited}]})
+    assert response.status_code == 200
+    incoming = captured[0][0]["chats"][0]
+    assert incoming["messages"][0]["text"] == "Проверьте заказ [ORDER_1]."
+    assert incoming["as_of"] == source["as_of"]
+    assert captured[0][1]["chats"][0]["catalog"] == ["transfer_status"]
+    assert source["messages"][0]["text"] != edited
+    assert client.post(path, json={}).status_code == 200
+    assert captured[1][1] is None
+
+
+def test_readiness_and_input_errors(client, monkeypatch):
+    async def offline():
+        return False
+
+    monkeypatch.setattr(pipeline, "ready", offline)
+    assert client.get("/healthz").status_code == 200
+    assert client.get("/readyz").status_code == 503
+    assert client.get("/examples/rental.csv").content == Path("fixtures/rental.csv").read_bytes()
+    assert client.get("/examples/expected.json").status_code == 404
+    assert client.get("/benchmarks/predictions.jsonl").status_code == 404
+    assert client.get("/benchmarks?file=..%2Fprivate").status_code == 404
+    login(client)
+    assert client.post("/imports", files={"file": ("archive.zip", b"not-supported")}).status_code == 415
+    assert client.post("/imports", json={"text": "invalid", "kind": "txt"}).status_code == 422
+    assert client.post("/imports", json={"text": TEXT, "model_path": "file"}).status_code == 422
+
+
+def test_exact_percent_and_unicode_boundaries():
+    from understory.web.presentation import fragments, percent
+
+    assert percent(1, 3) == "33 1/3 %"
+    assert percent(3, 6) == "50 %"
+    assert percent(0, 0) == "не определена"
+    pieces = fragments("🎫 café ☕", [(1, {"start": 0, "end": 5}), (0, {"start": 2, "end": 6})])
+    assert pieces == [("🎫 ", [1]), ("caf", [0, 1]), ("é", [0]), (" ☕", [])]
+
+
+async def test_delete_all_invalidates_in_flight_preview(monkeypatch):
+    import threading
+
+    store = Store()
+    started = threading.Event()
+    finished = threading.Event()
+
+    def delayed(data: bytes, kind: str):
+        started.set()
+        assert finished.wait(5)
+        return Store._parse(data, kind)
+
+    monkeypatch.setattr(store, "_parse", delayed)
+    task = asyncio.create_task(store.upload(OWNER, TEXT.encode(), "txt"))
+    assert await asyncio.to_thread(started.wait, 5)
+    store.delete_all(OWNER)
+    finished.set()
+    with pytest.raises(HTTPException) as exc:
+        await task
+    assert exc.value.status_code == 410
+    assert not store.imports and not store.reading
+    await store.close()
