@@ -242,6 +242,24 @@ def test_no_configuration_or_single_teacher_never_connects(monkeypatch, tmp_path
     assert evaluate("label", tmp_path)["reason"] == "unconfigured"
 
 
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_aliases_without_distinct_weight_hashes_never_reach_an_endpoint(
+    monkeypatch, tmp_path, duplicate
+):
+    seed(tmp_path)
+    first, alias = evaluator(1, "loopback"), evaluator(2, "loopback")
+    alias.update(model_id="different-name", family="second-family", revision="other")
+    if duplicate:
+        alias["weights_sha256"] = first["weights_sha256"]
+    else:
+        del alias["weights_sha256"]
+    monkeypatch.setattr(httpx.Client, "post", lambda *a, **kw: pytest.fail("identity check bypassed"))
+    save(tmp_path / "evaluation.json", encode({"teachers": [first, alias]}))
+    result = evaluate("label", tmp_path)
+    assert result["status"] == "blocked" and result["reason"] == "invalid_config"
+    assert not (tmp_path / "silver.jsonl").exists()
+
+
 def test_actual_model_body_is_an_independent_masked_prefix(monkeypatch, tmp_path):
     item = support()
     item["messages"][0].update(
