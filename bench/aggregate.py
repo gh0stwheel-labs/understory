@@ -149,7 +149,7 @@ def score(item: Row, ref: Row, record: Row) -> dict[str, Totals]:
         result["one_chat"] = discover(ref["cases"], one_chat(item["messages"]), positions, [])
     if "truth_cases" in ref and mode in {"fixed", "product"}:
         counts.update(events(ref["truth_cases"], cases, chat.get("messages", [])))
-    if "episodes" in ref and mode in {"product", "rules"}:
+    if "episodes" in ref and mode in {"product", "fixed", "rules"}:
         counts.update(detectors(ref, cases, mining, valid))
     if (
         valid

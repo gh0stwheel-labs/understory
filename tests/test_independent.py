@@ -308,6 +308,9 @@ def test_import_requires_exact_provenance_and_public_summary_has_no_free_text(tm
     result = evaluate("label", tmp_path)
     assert result["status"] == "ok" and result["repeat"]["positive"] == 1
     silver = read_lines(tmp_path / "silver.jsonl")
+    assert result["binding"]["profile"] == "quick"
+    assert result["binding"]["input_hash"] == digest([item])
+    assert result["binding"]["silver_hash"] == digest(silver)
     assert len(silver[0]["episodes"]) == 2
     assert "Order [ORDER_" not in encode(silver)
     assert all(k not in encode(result) for k in ("hidden-", "Order [ORDER_", "offline-model-"))
@@ -378,6 +381,12 @@ def test_judge_is_blind_and_preserves_null_scores(tmp_path):
     write_lines(tmp_path / "independent" / "imports" / "judge.jsonl", [stamp | {"answer": scores}])
     result = evaluate("judge", tmp_path)
     assert result["status"] == "ok"
+    assert result["binding"] == dict(
+        profile="quick",
+        input_hash=digest([item]),
+        reference_hash=digest([ref]),
+        prediction_hash=digest([digest(record)]),
+    )
     assert result["measurability"]["unknown"] == result["correctness"]["zero"] == 1
     assert result["actionability"]["two"] == 1
     assert "local only" not in encode(result)

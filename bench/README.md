@@ -23,7 +23,7 @@ make models
 make server
 ```
 
-In another terminal run the following sequence. Use one llama-server slot. Avoid simultaneous web or CLI analysis while timing.
+In another terminal run the following sequence from the same working directory. The runner reads the GGUF path and slot count from the server. It requires exactly one slot and a file visible at that path with the registered SHA-256. Avoid simultaneous web or CLI analysis while timing.
 
 ```sh
 make bench-dev
@@ -55,7 +55,7 @@ The primary full target is 700 histories. The extra 24 SGD mixtures and six stre
 | Pass | Visible to the model | What the scorer observes |
 | --- | --- | --- |
 | Discovery | Masked chronological turns, local reply positions, empty catalog | Pair, exact case and membership overlap |
-| Fixed cases | Same turns, plus sets of positions only | Events, shared turns, quotes and literal deadlines. Any changed membership invalidates the answer. |
+| Fixed cases | Same turns, plus sets of positions only | Events, shared turns, quotes, literal deadlines and downstream detector outcomes. Any changed membership invalidates the answer. |
 | Rules | No model call | Independent scenario events versus deterministic episodes and denominator counts |
 | End to end | Reuses the discovery response | Episodes, urgent queue, evidence audit and control populations |
 
@@ -68,8 +68,9 @@ Only synthetic stories support all four passes. The fixed and product calls each
 3. `runner.py` checks the hashes. It passes only local turns to the product. The scorer-only ID, split, template, filters, origins, expected events and predictions from other models never enter the prompt. Synthetic labels are visible only to the fixed-membership and rules controls within their explicitly defined scope. Product inference always starts with an empty catalog. The fixture runs use the normal accumulating catalog separately.
 4. `run.json` records commit, runtime, hardware, server version, context, weight hash, source and configuration hashes, start, progress and cold-start latency where available. `predictions.jsonl` appends each finished mode, elapsed time, trace, validation outcome and cache key. Every report recomputes scores from these records without inference. Keep the model file mounted where the host runner can hash it.
 5. Quick is a strict subset of full with identical sample IDs. A key covers the inputs, references, mode and configured system. Existing common observations are reused before generating missing predictions. The independent rules pass runs before new model calls. Failed validations are recorded once. No best-of-N selection is used. An interrupted process resumes on the missing keys. A server outage leaves the interrupted key unscored. Never run concurrent writers to one workspace.
-6. The first run of a different dev configuration archives the prior local records and publishes its dev report. Test settings are locked. After reviewing test outputs, treat every seen ID as reviewed. If a changed configuration is necessary, archive the entire old local workspace and label any subsequent measurement on the seen IDs separately. A clean rerun of the same corpus is not a new holdout.
+6. The first run of a different dev configuration archives the prior local records. The old report is built automatically only when scorers and detectors still match. Publish before editing those files. Reports replay the baselines and refuse a different detector or scorer revision. Test settings are locked. After reviewing test outputs, treat every seen ID as reviewed. If a changed configuration is necessary, archive the entire old local workspace and label any subsequent measurement on the seen IDs separately. A clean rerun of the same corpus is not a new holdout.
 7. The implementation checks exact equality after deterministic normalization and declared grouping constraints. Arbitrary semantic paraphrases cannot be proven absent. Seen fixture examples and the dev split are explicitly non-independent.
+8. Teacher and judge summaries are bound to the profile, inputs and references. Teachers also bind the silver rows and the judge binds the exact prediction file contents after JSON normalization. After extending a partial run, repeat the judge step for that profile. An incompatible summary is excluded.
 
 ## Counting conventions
 

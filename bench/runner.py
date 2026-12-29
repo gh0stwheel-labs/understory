@@ -57,17 +57,15 @@ def model_details() -> Row:
     client = build_opener(ProxyHandler({}))
     with client.open(endpoint() + "/props", timeout=8) as response:
         props = json.load(response)
-    weights = Path(os.getenv("MODEL_PATH", ".local/qwen.gguf"))
+    # A different GGUF on disk says nothing about the weights served by this process.
     path = props.get("model_path")
-    sha = (
-        checksum(Path(path))
-        if path and Path(path).is_file()
-        else checksum(weights)
-        if weights.is_file()
-        else None
-    )
-    if sha and sha != MODEL_SHA:
+    if not isinstance(path, str) or not Path(path).is_file():
+        raise ValueError("unverified_model_path")
+    sha = checksum(Path(path))
+    if sha != MODEL_SHA:
         raise ValueError("unregistered_model")
+    if props.get("total_slots") != 1:
+        raise ValueError("unsupported_slots")
     return dict(
         model=MODEL,
         version=VERSION,
@@ -80,6 +78,24 @@ def model_details() -> Row:
     )
 
 
+SCORING_FILES = (
+    "understory/mining/*.py",
+    "bench/objects.json",
+    "bench/plan.json",
+    "bench/common.py",
+    "bench/scoring.py",
+    "bench/baselines.py",
+    "bench/aggregate.py",
+)
+
+
+def scoring_matches(frozen: Row) -> bool:
+    """Baselines are re-mined at report time and must use the original detector."""
+    paths = {str(p) for pattern in SCORING_FILES for p in Path().glob(pattern)}
+    saved = {name for name in frozen if any(Path(name).match(p) for p in SCORING_FILES)}
+    return saved == paths and all(frozen[p] == checksum(Path(p)) for p in paths)
+
+
 def source_hashes() -> Row:
     files = sorted(
         p
@@ -89,14 +105,10 @@ def source_hashes() -> Row:
             "understory/wire.py",
             "understory/validation.py",
             "understory/pipeline.py",
-            "understory/mining/*.py",
+            *SCORING_FILES,
             "configs/*.json",
             "prompts/*.txt",
-            "bench/objects.json",
             "bench/runner.py",
-            "bench/scoring.py",
-            "bench/baselines.py",
-            "bench/aggregate.py",
             "uv.lock",
         )
         for p in Path().glob(pattern)
@@ -200,10 +212,12 @@ def freeze(root: Path, manifest: Row, profile: str, model: Row | None) -> Row:
     if old.get("config_hash") != marker and existing:
         if profile in {"quick", "full"}:
             raise ValueError("frozen_configuration_changed_archive_and_mark_reviewed_before_rerunning")
-        if profile == "dev":
+        if profile == "dev" and scoring_matches(old["config"]["files"]):
             from .report import publish
 
-            publish("dev")
+            publish("dev", latest=False)
+        elif profile == "dev":
+            print("Scoring code changed. Preserving raw dev results without replay.")
         archive = root / old["config_hash"]
         archive.mkdir(exist_ok=True)
         for file in ("predictions.jsonl", "run.json"):
@@ -240,7 +254,8 @@ async def run(profile: str, limit: int | None = None) -> int:
         try:
             model = await asyncio.to_thread(model_details)
         except (OSError, KeyError, ValueError) as error:
-            code = "unregistered_model" if str(error) == "unregistered_model" else "model_unavailable"
+            reasons = {"unregistered_model", "unverified_model_path", "unsupported_slots"}
+            code = str(error) if str(error) in reasons else "model_unavailable"
             path = root / "run.json"
             save(
                 path if not path.exists() else root / "blocked.json",

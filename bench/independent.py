@@ -537,9 +537,13 @@ def _verify_source(item: Row, chat: Row) -> None:
 
 
 def _judge(
-    root: Path, model: Evaluator, folder: Path, inputs: list[Row], references: dict[str, Row]
+    root: Path,
+    model: Evaluator,
+    folder: Path,
+    inputs: list[Row],
+    references: dict[str, Row],
+    records: list[Row],
 ) -> Row:
-    records = read_lines(folder / "predictions.jsonl")
     if not records:
         return _summary("not_run", "missing_predictions")
     config_hash = json.loads((folder / "run.json").read_text())["config_hash"]
@@ -612,10 +616,16 @@ def _evaluate(root: Path, command: str, profile: str) -> Row:
     require(set(refs) == {item["sample_id"] for item in inputs})
     if any(ref["slice"] in SUPPORT for ref in refs.values()):
         require(manifest["sources"]["twcs"]["status"] == "ok")
+    binding = {k: manifest[k] for k in ("profile", "input_hash", "reference_hash")}
     if command == "label":
-        return _label(root, config, inputs, refs)
-    assert config.judge
-    return _judge(root, config.judge, folder, inputs, refs)
+        result = _label(root, config, inputs, refs)
+        binding["silver_hash"] = digest(read_lines(root / "silver.jsonl"))
+    else:
+        assert config.judge
+        records = read_lines(folder / "predictions.jsonl")
+        binding["prediction_hash"] = digest([digest(row) for row in records])
+        result = _judge(root, config.judge, folder, inputs, refs, records)
+    return result | {"binding": binding}
 
 
 def evaluate(command: str, root: Path = ROOT, profile: str | None = None) -> Row:

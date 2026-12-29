@@ -14,7 +14,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from .aggregate import aggregate
 from .common import ROOT, Row, checksum, digest, encode, read_lines, save
 from .prepare import targets
-from .runner import cache_key, load_set
+from .runner import cache_key, load_set, scoring_matches
 
 REGRESSION = set(
     """
@@ -87,7 +87,7 @@ def numbers(row: Row, keys: set[str]) -> Row:
     }
 
 
-def optional(name: str, source_hashes: Row | None = None) -> Row:
+def optional(name: str, source_hashes: Row | None = None, *, binding: Row | None = None) -> Row:
     path = ROOT / (name + ".json")
     defaults = {"label": "blocked", "judge": "not_run", "regression": "not_run"}
     if not path.exists():
@@ -100,6 +100,9 @@ def optional(name: str, source_hashes: Row | None = None) -> Row:
     status, reason = raw.get("status"), raw.get("reason")
     if status not in STATUSES or reason not in REASONS:
         raise ValueError("unexpected_annotation_state")
+    if binding is not None and reason not in {"unconfigured", "invalid_config"}:
+        if raw.get("binding") != binding:
+            return dict(status=defaults[name], reason="configuration_mismatch")
     result = dict(status=status, reason=reason, **numbers(raw, {"selected", "processed"}))
     for key in (TEACHER if name == "label" else JUDGE) & raw.keys():
         result[key] = numbers(raw[key], TEACHER_FIELDS if name == "label" else JUDGE_FIELDS)
@@ -193,7 +196,8 @@ def public_manifest(raw: Row, run: Row, profile: str) -> Row:
         updated_at=iso(run.get("updated_at")),
         status=run.get("status") if run.get("status") in STATUSES else "partial",
         reason=run.get("reason")
-        if run.get("reason") in {"unregistered_model", "model_unavailable"}
+        if run.get("reason")
+        in {"unregistered_model", "unverified_model_path", "unsupported_slots", "model_unavailable"}
         else None,
         config_hash=marker,
         input_hash=validated(raw["input_hash"], sha),
@@ -314,6 +318,9 @@ def publish(profile: str | None = None, *, latest: bool = True) -> Path:
     run = json.loads((root / "run.json").read_text())
     manifest = public_manifest(raw, run, profile)
     records = read_lines(root / "predictions.jsonl")
+    files = run.get("config", {}).get("files", {})
+    if records and not scoring_matches(files):
+        raise ValueError("scoring_changed_check_out_the_recorded_commit_before_replay")
     lookup = {item["sample_id"]: item for item in inputs}
     for row in records:
         key = row["sample_id"]
@@ -321,13 +328,18 @@ def publish(profile: str | None = None, *, latest: bool = True) -> Path:
             lookup[key], refs[key], row["mode"], run["config_hash"]
         ):
             raise ValueError("stale_prediction")
+    bindings = {k: raw[k] for k in ("profile", "input_hash", "reference_hash")}
+    labels = read_lines(ROOT / "silver.jsonl")
     optional_results = {
-        name: optional(name, run.get("config", {}).get("files", {}))
-        for name in ("label", "judge", "regression")
+        "label": optional("label", binding=bindings | dict(silver_hash=digest(labels))),
+        "judge": optional(
+            "judge", binding=bindings | dict(prediction_hash=digest([digest(row) for row in records]))
+        ),
+        "regression": optional("regression", files),
     }
     silver = [
         r
-        for r in read_lines(ROOT / "silver.jsonl")
+        for r in labels
         if optional_results["label"]["status"] in {"ok", "partial"}
         and r["sample_id"] in lookup
         and r.get("input_hash") == digest(lookup[r["sample_id"]])
