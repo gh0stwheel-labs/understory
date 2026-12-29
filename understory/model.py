@@ -9,14 +9,15 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .validation import SCHEMA, THREAD_SCHEMA, Invalid, validate
+from .validation import THREAD_SCHEMA, Invalid, validate
+from .wire import grammar, unpack
 
 MODEL = "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL"
 MODEL_SHA = "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd"
 CONFIG = json.loads(Path("configs/demo.json").read_text())
-PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v2.txt").read_text()
+PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v4.txt").read_text()
 IRC_PROMPT = Path("prompts/irc.txt").read_text()
-VERSION = "v2-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
+VERSION = "v4-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
 
 
 def endpoint() -> str:
@@ -63,7 +64,9 @@ def request_messages(
     ]
 
 
-async def _generate(client: httpx.AsyncClient, request: list[dict], schema: dict, stats: dict) -> str:
+async def _generate(
+    client: httpx.AsyncClient, request: list[dict], constraints: dict, stats: dict
+) -> str:
     async def post(path: str, **payload) -> dict:
         return (await client.post(path, json=payload)).raise_for_status().json()
 
@@ -78,7 +81,7 @@ async def _generate(client: httpx.AsyncClient, request: list[dict], schema: dict
     result = await post(
         "/completion",
         prompt=tokens,
-        json_schema=schema,
+        **constraints,
         n_predict=reserve,
         temperature=0,
         seed=42,
@@ -111,6 +114,7 @@ async def extract(
         stage="extract", input_tokens=0, output_tokens=0, retries=0, invalid_json=0, attempts=[], ms=0.0
     )
     trace.append(stats)
+    constraints = {"json_schema": THREAD_SCHEMA} if irc else {"grammar": grammar(messages)}
     reason = ""
     for attempt in range(CONFIG["schema_retries"] + 1):
         request = request_messages(messages, catalog, fixed, irc, reason)
@@ -120,7 +124,7 @@ async def extract(
         start = perf_counter()
         try:
             try:
-                raw = await _generate(client, request, THREAD_SCHEMA if irc else SCHEMA, stats)
+                raw = await _generate(client, request, constraints, stats)
             except (httpx.HTTPError, KeyError, TypeError, json.JSONDecodeError) as exc:
                 stats["code"] = "model_unavailable"
                 raise Invalid("model_unavailable") from exc
@@ -133,7 +137,9 @@ async def extract(
                 except (ValueError, RecursionError) as exc:
                     stats["invalid_json"] += 1
                     raise Invalid("invalid_json") from exc
-                output = validate(data, messages, irc=irc, fixed=fixed)
+                output = validate(
+                    data if irc else unpack(data, len(messages)), messages, irc=irc, fixed=fixed
+                )
                 stats["code"] = "ok"
                 return output
             finally:

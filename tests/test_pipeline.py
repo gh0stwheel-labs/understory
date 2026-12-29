@@ -1,0 +1,149 @@
+import json
+from copy import deepcopy
+
+import httpx
+import pytest
+
+from understory import model
+from understory.importer import parse
+from understory.pipeline import analyze
+from understory.telemetry import record
+from understory.validation import Invalid, validate
+from understory.wire import unpack
+
+
+def wire(quote="A sensitive phrase"):
+    return dict(
+        cases=[dict(id="B", process="shipping", goal="Ship", status="resolved", status_evidence=[1])],
+        turns=[[1, [["B", "provide", "address", "B", quote, ""]]]],
+        redactions=[],
+    )
+
+
+def test_overlap_projection_and_status_downgrade():
+    data = wire()
+    data["redactions"] = [dict(m=1, quote=s, kind="name") for s in ("A sensitive", "sensitive ph")]
+    result = validate(unpack(data, 1), [dict(m=1, role="customer", text="prefix A sensitive phrase.")])
+    event = result["cases"][0]["events"][0]
+    assert result["cases"][0]["status"] == "unknown"
+    assert result["messages"][0]["text"] == "prefix [PII]rase."
+    assert event["quote"] == "[PII]rase"
+    assert (event["start"], event["end"]) == (7, 16)
+
+
+def test_ambiguous_quote_highlights_whole_message():
+    result = validate(unpack(wire("AB"), 1), [dict(m=1, role="customer", text="AB twice AB")])
+    event = result["cases"][0]["events"][0]
+    assert event["ambiguous"] and event["quote"] == "AB twice AB"
+
+
+def test_boundary_and_corrupt_event():
+    msg = [dict(m=1, role="customer", text="ABC")]
+    for quote, expected in (("X", "quote_not_verbatim"), ("ABC", "invalid_speaker")):
+        data = unpack(wire(quote), 1)
+        data["cases"][0]["events"][0]["act"] = "promise_update"
+        with pytest.raises(Invalid, match=expected):
+            validate(data, msg)
+    with pytest.raises(Invalid, match="fixed_membership_changed"):
+        validate(unpack(wire("ABC"), 1), msg, fixed=[[1, 2]])
+
+
+def install_server(monkeypatch, answers: list, ctx=16384):
+    bodies = []
+
+    def handler(req):
+        data = json.loads(req.content) if req.content else {}
+        bodies.append((req.url.path, data))
+        if req.url.path == "/props":
+            reply = {"default_generation_settings": {"n_ctx": ctx}}
+        elif req.url.path == "/apply-template":
+            reply = {"prompt": json.dumps(data)}
+        elif req.url.path == "/tokenize":
+            reply = {"tokens": [1, 2, 3]}
+        else:
+            answer = answers.pop(0)
+            reply = {
+                "content": answer if isinstance(answer, str) else json.dumps(answer),
+                "tokens_predicted": 12,
+                "stop_type": "eos",
+                "timings": {},
+            }
+        return httpx.Response(200, json=reply)
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
+    )
+    return bodies
+
+
+async def test_actual_llama_body_and_retry(monkeypatch):
+    bodies = install_server(monkeypatch, ["invalid", wire()])
+    parsed = parse(
+        b"conversation_id,message_id,role,text\nprivate17,secret18,customer,A sensitive phrase", "csv"
+    )
+    parsed["chats"][0].update(gold="NO_GOLD", scenario="NO_SCENARIO", expected="NO_EXPECTED")
+    result = await analyze(parsed)
+    assert not result["errors"]
+    all_requests = str(bodies)
+    for value in ("private17", "secret18", "NO_GOLD", "NO_SCENARIO", "NO_EXPECTED"):
+        assert value not in all_requests
+    assert [b["cache_prompt"] for k, b in bodies if k == "/completion"] == [False, False]
+    trace = next(t for t in result["trace"] if t["stage"] == "extract")
+    assert (trace["invalid_json"], trace["retries"], trace["input_tokens"], trace["output_tokens"]) == (
+        1,
+        1,
+        6,
+        24,
+    )
+
+
+async def test_excluded_chat_never_enters_metrics(monkeypatch):
+    install_server(monkeypatch, [wire("bad"), wire("bad"), wire()])
+    result = await analyze(parse(b"customer: A\n---\ncustomer: A sensitive phrase", "txt"))
+    assert result["errors"] == [{"id": "1", "code": "quote_not_verbatim"}]
+    assert result["mining"]["conversation_count"] == 1 and result["chats"][0]["catalog"] == []
+
+
+async def test_long_history_no_slicing(monkeypatch):
+    bodies = install_server(monkeypatch, [], ctx=8194)
+    result = await analyze(parse(b"customer: A", "txt"))
+    assert result["errors"][0]["code"] == "context_limit"
+    assert "/completion" not in [path for path, _ in bodies]
+
+
+async def test_edit_reuses_only_same_import_and_same_catalog(monkeypatch):
+    bodies = install_server(monkeypatch, [wire("A"), wire("B"), wire("Z")])
+    parsed = parse(b"customer: A\n---\ncustomer: B", "txt")
+    old = await analyze(parsed)
+    changed = deepcopy(parsed)
+    changed["chats"][0]["messages"][0]["text"] = "Z"
+    new = await analyze(changed, previous=old)
+    assert new["chats"][1] == old["chats"][1]
+    assert new["chats"][0]["catalog"] == old["chats"][0]["catalog"] == []
+    assert sum(k == "/completion" for k, _ in bodies) == 3
+
+
+def test_local_only(monkeypatch):
+    monkeypatch.setenv("LLAMA_URL", "https://example.com")
+    with pytest.raises(ValueError):
+        model.endpoint()
+
+
+def test_telemetry_excludes_free_text(caplog, monkeypatch):
+    monkeypatch.delenv("UNDERSTORY_LANGFUSE", raising=False)
+    caplog.set_level("INFO")
+    record(
+        [
+            {
+                "stage": "extract",
+                "ms": "CANARY",
+                "input_hash": "CANARY",
+                "attempts": ["CANARY"],
+                "input_tokens": 25,
+            }
+        ],
+        1,
+        0,
+    )
+    assert "CANARY" not in caplog.text and "input_tokens" in caplog.text
