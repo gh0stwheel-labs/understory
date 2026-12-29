@@ -1,0 +1,3 @@
+{"codes":["merge","case_fp","case_fn","event_fp","event_fn","due_fn","commitment_fn"],"commitment":{"fn":1,"fp":0},"expected_groups":2,"language":"ru","length":6,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["unknown_case"],"expected_groups":2,"language":"ru","length":6,"mode":"fixed","predicted_groups":null,"slice":"synthetic"}
+{"codes":["merge","case_fp","case_fn","event_fp","event_fn","due_fn","commitment_fn"],"commitment":{"fn":1,"fp":0},"expected_groups":2,"language":"en","length":6,"mode":"product","predicted_groups":1,"slice":"synthetic"}
