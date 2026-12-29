@@ -179,7 +179,7 @@ if (editor) {
   });
   action("ask-time", () => {
     select.value = "0";
-    chats[0][1][2] = "Добрый день! Подскажите, пожалуйста, время операции.";
+    chats[0][1][2] = "Добрый день! Подскажите, пожалуйста, время перевода.";
     render();
     fields.querySelectorAll("textarea")[1].focus();
   });

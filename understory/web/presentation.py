@@ -41,6 +41,21 @@ LABELS = {
     "license_possession": "Наличие прав",
     "rental_payment": "Оплата аренды",
     "car_rental": "Прокат автомобиля",
+    "booking": "Бронирование",
+    "booking_1": "Бронирование",
+    "availability": "Наличие",
+    "order_type": "Тип заявки",
+    "date_pickup": "Дата получения",
+    "cash_pickup_in_foreign_country": "Наличные за границей",
+    "cash_pickup_in_foreign_country_1": "Наличные за границей",
+    "rental_payment_setup": "Оформление оплаты аренды",
+    "rental_payment_setup_1": "Оформление оплаты аренды",
+    "transfer_status_check": "Проверка статуса перевода",
+    "transfer_receipt": "Чек перевода",
+    "rental_receipt": "Чек аренды",
+    "invoice_link": "Ссылка на счёт",
+    "invoice_details": "Состав счёта",
+    "amount_inclusive": "Итоговая сумма",
     "rent": "Аренда",
     "request": "Запрос",
     "provide": "Предоставление",
@@ -79,6 +94,16 @@ LABELS = {
     "invalid_json": "Модель вернула некорректный JSON",
     "schema": "Не пройдена проверка структуры ответа",
     "quote_not_verbatim": "Цитата не найдена в исходной реплике",
+    "deadline_outside_evidence": "В цитате нет указанного срока",
+    "deadline_not_verbatim": "Не удалось подтвердить срок после маскирования",
+    "unknown_case": "Событие ссылается на отсутствующее обращение",
+    "invalid_speaker": "Действие не соответствует роли автора",
+    "invalid_redaction": "Не подтверждён фрагмент для маскирования",
+    "duplicate_case_id": "Модель повторила номер обращения",
+    "status_outside_case": "Свидетельство статуса относится к другой теме",
+    "position_out_of_range": "Указано отсутствующее сообщение",
+    "duplicate_positions": "Позиция сообщения продублирована",
+    "process_conflict": "Описание процесса противоречиво",
     "uncovered": "Часть сообщений не распределена моделью",
     "unknown_subject": "Объект не установлен",
     "unknown_time": "Время неизвестно",
@@ -105,6 +130,10 @@ LABELS = {
 
 def label(value: str) -> str:
     return LABELS.get(value, value if " " in value else value.replace("_", " "))
+
+
+def step_label(value: str) -> str:
+    return " + ".join(" · ".join(map(label, step.split(":"))) for step in value.split("+"))
 
 
 def run_time(value: str) -> str:

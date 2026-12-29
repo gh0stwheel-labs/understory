@@ -58,7 +58,7 @@
     <div class="heading"><h2 id="editor-title">Изменить переписку</h2><button class="plain" data-close aria-label="Закрыть">{{ icon("x") }}</button></div>
     <p>При правке пересчитаются изменённые чаты и общие показатели. Без правок модель разберёт весь пример заново.</p>
     {% if result.errors %}<p class="warning">Здесь доступны только чаты, прошедшие проверку. Для повторного анализа всего файла загрузите его заново.</p>{% endif %}
-    {% if source == 'finance' %}
+    {% if source == 'finance' and result.chats[0].id == 'C01' and ', заявка [ORDER_1]' in result.chats[0].messages[0].text %}
     <div class="buttons"><button class="btn" id="remove-number">Убрать номер из начала</button><button class="btn" id="ask-time">Спросить время вместо номера</button></div>
     {% endif %}
     <p class="fine">Используйте только обезличенный текст. Маскирование неполное.</p>
