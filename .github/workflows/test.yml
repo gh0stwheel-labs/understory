@@ -1,0 +1,16 @@
+name: offline-checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.7.13"
+      - run: make setup
+      - run: make lint test bench-smoke
+        env:
+          UV_OFFLINE: "1"
