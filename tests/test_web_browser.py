@@ -56,7 +56,9 @@ def test_browser(origin, width):
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
-        page = browser.new_page(viewport={"width": width, "height": 820}, is_mobile=width == 360)
+        page = browser.new_page(
+            viewport={"width": width, "height": 640 if width == 360 else 820}, is_mobile=width == 360
+        )
         page.set_default_timeout(5000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -70,7 +72,7 @@ def test_browser(origin, width):
         page.goto(origin)
         check("overview")
         cta = page.get_by_text("Открыть обращение")
-        expect(cta).to_be_in_viewport()
+        expect(cta).to_be_in_viewport(ratio=1)
         cta.click()
         expect(page.locator("#m49")).to_be_in_viewport()
         check("proof")
