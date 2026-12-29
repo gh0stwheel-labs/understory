@@ -1,0 +1,7 @@
+{
+  "order_id": ["order_id", "transaction_id", "reference_number", "order_number", "transfer_id", "ticket_number", "request_id"],
+  "receipt": ["receipt", "transaction_receipt", "payment_receipt", "receipt_photo"],
+  "date": ["date", "order_date", "submission_date"],
+  "price": ["price", "installation_price", "installation_cost", "cost"],
+  "status": ["status", "order_status", "transfer_status", "status_update", "parcel_status", "repair_status", "refund_status", "booking_status"]
+}
