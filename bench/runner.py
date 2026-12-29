@@ -86,6 +86,7 @@ def source_hashes() -> Row:
         for pattern in (
             "understory/importer.py",
             "understory/model.py",
+            "understory/wire.py",
             "understory/validation.py",
             "understory/pipeline.py",
             "understory/mining/*.py",
