@@ -1,0 +1,325 @@
+{
+  "cases": [
+    {
+      "id": "A",
+      "process": "transfer_status",
+      "goal": "Уточнить статус перевода",
+      "messages": [
+        1,
+        2,
+        3,
+        7,
+        9,
+        18,
+        19,
+        20
+      ],
+      "events": [
+        {
+          "m": 1,
+          "act": "provide",
+          "object": "order_id",
+          "subject": "A",
+          "quote": "TT-101",
+          "due_text": ""
+        },
+        {
+          "m": 2,
+          "act": "request",
+          "object": "order_id",
+          "subject": "A",
+          "quote": "номер заявки",
+          "due_text": ""
+        },
+        {
+          "m": 3,
+          "act": "provide",
+          "object": "order_id",
+          "subject": "A",
+          "quote": "TT-101",
+          "due_text": ""
+        },
+        {
+          "m": 7,
+          "act": "update",
+          "object": "status",
+          "subject": "A",
+          "quote": "По переводу вижу задержку.",
+          "due_text": ""
+        },
+        {
+          "m": 9,
+          "act": "promise_update",
+          "object": "status",
+          "subject": "A",
+          "quote": "до 10:30 сегодня",
+          "due_text": "до 10:30 сегодня"
+        },
+        {
+          "m": 18,
+          "act": "reminder",
+          "object": "status",
+          "subject": "A",
+          "quote": "Есть новости по TT-101?",
+          "due_text": ""
+        },
+        {
+          "m": 19,
+          "act": "update",
+          "object": "status",
+          "subject": "A",
+          "quote": "банк подтвердил зачисление",
+          "due_text": ""
+        },
+        {
+          "m": 20,
+          "act": "report_resolution",
+          "object": "status",
+          "subject": "A",
+          "quote": "Деньги пришли",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        20
+      ]
+    },
+    {
+      "id": "B",
+      "process": "rent",
+      "goal": "Оплата аренды",
+      "messages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "events": [
+        {
+          "m": 7,
+          "act": "request",
+          "object": "amount",
+          "subject": "B",
+          "quote": "По аренде уточните сумму в батах.",
+          "due_text": ""
+        },
+        {
+          "m": 8,
+          "act": "provide",
+          "object": "amount",
+          "subject": "B",
+          "quote": "18 тысяч бат",
+          "due_text": ""
+        },
+        {
+          "m": 10,
+          "act": "confirm",
+          "object": "period",
+          "subject": "B",
+          "quote": "Счёт за один месяц?",
+          "due_text": ""
+        },
+        {
+          "m": 21,
+          "act": "update",
+          "object": "status",
+          "subject": "B",
+          "quote": "Аренду оплатили",
+          "due_text": ""
+        },
+        {
+          "m": 25,
+          "act": "report_resolution",
+          "object": "status",
+          "subject": "B",
+          "quote": "Получатель подтвердил оплату аренды.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        25
+      ]
+    },
+    {
+      "id": "C",
+      "process": "transfer_status",
+      "goal": "Уточнить статус перевода",
+      "messages": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "events": [
+        {
+          "m": 28,
+          "act": "request",
+          "object": "order_id",
+          "subject": "C",
+          "quote": "Какой номер операции?",
+          "due_text": ""
+        },
+        {
+          "m": 29,
+          "act": "provide",
+          "object": "order_id",
+          "subject": "C",
+          "quote": "TT-202",
+          "due_text": ""
+        },
+        {
+          "m": 30,
+          "act": "confirm",
+          "object": "order_id",
+          "subject": "C",
+          "quote": "Верно, что это заявка TT-202?",
+          "due_text": ""
+        },
+        {
+          "m": 32,
+          "act": "promise_update",
+          "object": "status",
+          "subject": "C",
+          "quote": "до 09:30 сегодня",
+          "due_text": "до 09:30 сегодня"
+        },
+        {
+          "m": 34,
+          "act": "update",
+          "object": "status",
+          "subject": "C",
+          "quote": "деньги отправлены в банк",
+          "due_text": ""
+        },
+        {
+          "m": 35,
+          "act": "report_resolution",
+          "object": "status",
+          "subject": "C",
+          "quote": "Вижу зачисление по TT-202.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "D",
+      "process": "transfer_status",
+      "goal": "Уточнить статус перевода",
+      "messages": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "events": [
+        {
+          "m": 37,
+          "act": "provide",
+          "object": "order_id",
+          "subject": "D",
+          "quote": "TT-303",
+          "due_text": ""
+        },
+        {
+          "m": 42,
+          "act": "request",
+          "object": "receipt",
+          "subject": "D",
+          "quote": "Нужен чек отправки.",
+          "due_text": ""
+        },
+        {
+          "m": 43,
+          "act": "provide",
+          "object": "receipt",
+          "subject": "D",
+          "quote": "Выслал чек.",
+          "due_text": ""
+        },
+        {
+          "m": 44,
+          "act": "reject",
+          "object": "receipt",
+          "subject": "D",
+          "quote": "дата обрезана",
+          "due_text": ""
+        },
+        {
+          "m": 45,
+          "act": "request",
+          "object": "receipt",
+          "subject": "D",
+          "quote": "Пришлите, пожалуйста, чек целиком с датой.",
+          "due_text": ""
+        },
+        {
+          "m": 46,
+          "act": "provide",
+          "object": "receipt",
+          "subject": "D",
+          "quote": "Вот полный чек.",
+          "due_text": ""
+        },
+        {
+          "m": 49,
+          "act": "promise_update",
+          "object": "status",
+          "subject": "D",
+          "quote": "до 14:00 сегодня",
+          "due_text": "до 14:00 сегодня"
+        },
+        {
+          "m": 50,
+          "act": "reminder",
+          "object": "status",
+          "subject": "D",
+          "quote": "По TT-303 всё ещё жду ответа.",
+          "due_text": ""
+        }
+      ],
+      "status": "waiting_agent",
+      "status_evidence": [
+        50
+      ]
+    }
+  ],
+  "unassigned": [],
+  "redactions": []
+}

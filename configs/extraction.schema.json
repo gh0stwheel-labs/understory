@@ -1,0 +1,169 @@
+{
+  "type": "object",
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1
+          },
+          "process": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "m": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "act": {
+                  "type": "string",
+                  "enum": [
+                    "provide",
+                    "request",
+                    "confirm",
+                    "correct",
+                    "reject",
+                    "promise_update",
+                    "update",
+                    "reminder",
+                    "announce_handoff",
+                    "report_resolution",
+                    "acknowledge",
+                    "cancel",
+                    "other"
+                  ]
+                },
+                "object": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "subject": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "minLength": 1
+                },
+                "due_text": {
+                  "type": "string",
+                  "maxLength": 90,
+                  "minLength": 0
+                }
+              },
+              "required": [
+                "m",
+                "act",
+                "object",
+                "subject",
+                "quote",
+                "due_text"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "cancelled",
+              "waiting_customer",
+              "waiting_agent",
+              "open",
+              "unknown"
+            ]
+          },
+          "status_evidence": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "process",
+          "goal",
+          "messages",
+          "events",
+          "status",
+          "status_evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "unassigned": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 0
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "m",
+          "quote",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "cases",
+    "unassigned",
+    "redactions"
+  ],
+  "additionalProperties": false
+}

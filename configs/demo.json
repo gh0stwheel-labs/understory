@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "gguf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+  "quant": "UD-Q4_K_XL",
+  "ctx_size_initial": 16384,
+  "ctx_size_trial": 32768,
+  "max_output_tokens_initial": 8192,
+  "temperature": 0,
+  "parallel_slots": 1,
+  "schema_retries": 1,
+  "private_ttl_minutes": 60,
+  "private_trace_content": false,
+  "external_inference": false,
+  "synthetic_mixed_as_of": "2026-12-04T14:30:00+07:00",
+  "min_cases_for_trend": 10
+}

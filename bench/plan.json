@@ -1,0 +1,27 @@
+{
+  "name": "Understory-Bench",
+  "protocol": "1.0",
+  "seed": 42,
+  "default_profile": "quick",
+  "public_fixture_is_holdout": false,
+  "profiles": {
+    "smoke": {"synthetic": 8},
+    "quick": {"synthetic": 12, "irc": 4, "support_random": 4, "support_challenge": 4, "mixed_support": 6},
+    "full": {"synthetic": 100, "irc": 100, "support_random": 100, "support_challenge": 100, "mixed_support": 300}
+  },
+  "synthetic_test": {"ru": 50, "en": 50},
+  "mixed_support_test": {"sequential": 75, "interleaved": 75, "return": 75, "similar_goals": 75},
+  "auxiliary_sgd": {"dev": 8, "test": 24},
+  "quick_is_subset_of_full_test": true,
+  "smoke_split": "dev",
+  "support_challenge_keywords": ["already sent", "resend", "any update", "within 24 hours", "escalated"],
+  "training_allowed": false,
+  "private_imports_allowed": false,
+  "external_calls_default": false,
+  "teacher_models_default": [],
+  "judge_model_default": null,
+  "signals": ["commitment", "repeat", "rework"],
+  "baselines": ["one_chat", "merged_events", "next_agent_reply"],
+  "status": ["ok", "partial", "blocked", "failed", "not_run", "not_applicable"],
+  "label_kinds": ["fixture", "synthetic_truth", "human_thread", "reply_proxy", "mix_origin", "teacher_consensus", "none"]
+}
