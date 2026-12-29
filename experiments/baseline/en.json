@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-29T23:20:51.960253+00:00",
+  "server": "b13808-3e9bf4a13",
+  "ctx": 16384,
+  "cold_start_ms": 16550.6878340384,
+  "prompt_sha256": "973ff6b0b21c06c4120dcf24f0548f3b7d209c54413b67cc008f1fe7b42ff001",
+  "input_tokens": 405,
+  "output_tokens": 95,
+  "wall_s": 3.7011721250601113,
+  "timing": {
+    "cache_n": 0,
+    "prompt_n": 405,
+    "prompt_ms": 847.857,
+    "prompt_per_token_ms": 2.093474074074074,
+    "prompt_per_second": 477.6748909308999,
+    "predicted_n": 95,
+    "predicted_ms": 2851.269,
+    "predicted_per_token_ms": 30.33264893617021,
+    "predicted_per_second": 32.96777680394239
+  },
+  "stop": "eos",
+  "schema_valid": true,
+  "groups": [
+    [
+      1,
+      2
+    ]
+  ],
+  "unassigned": [],
+  "events": 1
+}

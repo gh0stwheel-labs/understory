@@ -1,0 +1,201 @@
+{
+  "cases": [
+    {
+      "id": "C1",
+      "process": "check_payment_status",
+      "goal": "Получить статус перевода по заявке [ORDER_1]",
+      "messages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "events": [
+        {
+          "m": 9,
+          "act": "promise_update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_1]",
+          "quote": "По [ORDER_1] сообщу статус до 10:30 сегодня.",
+          "due_text": "10:30"
+        },
+        {
+          "m": 19,
+          "act": "update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_1]",
+          "quote": "По [ORDER_1] банк подтвердил зачисление, проверьте баланс.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        19,
+        20
+      ]
+    },
+    {
+      "id": "C2",
+      "process": "check_payment_status",
+      "goal": "Получить статус перевода по заявке [ORDER_2]",
+      "messages": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "events": [
+        {
+          "m": 32,
+          "act": "promise_update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_2]",
+          "quote": "По [ORDER_2] сообщу статус до 09:30 сегодня.",
+          "due_text": "09:30"
+        },
+        {
+          "m": 34,
+          "act": "update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_2]",
+          "quote": "По [ORDER_2] деньги отправлены в банк.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        34,
+        35
+      ]
+    },
+    {
+      "id": "C3",
+      "process": "check_payment_status",
+      "goal": "Получить статус перевода по заявке [ORDER_3]",
+      "messages": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "events": [
+        {
+          "m": 40,
+          "act": "update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_3]",
+          "quote": "Перевод [ORDER_3] на проверке.",
+          "due_text": ""
+        },
+        {
+          "m": 49,
+          "act": "promise_update",
+          "object": "status_of_payment",
+          "subject": "[ORDER_3]",
+          "quote": "По [ORDER_3] сообщу статус до 14:00 сегодня.",
+          "due_text": "14:00"
+        }
+      ],
+      "status": "open",
+      "status_evidence": [
+        49,
+        50
+      ]
+    },
+    {
+      "id": "C4",
+      "process": "verify_rent_payment",
+      "goal": "Оплатить аренду за декабрь и получить чек",
+      "messages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "events": [
+        {
+          "m": 17,
+          "act": "update",
+          "object": "rent_payment",
+          "subject": "декабрь",
+          "quote": "Аренду оплатили, вот чек за декабрь.",
+          "due_text": ""
+        },
+        {
+          "m": 23,
+          "act": "confirm",
+          "object": "rent_payment",
+          "subject": "декабрь",
+          "quote": "Да, всё одним платежом.",
+          "due_text": ""
+        },
+        {
+          "m": 25,
+          "act": "confirm",
+          "object": "rent_payment",
+          "subject": "декабрь",
+          "quote": "Получатель подтвердил оплату аренды.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    }
+  ],
+  "unassigned": [],
+  "redactions": []
+}

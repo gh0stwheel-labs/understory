@@ -1,0 +1,1 @@
+{"cases":[{"id":"1","process":"track_shipment","goal":"locate_shipment","messages":[1,2],"events":[{"m":2,"act":"promise_update","object":"shipment_location","subject":"shipment","quote":"within 10 minutes","due_text":"within 10 minutes"}],"status":"open","status_evidence":[]}],"unassigned":[],"redactions":[]}
