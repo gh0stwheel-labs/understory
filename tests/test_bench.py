@@ -302,7 +302,7 @@ def test_cache_invalidation_inputs_settings_and_mode():
                 for config in ("v1", "v2")
             }
         )
-        == 8 + 4
+        == 12
     )
 
 

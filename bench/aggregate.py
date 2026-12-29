@@ -43,7 +43,8 @@ def timings(records: list[Row], lengths: dict[str, int]) -> Row:
         elapsed.append(float(record["elapsed_ms"]))
         counters["messages"] += lengths[record["sample_id"]]
         counters["valid"] += int(not record["error"])
-        counters["reused_quick"] += int("reused_from" in record)
+        counters["reused_quick"] += int(record.get("reused_from") == "quick")
+        counters["reused_full"] += int(record.get("reused_from") == "full")
         server_attempts = []
         for s in traces:
             for k in ("input_tokens", "output_tokens", "retries", "invalid_json"):

@@ -241,6 +241,66 @@ def commitment_matrix(
                 out["delay_error"] += abs((g["late_minutes"] or 0) - (p["late_minutes"] or 0))
 
 
+def populations(ref: Row, mining: Row) -> Totals:
+    """Independent scenario populations, in addition to the first-turn transfer control.
+
+    The generator has only two customer-supplied data types. A second order
+    with no subsequent agent turn has no eligible provision. A rejected
+    receipt is invalid for repeats but observable for the correction cycle.
+    """
+    if not ref.get("pair"):
+        return Counter()
+    family = ref["pair"].split(".")[1]
+    second = ref["variant"] == 1
+    eligible_orders = 1 + int(family == "two_orders")
+    if family == "new_order" and second or family == "first_id" and not second:
+        eligible_orders = 0
+    has_receipt = family in {
+        "document",
+        "invalid",
+        "incomplete",
+        "resubmission",
+        "combined",
+        "unclear_document",
+    }
+    populations = [
+        ("repeat", "order_id", eligible_orders),
+        ("repeat", "receipt", int(family == "document" and second)),
+        ("rework", "receipt", int(has_receipt)),
+    ]
+    totals: Totals = Counter()
+    for signal, obj, denominator in populations:
+        if signal in ref.get("unknown", []):
+            continue
+        numerator = len(
+            {ep["case_id"] for ep in ref["episodes"] if ep["signal"] == signal and ep["object"] == obj}
+        )
+        rows = [
+            group
+            for group in mining.get("denominators", [])
+            if group["kind"] == "process" and group["signal"] == signal and norm(group["object"]) == obj
+        ]
+        predicted_n = len({k for group in rows for k in group["matched_ids"]})
+        predicted_d = len({k for group in rows for k in group["eligible_ids"]})
+        label = signal + "." + obj + "."
+        for suffix, value in dict(
+            N=numerator,
+            D=denominator,
+            pred_N=predicted_n,
+            pred_D=predicted_d,
+            abs_N=abs(predicted_n - numerator),
+            abs_D=abs(predicted_d - denominator),
+            pairs=1,
+        ).items():
+            totals[label + suffix] += value
+        if denominator and predicted_d:
+            totals[label + "rate_pairs"] += 1
+            totals[label + "rate_error_pp"] += 100 * abs(
+                numerator / denominator - predicted_n / predicted_d
+            )
+    return totals
+
+
 def detectors(ref: Row, cases: list[Row], mining: Row, valid: bool) -> Totals:
     """Match episodes only inside aligned cases. Silver support is explicit per unit."""
     aligned = assignment(ref["cases"], [c["messages"] for c in cases])
@@ -296,6 +356,7 @@ def detectors(ref: Row, cases: list[Row], mining: Row, valid: bool) -> Totals:
     if any(include(i, "commitment") for i in gold_ids.values()):
         add(out, "urgent", counts(queue(gold), queue(actual)))
     if "N" in ref and "D" in ref:
+        out.update(populations(ref, mining))
         control = mining.get("repeat_order_id", {})
         n, d = len(control.get("matched_ids", [])), len(control.get("eligible_ids", []))
         out.update(
@@ -334,6 +395,15 @@ def summarize(out: Totals) -> Row:
     if "commitment" in result:
         result.update(delay_mae_minutes=ratio(out["delay_error"], out["delay_pairs"]))
     if "control_samples" in out:
+        for scope in ("repeat.order_id", "repeat.receipt", "rework.receipt"):
+            prefix = scope + "."
+            if not out[prefix + "pairs"]:
+                continue
+            result[scope] = {
+                "N_mae": ratio(out[prefix + "abs_N"], out[prefix + "pairs"]),
+                "D_mae": ratio(out[prefix + "abs_D"], out[prefix + "pairs"]),
+                "rate_mae_pp": ratio(out[prefix + "rate_error_pp"], out[prefix + "rate_pairs"]),
+            }
         for key_name in ("N", "D"):
             result[key_name + "_mae"] = ratio(out["abs_" + key_name], out["control_samples"])
         result["rate_mae_pp"] = ratio(out["rate_error_pp"], out["rate_pairs"])

@@ -94,6 +94,9 @@ def source_hashes() -> Row:
             "prompts/*.txt",
             "bench/objects.json",
             "bench/runner.py",
+            "bench/scoring.py",
+            "bench/baselines.py",
+            "bench/aggregate.py",
             "uv.lock",
         )
         for p in Path().glob(pattern)
@@ -197,6 +200,10 @@ def freeze(root: Path, manifest: Row, profile: str, model: Row | None) -> Row:
     if old.get("config_hash") != marker and existing:
         if profile in {"quick", "full"}:
             raise ValueError("frozen_configuration_changed_archive_and_mark_reviewed_before_rerunning")
+        if profile == "dev":
+            from .report import publish
+
+            publish("dev")
         archive = root / old["config_hash"]
         archive.mkdir(exist_ok=True)
         for file in ("predictions.jsonl", "run.json"):
@@ -246,11 +253,12 @@ async def run(profile: str, limit: int | None = None) -> int:
     previous = read_lines(root / "predictions.jsonl")
     done = {r["cache_key"] for r in previous if r["config_hash"] == config_hash}
     cached = {}
-    if profile == "full":
-        quick = read_lines(ROOT / "quick" / "predictions.jsonl")
-        if any(r["config_hash"] != config_hash for r in quick):
-            raise ValueError("quick_configuration_differs")
-        cached = {r["cache_key"]: r for r in quick}
+    peer = "quick" if profile == "full" else "full"
+    if profile in {"quick", "full"}:
+        rows = read_lines(ROOT / peer / "predictions.jsonl")
+        if any(r["config_hash"] != config_hash for r in rows):
+            raise ValueError("quick_full_configuration_differs")
+        cached = {r["cache_key"]: r for r in rows}
     total = sum(len(work(item, references[item["sample_id"]], profile)) for item in inputs)
 
     def checkpoint(status: str) -> None:
@@ -267,42 +275,44 @@ async def run(profile: str, limit: int | None = None) -> int:
     success = any(
         not r["error"] and r["mode"] == ("rules" if profile == "smoke" else "product") for r in previous
     )
+    jobs = []
+    for item in inputs[:limit]:
+        ref = references[item["sample_id"]]
+        for mode in work(item, ref, profile):
+            key = cache_key(item, ref, mode, config_hash)
+            jobs.append((key, item, ref, mode))
+    # Include all prior quick observations and finish the independent rule run
+    # before starting further long-running inference. Preserve order within each tier.
+    jobs.sort(key=lambda job: (job[0] not in cached, job[3] != "rules"))
     with (root / "predictions.jsonl").open("a", encoding="utf-8") as fp:
-        for item in inputs[:limit]:
-            ref = references[item["sample_id"]]
-            for mode in work(item, ref, profile):
-                key = cache_key(item, ref, mode, config_hash)
-                if key in done:
-                    continue
-                if key in cached:
-                    record = cached[key] | dict(reused_from="quick")
-                else:
-                    start = time.perf_counter()
-                    report, error = await predict(item, ref, mode)
-                    if error == "model_unavailable":
-                        checkpoint("partial" if done else "blocked")
-                        return 2
-                    record = dict(
-                        sample_id=item["sample_id"],
-                        mode=mode,
-                        config_hash=config_hash,
-                        cache_key=key,
-                        report=report,
-                        error=error,
-                        elapsed_ms=(time.perf_counter() - start) * 1000,
-                        at=now(),
-                    )
-                    if mode != "rules":
-                        record.update(memory_high_water())
-                fp.write(encode(record) + "\n")
-                fp.flush()
-                done.add(key)
-                success |= not record["error"] and mode == (
-                    "rules" if profile == "smoke" else "product"
+        for key, item, ref, mode in jobs:
+            if key in done:
+                continue
+            if key in cached:
+                record = cached[key] | dict(reused_from=peer)
+            else:
+                start = time.perf_counter()
+                report, error = await predict(item, ref, mode)
+                if error == "model_unavailable":
+                    checkpoint("partial" if done else "blocked")
+                    return 2
+                record = dict(
+                    sample_id=item["sample_id"],
+                    mode=mode,
+                    config_hash=config_hash,
+                    cache_key=key,
+                    report=report,
+                    error=error,
+                    elapsed_ms=(time.perf_counter() - start) * 1000,
+                    at=now(),
                 )
-                checkpoint("partial")
-                print(
-                    f"{len(done)}/{total} {ref['slice']} {mode} {record['error'] or 'ok'}", flush=True
-                )
+                if mode != "rules":
+                    record.update(memory_high_water())
+            fp.write(encode(record) + "\n")
+            fp.flush()
+            done.add(key)
+            success |= not record["error"] and mode == ("rules" if profile == "smoke" else "product")
+            checkpoint("partial")
+            print(f"{len(done)}/{total} {ref['slice']} {mode} {record['error'] or 'ok'}", flush=True)
     checkpoint("ok" if len(done) == total and success else "partial" if done else "failed")
     return 0 if success else 1
