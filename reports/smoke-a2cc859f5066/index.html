@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Качество анализа · Understory-Bench</title>
+<style>
+@font-face{font-family:Manrope;src:url(/static/manrope.ttf) format('truetype');font-display:swap}
+:root{--ink:#102f29;--green:#246851;--pale:#e7f3e4;--dim:#526760;--line:#d6e0d8;--paper:#f6f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Manrope,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:4px}
+.wrap{width:min(1104px,92%);margin:auto}
+header{background:var(--ink)}header a{color:white;text-decoration:none;font-weight:650}
+header .wrap,.head,.hero,.row,.resources{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header .wrap{min-height:68px}.brand{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.7px}
+header a:last-child{color:#c0f397}main{padding:42px 0 80px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.6vw,54px);letter-spacing:-.046em;line-height:1.15;margin:6px 0 14px}
+h2{font-size:clamp(21px,3vw,28px);letter-spacing:-.03em;line-height:1.25;margin:0 0 12px}h3{font-size:18px;line-height:1.45}
+.hero{align-items:end;flex-wrap:wrap;margin:0 0 28px}
+.eyebrow{color:var(--green);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+small,.note,th{font-size:13px;color:var(--dim)}.note{margin-top:10px}.hero p{max-width:780px;color:var(--dim)}
+section{margin:36px 0}.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}
+article,details, .block{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0;overflow-wrap:anywhere}
+.metric{margin:18px 0 6px}b{font-weight:780}.rail{height:12px;border-radius:4px;background:#e7ede6;overflow:hidden}.bar{height:100%;background:#297252}.bar.base{background:#8ca49a}
+.row b{font-size:22px}.time{display:grid;grid-template-columns:65px 1fr;gap:8px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+time{font-weight:800}.time:last-of-type{border:none}.warn{color:#9e420e}
+.limit{margin-top:18px;background:var(--pale);border-radius:12px;padding:16px 22px}
+.tag{display:inline-block;border-radius:6px;font:600 12px/1.6 ui-monospace,monospace;padding:2px 7px;background:#edf0ef;color:#44514d}
+.ok{background:#e2f3df;color:#155433}.partial,.failed{background:#ffebd8;color:#874310}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}tr{border-bottom:1px solid var(--line)}tr:last-child{border:0}
+th,td{padding:11px 8px}th,td:first-child, .labels{text-align:left}th:not(:first-child){text-align:right}
+td:first-child{font-weight:700}th{vertical-align:bottom;font-weight:650}td small{display:block;font-weight:500}
+.block{padding:10px 16px}summary{cursor:pointer;font-weight:750}details{padding:17px 22px;margin:9px 0;border-radius:12px}
+details h3,details p{margin:16px 0 6px}details .table{margin:12px 0}code{font:13px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+.resources{flex-wrap:wrap;justify-content:flex-start;margin:16px 0;font-weight:700}
+.nav{padding:6px 0;font-weight:650}.mini{font-size:13px}
+@media(max-width:720px){
+.grid{grid-template-columns:1fr}.wrap{width:92%}header .wrap{min-height:58px}.brand{font-size:18px}.brand img{width:26px}
+header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding:16px}section{margin:26px 0}.limit{padding:14px}
+.block{padding:0 12px}.summary thead{display:none}.summary tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;padding:10px 0;gap:6px}
+.summary td{text-align:left;padding:3px 0;font-size:14px}.summary td:first-child{grid-column:1/3}.summary td:nth-child(2){text-align:right}
+.summary td:last-child{grid-column:1/-1}.summary td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores thead{display:none}.scores tr{display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:4px 10px;padding:10px 0}
+.scores td{text-align:left;white-space:nowrap;padding:2px 0}.scores td:first-child{grid-column:1/-1;font-size:15px}
+.scores td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores td:last-child{color:var(--green);font-weight:800}.summary td:nth-child(7){grid-column:2/-1}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="brand"><img src="/static/leaf.svg" width="32" height="32" alt="">Understory</a><a href="/demo/mixed">Вернуться к разбору ↗</a></div></header>
+<main class="wrap">
+<div class="hero"><div>
+<div class="eyebrow">Understory-Bench · smoke · ok</div>
+<h1>Качество анализа</h1>
+<p>Проверка правил на заданных событиях. Запросов к Qwen в режиме smoke нет.</p>
+</div></div>
+<div class="grid"><article>
+<h2>Что проверено без модели</h2>
+<div class="time"><time>4 / 4</time><span>Обещания · ложных срабатываний 0</span></div><div class="time"><time>2 / 2</time><span>Повторы · ложных срабатываний 0</span></div><div class="time"><time>2 / 2</time><span>Исправления · ложных срабатываний 0</span></div><p class="note">Для оценки модели нужен <code>make benchmark</code>.</p>
+</article>
+<article><h2>Как можно пропустить задержку</h2>
+<p class="note">Синтетический пример · контрольные события</p>
+<div class="time"><time>10:11</time><span>Оператор ответил по аренде.</span></div>
+<div class="time"><time>10:30</time><span>Истёк срок ответа по переводу.</span></div>
+<div class="time warn"><time>10:47</time><span><b>Ответ по переводу задержался на 17 минут.</b></span></div>
+<p class="note">Если считать любой следующий ответ, задержка исчезнет из отчёта.</p>
+<p class="nav"><a href="/demo/mixed">Открыть анализ 50 сообщений ↗</a></p>
+</article></div>
+<div class="limit"><b>Границы вывода.</b> Экспертной разметки бизнес-проблем на живых чатах нет. IRC проверяет разделение обсуждений, а смеси — восстановление исходных историй. Реальный эффект рекомендации можно измерить только в пилоте.</div>
+<section><h2>Охват проверки</h2>
+<div class="block"><table class="summary"><thead><tr><th>Источник и эталон</th><th>Статус</th><th>План</th><th>Отобрано</th><th>Успешно / запущено</th><th>Реплик</th><th>Задача</th></tr></thead>
+<tbody><tr><td>Сценарии RU / EN<small>synthetic_truth</small></td><td><span class="tag ok">ok</span></td>
+<td data-title="План">8</td><td data-title="Отобрано">8</td><td data-title="Готово / всего">8 / 8</td>
+<td data-title="Реплик">34</td><td data-title="Задача">Группы, события, правила, выводы</td></tr></tbody></table></div>
+<p class="note">Основная единица — история. Длинные сценарии и SGD идут отдельно от основной матрицы. Быстрый тест входит в полный и повторно не суммируется.</p>
+</section>
+<section><h2>От разбиения до вывода</h2>
+<p>Для каждого среза сравнивайте результаты на одной группе историй. У пустой выборки и неопределённой доли стоит прочерк.</p>
+<details><summary>Сценарии RU / EN · 8 из 8</summary>
+<p class="mini">Эталонных групп 10 · размеченных позиций 34 · событий 34</p>
+<h3>Известны события</h3>
+<p class="note">Успешных историй 8 из 8</p><div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>Обещания</td><td data-title="TP">4</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Очередь ответа</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Повторы</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Исправления</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr></tbody></table></div>
+<p class="note">Проверка карточек · до фильтра ошибок 0 из 8, после 0 из 8.</p><p class="note">В контрольной группе с номером перевода в первой реплике средняя абсолютная ошибка числителя 0,000, знаменателя 0,000, доли 0,00 п. п.</p><p class="note">Средняя абсолютная ошибка задержки 0,00 мин. Число сопоставимых ответов 2.</p></details><p class="note">Каждый отказ в основном подсчёте даёт пустой прогноз. Отдельные расчёты на успешных историях, языки, длины и число целей доступны в CSV и JSON. Объединение событий и следующий ответ сравниваются только при наличии валидного журнала.</p>
+</section>
+<section><h2>Независимые проверки</h2>
+<p>Согласие с автоматической разметкой на согласованной части · <span class="tag">blocked</span></p>
+<p>Отдельная модель для оценки рекомендаций · <span class="tag">not_run</span></p>
+<p class="note">Совпадение ответов моделей не подтверждает экспертную точность. Спорные единицы исключены. Без двух разрешённых разметчиков этот слой недоступен.</p>
+</section>
+<section><h2>Воспроизвести проверку</h2>
+<p>Запуск <code>smoke-a2cc859f5066</code> · 2026-12-29T23:35:41.628400+00:00</p>
+<p class="note"><code>make bench-smoke</code> · <code>make benchmark</code> · <code>make bench-full</code> · <code>make report</code></p>
+<div class="resources"><a download href="/benchmarks/manifest.json">Манифест ↓</a><a download href="/benchmarks/metrics.json">Метрики JSON ↓</a><a download href="/benchmarks/metrics.csv">Таблица CSV ↓</a><a download href="/benchmarks/errors.jsonl">Ошибки ↓</a></div>
+</section>
+</main></body></html>
