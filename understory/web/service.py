@@ -1,0 +1,289 @@
+"""Shared, single-process import and execution boundary for web and Telegram."""
+
+import asyncio
+import logging
+import os
+import secrets
+from dataclasses import dataclass, field
+from datetime import datetime
+from time import time
+
+from fastapi import HTTPException
+
+from .metadata import Metadata
+
+MAX_UPLOAD = 2 * 1024 * 1024
+MISSING = "Данные недоступны. После удаления, истечения сессии или перезапуска загрузите файл заново."
+ACTIVE = ("queued", "running")
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class Import:
+    owner: str
+    parsed: dict
+    expires_at: float
+    previous: dict | None = None
+    id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
+    run_id: str | None = None
+
+
+@dataclass
+class Run:
+    source: Import
+    roles: dict[str, str]
+    as_of: str | None
+    id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
+    state: str = "queued"
+    done: int = 0
+    task: asyncio.Task | None = None
+    result: dict | None = None
+    error: str | None = None
+
+    def status(self) -> dict:
+        return {
+            "id": self.id,
+            "import_id": self.source.id,
+            "state": self.state,
+            "done": self.done,
+            "total": len(self.source.parsed["chats"]),
+            "expires_at": self.source.expires_at,
+            "error": self.error,
+        }
+
+
+class Store:
+    """Mutate state only on the application's event loop, without await between checks."""
+
+    def __init__(self):
+        self.ttl = int(os.getenv("PRIVATE_TTL_MINUTES", "60")) * 60
+        self.queue_limit = int(os.getenv("QUEUE_LIMIT", "4"))
+        if self.ttl <= 0 or self.queue_limit < 0:
+            raise ValueError("Invalid memory limits")
+        self.meta = Metadata(os.getenv("DATABASE_URL", "sqlite:///.local/understory.sqlite"))
+        self.imports: dict[str, Import] = {}
+        self.runs: dict[str, Run] = {}
+        self.slot = asyncio.Lock()
+
+    def cleanup(self) -> None:
+        for item in list(self.imports.values()):
+            if time() >= item.expires_at:
+                self._drop(item)
+
+    def _source(self, owner: str, key: str) -> Import:
+        self.cleanup()
+        item = self.imports.get(key)
+        if not item or item.owner != owner:
+            raise HTTPException(404, MISSING)
+        return item
+
+    def _run(self, owner: str, key: str) -> Run:
+        self.cleanup()
+        run = self.runs.get(key)
+        if not run or run.source.owner != owner:
+            raise HTTPException(404, MISSING)
+        return run
+
+    def _add(self, item: Import) -> dict:
+        self.cleanup()
+        if len(self.imports) >= 32 or sum(i.owner == item.owner for i in self.imports.values()) >= 8:
+            raise HTTPException(
+                429, "Достигнут лимит загрузок. Удалите прежние данные или повторите позже."
+            )
+        preview = item.parsed["preview"]
+        self.meta.save(
+            "imports",
+            item.id,
+            item.owner,
+            "preview",
+            item.expires_at,
+            chats=preview["conversation_count"],
+            messages=preview["message_count"],
+        )
+        self.imports[item.id] = item
+        return {"id": item.id, "preview": preview, "state": "preview", "expires_at": item.expires_at}
+
+    def create(self, owner: str, data: bytes, kind: str) -> dict:
+        from understory.importer import parse
+
+        if len(data) > MAX_UPLOAD:
+            raise HTTPException(413, "Размер файла превышает 2 МиБ.")
+        if kind not in ("csv", "txt", "json"):
+            raise HTTPException(415, "Нужен файл CSV, TXT или JSON из Telegram.")
+        try:
+            parsed = parse(data, kind)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return self._add(Import(owner, parsed, time() + self.ttl))
+
+    def edit(
+        self,
+        owner: str,
+        report: dict,
+        changes: dict[tuple[int, int], str],
+        *,
+        expires_at: float | None = None,
+    ) -> dict:
+        """Fork an immutable report. Never allow a private fork to extend its parent's TTL."""
+        from understory.importer import mask_chat
+
+        chats = []
+        remaining = set(changes)
+        for index, chat in enumerate(report["chats"]):
+            messages = []
+            for message in chat["messages"]:
+                key = (index, message["m"])
+                text = changes.get(key, message["text"])
+                if not text.strip() or len(text) > 4000:
+                    raise HTTPException(422, "Нужна непустая реплика до 4000 символов.")
+                messages.append({**message, "text": text})
+                remaining.discard(key)
+            chats.append({"id": chat["id"], "messages": mask_chat(messages), "as_of": chat["as_of"]})
+        if remaining or not chats:
+            raise HTTPException(422, "Сообщение или переписка недоступны.")
+        total = sum(len(c["messages"]) for c in chats)
+        if sum(len(m["text"].encode()) for c in chats for m in c["messages"]) > MAX_UPLOAD:
+            raise HTTPException(413, "Текст переписки превышает 2 МиБ.")
+        preview = {"conversation_count": len(chats), "message_count": total, "participants": []}
+        parsed = {"chats": chats, "preview": preview, "trace": []}
+        return self._add(
+            Import(owner, parsed, expires_at or time() + self.ttl, report if changes else None)
+        )
+
+    def _save(self, run: Run) -> None:
+        item = run.source
+        self.meta.save(
+            "runs",
+            run.id,
+            item.owner,
+            run.state,
+            item.expires_at,
+            done=run.done,
+            total=len(item.parsed["chats"]),
+        )
+
+    def start(
+        self, owner: str, import_id: str, roles: dict[str, str], as_of: str | None = None
+    ) -> dict:
+        source = self._source(owner, import_id)
+        if source.run_id:
+            return self.status(owner, source.run_id)
+        if not source.parsed["chats"]:
+            raise HTTPException(422, "После исключений не осталось переписок для анализа.")
+        if set(source.parsed["preview"]["participants"]) != set(roles) or not set(roles.values()) <= {
+            "customer",
+            "agent",
+        }:
+            raise HTTPException(422, "Назначьте роль каждому участнику.")
+        if as_of is not None:
+            try:
+                stamp = datetime.fromisoformat(as_of)
+                if stamp.utcoffset() is None:
+                    raise ValueError()
+            except ValueError:
+                raise HTTPException(
+                    422, "Укажите дату, время и часовой пояс в формате ISO 8601."
+                ) from None
+        run = Run(source, roles.copy(), as_of)
+        self._schedule(run)
+        source.run_id = run.id
+        self.runs[run.id] = run
+        return run.status()
+
+    def _schedule(self, run: Run) -> None:
+        if sum(r.state in ACTIVE for r in self.runs.values()) >= self.queue_limit + 1:
+            raise HTTPException(429, "Все места в очереди заняты. Повторите запуск позже.")
+        run.state = "queued"
+        run.error = None
+        run.done = 0
+        self._save(run)
+        run.task = asyncio.create_task(self._execute(run))
+
+    def retry(self, owner: str, key: str) -> dict:
+        run = self._run(owner, key)
+        if run.state in {"failed", "cancelled"}:
+            self._schedule(run)
+        return run.status()
+
+    def _current(self, run: Run) -> bool:
+        return (
+            self.runs.get(run.id) is run
+            and run.task is asyncio.current_task()
+            and run.state in ACTIVE
+            and time() < run.source.expires_at
+        )
+
+    async def _execute(self, run: Run) -> None:
+        async with self.slot:
+            if not self._current(run):
+                return
+
+            def progress(done: int, total: int) -> None:
+                if self._current(run):
+                    run.done = done
+
+            try:
+                from understory.pipeline import analyze
+
+                run.state = "running"
+                self._save(run)
+                result = await analyze(
+                    run.source.parsed,
+                    roles=run.roles,
+                    as_of=run.as_of,
+                    progress=progress,
+                    previous=run.source.previous,
+                )
+                if not self._current(run):
+                    return
+                run.done = len(run.source.parsed["chats"])
+                run.result = result
+                run.state = "partial" if result["errors"] else "ready"
+                run.source.previous = None
+            except Exception:
+                if not self._current(run):
+                    return
+                logger.error('{"event":"analysis_failed"}')
+                run.error = "Не удалось завершить анализ. Проверьте доступность локальной модели."
+                run.state = "failed"
+            self._save(run)
+
+    def status(self, owner: str, run_id: str) -> dict:
+        return self._run(owner, run_id).status()
+
+    def report(self, owner: str, run_id: str) -> dict:
+        result = self._run(owner, run_id).result
+        if result is None:
+            raise HTTPException(409, "Отчёт пока недоступен.")
+        return result
+
+    def cancel(self, owner: str, key: str) -> dict:
+        run = self._run(owner, key)
+        if run.task and run.state in ACTIVE:
+            run.state = "cancelled"
+            run.task.cancel()
+            self._save(run)
+        return run.status()
+
+    def _drop(self, item: Import) -> None:
+        self.imports.pop(item.id)
+        if item.run_id:
+            run = self.runs.pop(item.run_id)
+            if run.task and not run.task.done():
+                run.task.cancel()
+        self.meta.forget(item.id, item.run_id)
+
+    def delete(self, owner: str, import_id: str) -> None:
+        self._drop(self._source(owner, import_id))
+
+    def delete_all(self, owner: str) -> None:
+        for item in list(self.imports.values()):
+            if item.owner == owner:
+                self._drop(item)
+
+    async def close(self) -> None:
+        pending = [r.task for r in self.runs.values() if r.task and not r.task.done()]
+        for item in list(self.imports.values()):
+            self._drop(item)
+        await asyncio.gather(*pending, return_exceptions=True)
+        self.meta.db.close()
