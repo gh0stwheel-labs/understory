@@ -180,6 +180,19 @@ def test_no_repair_of_undeclared_id():
         unpack(data, 1)
 
 
+async def test_undeclared_id_retries_without_forcing_boundaries(monkeypatch):
+    invalid = wire()
+    invalid["cases"][0]["id"] = "unused_value"
+    valid = wire()
+    valid["cases"][0]["id"] = valid["turns"][0][1][0][1] = "goal_1"
+    requests = install_server(monkeypatch, [invalid, valid])
+    report = await analyze(parse(b"customer: A sensitive phrase", "txt"))
+    assert not report["errors"]
+    first, retry = [body["grammar"] for path, body in requests if path == "/completion"]
+    assert "goal_" not in first and "goal_" in retry
+    assert "unused_value" not in str(requests)
+
+
 def test_deadline_cannot_cross_the_quoted_goal():
     data = wire()
     quote = "Ответ по ремонту будет позже."

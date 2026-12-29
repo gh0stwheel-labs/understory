@@ -51,7 +51,9 @@ def unpack_threads(rows: list, size: int) -> dict:
     return {"threads": list(groups.values()), "unassigned": unassigned}
 
 
-def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
+def grammar(
+    messages: list[dict], fixed: list[list[int]] | None = None, *, numbered: bool = False
+) -> str:
     # Only the isolated extraction experiment supplies known memberships.
     # No service, act, object, episode, or source identifier is included.
     fixed_ids = {f"case_{k}": set(positions) for k, positions in enumerate(fixed or [], 1)}
@@ -89,7 +91,10 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
         + " string "
         + literal(',"kind":')
         + ' key "}"',
-        "id ::= " + literal('"') + " [a-z]{1,11} " + literal("_") + " [1-9] [0-9]{0,2} " + literal('"'),
+        "id ::= "
+        + (literal('"goal_') if numbered else literal('"') + " [a-z]{1,11} " + literal("_"))
+        + " [1-9] [0-9]{0,2} "
+        + literal('"'),
         "key ::= " + literal('"') + " [a-z] [a-z_]{0,63} " + literal('"'),
         "subject ::= "
         + choice(["main", "unknown"])

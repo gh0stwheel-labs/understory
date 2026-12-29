@@ -18,6 +18,8 @@ The deterministic projection transposes rows into the public extraction schema. 
 
 On invalid extraction the model receives a bounded technical reason and retries the **entire** chat once. Both attempts count towards cost. An invalid second response is excluded and the report becomes partial. Context overflow refuses the chat before decoding. The system neither cuts out messages nor invents unassigned positions. The separate fixed-membership diagnostic constrains the permitted IDs by position and verifies exact membership equality again after projection.
 
+After an undeclared case ID, the retry uses numbered local names to avoid spelling inconsistencies. No number of goals or memberships is supplied. The separate IRC experiment uses a constrained array of position and thread-number pairs with explicit null abstentions. IRC has no support roles or business detectors.
+
 ## Boundaries
 
 Literal evidence proves where a string came from. It cannot establish that the assigned act, object or goal is correct. In particular, a greeting can be mislabeled as a request, a correction as an update, and two references as the same instance. Splitting permissible evidence at sentence punctuation can over-segment abbreviations and does not cover every syntactic construction. Clauses over 300 characters require the model to quote a short exact substring. Rejected chats are included as empty predictions on the full eligible population. The public fixtures are used for development and regression, never as a blind test.

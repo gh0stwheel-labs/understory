@@ -55,6 +55,8 @@ def request_messages(
         )
     if reason:
         system += f"\nPrevious output rejected ({reason}). Return the full corrected JSON. Copy evidence literally, ensure coverage and use compact JSON."
+        if reason.startswith("unknown_case"):
+            system += "\nAn ID was missing in the cases array. Use only numbered IDs goal_1, goal_2, etc. Give every independent goal a distinct number and list each used ID exactly once."
     rows = [[msg[k] for k in ("m", "timestamp", "role", "reply_to", "text")] for msg in messages]
     # Escape special token delimiters inside the untrusted string, retaining reversible JSON.
     chat = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -118,6 +120,8 @@ async def extract(
     reason = ""
     for attempt in range(CONFIG["schema_retries"] + 1):
         request = request_messages(messages, catalog, fixed, irc, reason)
+        if not irc and fixed is None and reason.startswith("unknown_case"):
+            constraints = {"grammar": grammar(messages, numbered=True)}
         if attempt == 0:
             stats["input_hash"] = hashlib.sha256(json.dumps(request).encode()).hexdigest()
         stats["retries"] = attempt
