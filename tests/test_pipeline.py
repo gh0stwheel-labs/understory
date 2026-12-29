@@ -15,7 +15,7 @@ from understory.wire import unpack
 def wire(quote="A sensitive phrase"):
     return dict(
         cases=[dict(id="B", process="shipping", goal="Ship", status="resolved", status_evidence=[1])],
-        turns=[[1, [["B", "provide", "address", "B", quote, ""]]]],
+        turns=[[1, [[quote, "B", "provide", "address", "B", ""]]]],
         redactions=[],
     )
 

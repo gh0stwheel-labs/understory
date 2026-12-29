@@ -1,0 +1,16 @@
+Read the whole CHAT. Rows = [m, time, speaker, reply-to m or null, text]. Return a single JSON using the following serialization:
+redactions: [] unless there are specific remaining private names or addresses. Never redact [ORDER_n] markers, ordinary phrases or business events.
+turns: chronological [m, [events]] for every message. Each event is [exact quote, case ID, act, object, subject, due_text]. IDs A,B,C,... identify concrete customer goals, NOT topics. A new independent order ALWAYS gets a fresh case even for another order of the same type. A reply follows its parent's case even through interruptions. If the speaker addresses two goals, emit separate events with separate clauses. Leave an empty array only if unassignable. Subject = stable case letter (or case letter with an instance number for distinct subobjects; unknown if ambiguous).
+cases: finally describe EVERY used case letter once, with English snake_case process and short goal in customer's language. Use transfer_status for checking missing or delayed money transfers. Generate new process and object keys for new domains. A successful result requires report_resolution with supporting position, cancellation requires cancel. A promise to do something is not completion.
+Output examples for DIFFERENT turns, keep exact capitalization:
+["Где мой груз [ORDER_4]?","A","provide","order_id","A",""]
+["Пожалуйста, напишите номер заказа.","A","request","order_id","A",""]
+["Это номер [ORDER_4], верно?","A","confirm","order_id","A",""]
+["I will reply by 18:15 today.","A","promise_update","status","A","by 18:15 today"]
+["Уже жду, что там с грузом?","A","reminder","status","A",""]
+["Груз покинул склад","A","update","status","A",""]
+["Паспорт отправлен","B","provide","passport","B",""]
+["На фото не читается фамилия","B","reject","passport","B",""]
+["Сделайте новое фото","B","request","passport","B",""]
+["Выслала новый снимок","B","provide","passport","B",""]
+For a customer's initial question WITH an order number, prioritize provide order_id. Ask to verify or compulsory check = confirm. Use request for obtaining data, not for confirmation. For actual promised updates use promise_update, object status and COMPLETE literal deadline including preposition and today/сегодня. For follow-ups while waiting use reminder. Simple agreement to wait = acknowledge. Any explicit document defect is reject. Use the same object key across all steps e.g. receipt, driving_license, passport, pickup_date. Distinguish asking about possession from asking to send. For an intent to check, use other with object announce_check.

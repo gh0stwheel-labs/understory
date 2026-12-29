@@ -24,14 +24,14 @@ def choice(values: list[str]) -> str:
 def grammar(messages: list[dict]) -> str:
     rules = [
         "root ::= "
-        + literal('{"cases":[')
-        + ' (case ("," case)*)? '
+        + literal('{"redactions":[')
+        + ' (redaction ("," redaction)*)? '
         + literal('],"turns":[')
         + " "
         + ' "," '.join(f"turn{i}" for i in range(1, len(messages) + 1))
         + " "
-        + literal('],"redactions":[')
-        + ' (redaction ("," redaction)*)? '
+        + literal('],"cases":[')
+        + ' (case ("," case)*)? '
         + literal("]}"),
         "case ::= "
         + literal('{"id":')
@@ -52,9 +52,9 @@ def grammar(messages: list[dict]) -> str:
         + " string "
         + literal(',"kind":')
         + ' key "}"',
-        "id ::= " + literal('"') + " [A-Z] [0-9]? " + literal('"'),
+        "id ::= " + literal('"') + " [a-z] [a-z0-9_]{0,15} " + literal('"'),
         "key ::= " + literal('"') + " [a-z] [a-z_]{0,63} " + literal('"'),
-        "subject ::= id | string",
+        "subject ::= id",
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
         "act ::= " + choice(ACTS),
@@ -69,7 +69,7 @@ def grammar(messages: list[dict]) -> str:
         rules.extend(
             [
                 f"turn{i} ::= " + literal(f"[{i},[") + f' (event{i} ("," event{i})*)? ' + literal("]]"),
-                f'event{i} ::= "[" id "," act "," key "," string "," quote{i} "," string "]"',
+                f'event{i} ::= "[" quote{i} "," id "," act "," key "," subject "," string "]"',
                 f"quote{i} ::= " + options,
             ]
         )
@@ -88,7 +88,7 @@ def unpack(payload: dict, size: int) -> dict:
             check(type(number) is int and number == m, "wire_position")
             if not events:
                 unassigned.append(m)
-            for cid, act, obj, subject, quote, due in events:
+            for quote, cid, act, obj, subject, due in events:
                 check(cid in index, "unknown_case", m)
                 case = index[cid]
                 if m not in case["messages"]:
