@@ -40,14 +40,30 @@ PII = re.compile(
 
 
 def mask_chat(messages: list[dict]) -> list[dict]:
-    """Assign markers in observed order. Existing markers survive masked edits."""
+    """Assign chat-local markers without letting a later turn renumber a prefix."""
     indices: Counter = Counter()
-    for msg in messages:
-        for kind, number in MARKER.findall(msg["text"]):
-            if len(number) > 9:
-                raise ValueError("Недопустимый номер маркера.")
-            indices[kind] = max(indices[kind], int(number))
+    used: set[str] = set()
+    aliases: dict[str, str] = {}
     markers: dict[tuple[str, str], str] = {}
+
+    def allocate(kind: str) -> str:
+        while True:
+            indices[kind] += 1
+            name = f"[{kind}_{indices[kind]}]"
+            if name not in used:
+                used.add(name)
+                return name
+
+    def reserve(match: re.Match) -> str:
+        # Literal input markers and raw values have separate identities. A new
+        # literal can collide with a label already assigned to an earlier value.
+        name, kind, number = match[0], match[1], match[2]
+        if len(number) > 9:
+            raise ValueError("Недопустимый номер маркера.")
+        if name not in aliases:
+            aliases[name] = allocate(kind) if name in used else name
+            used.add(aliases[name])
+        return aliases[name]
 
     def replace(match: re.Match) -> str:
         key = match.lastgroup
@@ -57,13 +73,12 @@ def mask_chat(messages: list[dict]) -> list[dict]:
         if kind in ("CARD", "PHONE"):
             value = re.sub(r"\D", "", value)
         if (kind, value) not in markers:
-            indices[kind] += 1
-            markers[kind, value] = f"[{kind}_{indices[kind]}]"
+            markers[kind, value] = allocate(kind)
         return (match["context"] or "") + markers[kind, value]
 
     masked = []
     for msg in messages:
-        text = PII.sub(replace, msg["text"])
+        text = PII.sub(replace, MARKER.sub(reserve, msg["text"]))
         # An exact isolated repetition of a previously given numeric reference.
         number = text.strip().removesuffix(".")
         if number.isdecimal() and ("ORDER", number) in markers:

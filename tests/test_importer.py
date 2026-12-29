@@ -84,6 +84,52 @@ def test_markers_and_values():
     assert mask_chat(rows) == rows
 
 
+def test_future_marker_cannot_change_cutoff_input():
+    prefix = (
+        "conversation_id,message_id,role,text,timestamp\n"
+        "a,1,customer,номер TT-100,2026-01-01T10:01:00+07:00\n"
+    )
+    future = "a,2,customer,[ORDER_99] и [ORDER_1],2026-01-01T10:02:00+07:00\n"
+    cutoff = "2026-01-01T10:01:00+07:00"
+    short = parse(prefix.encode(), "csv")["chats"][0]
+    full = parse((prefix + future).encode(), "csv")["chats"][0]
+    assert prepare_chat(short, {}, cutoff) == prepare_chat(full, {}, cutoff)
+    assert full["messages"][0]["orders"] == ["[ORDER_1]"]
+    second = full["messages"][1]["orders"]
+    assert len(second) == 2 and "[ORDER_1]" not in second
+
+
+@pytest.mark.parametrize(
+    "kind,raw",
+    [
+        ("ORDER", "TT-123"),
+        ("EMAIL", "example@company.org"),
+        ("CARD", "4111 1111 1111 1111"),
+        ("PHONE", "+7 (495) 111-22-33"),
+    ],
+)
+def test_mixed_marker_collisions_preserve_type_and_distinct_values(kind, raw):
+    first = f"[{kind}_1]"
+    second = f"[{kind}_2]"
+    masked = mask_chat([{"text": text} for text in (raw, first, second, first, raw, second)])
+    a, b, c, *copies = [msg["text"] for msg in masked]
+    assert a == first
+    assert len({a, b, c}) == 3 and copies == [b, a, c]
+    assert all(text.startswith(f"[{kind}_") for text in (a, b, c))
+    assert mask_chat(masked) == masked
+
+
+def test_masked_edits_reserve_only_observed_marker_names():
+    existing = "[ORDER_999999999] [ORDER_1] [EMAIL_1] [PHONE_1]"
+    rows = mask_chat([{"text": existing}, {"text": "новый заказ TT-102 и [ORDER_2]"}])
+    assert rows[0]["text"] == existing
+    assert len(set(rows[0]["orders"] + rows[1]["orders"])) == 4
+    assert "[ORDER_2]" in rows[1]["orders"]
+    assert mask_chat(rows) == rows
+    with pytest.raises(ValueError, match="маркер"):
+        mask_chat([{"text": "[ORDER_1234567890]"}])
+
+
 @pytest.mark.parametrize(
     "data,kind",
     [
