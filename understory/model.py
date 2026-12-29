@@ -15,9 +15,9 @@ from .wire import grammar, unpack
 MODEL = "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL"
 MODEL_SHA = "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd"
 CONFIG = json.loads(Path("configs/demo.json").read_text())
-PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v4.txt").read_text()
+PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v8.txt").read_text()
 IRC_PROMPT = Path("prompts/irc.txt").read_text()
-VERSION = "v4-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
+VERSION = "v8-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
 
 
 def endpoint() -> str:
@@ -51,7 +51,7 @@ def request_messages(
     if fixed is not None:
         system += (
             "\nThe case memberships are fixed. Use exactly these complete sets of positions. Extract events within each set.\n"
-            + json.dumps(fixed)
+            + json.dumps({f"case_{i}": group for i, group in enumerate(fixed, 1)})
         )
     if reason:
         system += f"\nPrevious output rejected ({reason}). Return the full corrected JSON. Copy evidence literally, ensure coverage and use compact JSON."
@@ -114,7 +114,7 @@ async def extract(
         stage="extract", input_tokens=0, output_tokens=0, retries=0, invalid_json=0, attempts=[], ms=0.0
     )
     trace.append(stats)
-    constraints = {"json_schema": THREAD_SCHEMA} if irc else {"grammar": grammar(messages)}
+    constraints = {"json_schema": THREAD_SCHEMA} if irc else {"grammar": grammar(messages, fixed)}
     reason = ""
     for attempt in range(CONFIG["schema_retries"] + 1):
         request = request_messages(messages, catalog, fixed, irc, reason)

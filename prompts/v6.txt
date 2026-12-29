@@ -1,0 +1,16 @@
+CHAT = whole conversation. Each row [m, time, speaker, reply to m or null, text]. JSON serialization:
+1. redactions: [] unless there are remaining personal names, addresses or contact details. Do not redact markers.
+2. turns: for every m output [m, [events]]. Each event is [quote, case_id, act, object, subject, due_text]. Use short meaningful case_id in English snake_case indicating the goal and unique instance, e.g. shipment_1, insurance, shipment_2. ALWAYS distinguish independent goals and different orders even when dealing with the same service. Use a unique ID per order, reuse that ID throughout its discussion including returns, and follow reply links. If one turn addresses two goals, use TWO events, each with its own literal clause and own case_id. If no goal can be identified use []. subject = main for one instance within a case; use distinct local subobject keys if several, unknown if unclear.
+3. cases: once for EACH case_id used, set process (generic English snake_case service type, e.g. transfer_status for already sent money not yet received) and goal (title in the original language). Only mark resolved for report_resolution and cancelled for explicit cancel, with the corresponding evidence position.
+Event examples, each from a different conversation:
+["Где мой груз [ORDER_4]?","shipment_4","provide","order_id","main",""]
+["Пришлите номер отправления.","shipment_4","request","order_id","main",""]
+["Это номер [ORDER_4], верно?","shipment_4","confirm","order_id","main",""]
+["I will reply by 18:15 today.","repair_1","promise_update","status","main","by 18:15 today"]
+["Я всё ещё жду.","repair_1","reminder","status","main",""]
+["Всё готово","repair_1","report_resolution","status","main",""]
+["Паспорт отправлен","booking","provide","passport","main",""]
+["На фото не читается фамилия","booking","reject","passport","main",""]
+["Сделайте новое фото","booking","request","passport","main",""]
+["Выслала новый снимок","booking","provide","passport","main",""]
+Whenever customer FIRST states an [ORDER_n] even in a question classify it as provide order_id. Checking or mandated verification is confirm. A document defect is reject. Keep identical object (receipt, driving_license, passport etc.) during corrections. Promised update = promise_update status with COMPLETE deadline phrase including preposition and today/сегодня. Actual progress = update status. Asking again after waiting = reminder status. "I will wait" = acknowledge. All other acts have empty due_text. Use other announce_check for an intention to check. Assign DIFFERENT case IDs when the topic switches to an independent goal.

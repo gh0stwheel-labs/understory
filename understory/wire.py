@@ -7,7 +7,15 @@ the model, including overlap and abstention. No post-hoc case repair is allowed.
 import json
 import re
 
+from .importer import ORDER
 from .validation import SCHEMA, Invalid, check
+
+DEADLINE = re.compile(
+    r"\b(?:сегодня до \d{1,2}:\d\d|до \d{1,2}:\d\d сегодня|через \d+ минут(?:у|ы)?|"
+    r"(?:in|within) \d+ (?:minutes?|hours?)|today by \d{1,2}:\d\d(?: ?[ap]m)?|"
+    r"by \d{1,2}:\d\d(?: ?[ap]m)? today)\b",
+    re.I,
+)
 
 CASE = SCHEMA["properties"]["cases"]["items"]["properties"]
 ACTS = CASE["events"]["items"]["properties"]["act"]["enum"]
@@ -21,7 +29,10 @@ def choice(values: list[str]) -> str:
     return " | ".join(literal(literal(k)) for k in values)
 
 
-def grammar(messages: list[dict]) -> str:
+def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
+    # Only the isolated extraction experiment supplies known memberships.
+    # No service, act, object, episode, or source identifier is included.
+    fixed_ids = {f"case_{k}": set(positions) for k, positions in enumerate(fixed or [], 1)}
     rules = [
         "root ::= "
         + literal('{"redactions":[')
@@ -52,27 +63,75 @@ def grammar(messages: list[dict]) -> str:
         + " string "
         + literal(',"kind":')
         + ' key "}"',
-        "id ::= " + literal('"') + " [a-z] [a-z0-9_]{0,15} " + literal('"'),
+        "id ::= " + literal('"') + " [a-z]{1,11} " + literal("_") + " [1-9] [0-9]{0,2} " + literal('"'),
         "key ::= " + literal('"') + " [a-z] [a-z_]{0,63} " + literal('"'),
-        "subject ::= id",
+        "subject ::= "
+        + choice(["main", "unknown"])
+        + " | "
+        + literal('"sub_')
+        + " [1-9] [0-9]? "
+        + literal('"'),
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
-        "act ::= " + choice(ACTS),
+        "act ::= " + choice([a for a in ACTS if a != "promise_update"]),
+        "reference ::= " + choice(["provide", "confirm", "correct", "other"]),
         r'string ::= "\"" ([^"\\\x00-\x1f] | "\\" ["\\nrt/])* "\""',
     ]
+    if fixed is not None:
+        definitions = []
+        for k, cid in enumerate(fixed_ids):
+            definitions.append(f"known{k}")
+            rules.append(
+                rules[1].replace("case ::=", f"known{k} ::=").replace(" id ", " " + choice([cid]) + " ")
+            )
+        rules[0] = rules[0].replace('(case ("," case)*)?', ' "," '.join(definitions))
+    seen = set()
     for msg in messages:
         i, text = msg["m"], msg["text"]
-        # Include all full sentences and explicit clauses as literal quote choices.
-        pieces = [text, *re.split(r"(?<=[.!?;])\s+|\n+", text), *re.split(r"[,;:]\s+", text)]
-        quotes = list(dict.fromkeys(q for q in pieces if q.strip() and len(q) <= 300))
-        options = choice(quotes) if 0 < len(text) <= 300 else "string"
-        rules.extend(
-            [
-                f"turn{i} ::= " + literal(f"[{i},[") + f' (event{i} ("," event{i})*)? ' + literal("]]"),
-                f'event{i} ::= "[" quote{i} "," id "," act "," key "," subject "," string "]"',
-                f"quote{i} ::= " + options,
-            ]
-        )
+        owner = "id"
+        if fixed is not None:
+            possible = [name for name, positions in fixed_ids.items() if i in positions]
+            if not possible:
+                rules.append(f"turn{i} ::= " + literal(f"[{i},[]]"))
+                continue
+            owner = "(" + choice(possible) + ")"
+        clauses = [p for p in re.split(r"(?<=[.!?;])\s+|\n+", text) if p.strip()]
+        order_ids = ORDER.findall(text) if msg["role"] == "customer" else []
+        # An explicit first reference is itself a classification question. The model
+        # can invalidate it or abstain. Never infer an event from a regex match.
+        primary = len(order_ids) == 1 and order_ids[0] not in seen
+        seen.update(order_ids)
+        events = []
+        for j, clause in enumerate(clauses):
+            name = f"event{i}x{j}"
+            quotes = [clause, *re.split(r"[,;:]\s+", clause)]
+            options = (
+                choice(list(dict.fromkeys(q for q in quotes if q.strip())))
+                if len(clause) <= 300
+                else "string"
+            )
+            due = DEADLINE.findall(clause)
+            deadline = "(" + choice(due) + ")" if due else "string"
+            ordinary = 'act "," key "," subject ' + literal(',""')
+            promise = literal('"promise_update","status",') + ' subject "," ' + deadline
+            detail = f"({ordinary} | {promise})" if msg["role"] == "agent" else ordinary
+            prefix = f'"[" ({options}) "," {owner} "," '
+            rules.append(f'{name} ::= {prefix}{detail} "]"')
+            if primary and order_ids[0] in clause:
+                citation = clause if len(clause) <= 300 else order_ids[0]
+                ref = (
+                    literal("[" + literal(citation) + ",")
+                    + f' {owner} "," reference '
+                    + literal(',"order_id",')
+                    + " subject "
+                    + literal(',""]')
+                )
+                events.append(f'{ref} ("," {name})*')
+            else:
+                events.append(f'{name} ("," {name})*')
+        row = ' "," '.join(events)
+        optional = "?" if fixed is None else ""
+        rules.append(f"turn{i} ::= " + literal(f"[{i},[") + f" ({row}){optional} " + literal("]]"))
     return "\n".join(rules) + "\n"
 
 

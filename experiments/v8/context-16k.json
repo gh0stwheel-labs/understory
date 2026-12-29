@@ -1,0 +1,25 @@
+{
+  "version": "v8-4e9e623e28",
+  "server": "b13808-3e9bf4a13",
+  "fixture": "repeated_mixed_tokenizer_only",
+  "rows": [
+    {
+      "messages": 50,
+      "input_tokens": 3361,
+      "context": 16384,
+      "room_for_reserve": true
+    },
+    {
+      "messages": 100,
+      "input_tokens": 5725,
+      "context": 16384,
+      "room_for_reserve": true
+    },
+    {
+      "messages": 200,
+      "input_tokens": 10639,
+      "context": 16384,
+      "room_for_reserve": false
+    }
+  ]
+}
