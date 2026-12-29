@@ -301,7 +301,7 @@ def render(manifest: Row, metrics: Row, errors: list[Row]) -> str:
     )
 
 
-def publish(profile: str | None = None) -> Path:
+def publish(profile: str | None = None, *, latest: bool = True) -> Path:
     if not profile:
         profile = next(
             (key for key in ("full", "quick", "dev", "smoke") if (ROOT / key / "run.json").exists()),
@@ -343,7 +343,7 @@ def publish(profile: str | None = None) -> Path:
         "index.html": render(manifest, metrics, errors),
     }
     target = Path("reports") / manifest["run_id"]
-    for folder in (target, Path("reports/latest")):
+    for folder in (target, Path("reports/latest")) if latest else (target,):
         for key, body in outputs.items():
             save(folder / key, body)
     print(target / "index.html")

@@ -37,7 +37,7 @@ make bench-judge
 make report
 ```
 
-`make bench-prepare` explicitly enables the two GitHub downloads. Use `.venv/bin/python -m bench prepare` for local-only preparation. Missing sources are reported independently. `make benchmark` runs the quick inference profile plus separate regression and stability checks. Run `.venv/bin/python -m bench quick` to resume inference alone. Use `--limit 8` on a dev run to process the scenario subset first. Omitting the limit resumes on the remaining examples. The runner exits nonzero on an unavailable model, a configuration mismatch or an empty successful run. The manifest records the configured sample even if no inference was possible.
+`make bench-prepare` explicitly enables the two GitHub downloads. Use `.venv/bin/python -m bench prepare` for local-only preparation. Missing sources are reported independently. `make benchmark` runs the quick inference profile plus separate [regression and stability checks](../docs/regression.md). Run `.venv/bin/python -m bench quick` to resume inference alone. Use `--limit 8` on a dev run to process the scenario subset first. Omitting the limit resumes on the remaining examples. The runner exits nonzero on an unavailable model, a configuration mismatch or an empty successful run. The manifest records the configured sample even if no inference was possible.
 
 An independent pair of teachers and a separate judge are **optional**. The commands record `blocked` or `not_run` unless the explicit offline configuration in [Independent evaluation](../docs/independent.md) is present. The server does not start these tools. Agreement measures a selected subset of machine labels and can overrepresent easy examples. The judge evaluates each recommendation axis separately. Neither result is independent expert accuracy or evidence of business impact.
 
@@ -84,7 +84,7 @@ Only synthetic stories support all four passes. The fixed and product calls each
 
 ## Artifacts
 
-`python -m bench report --profile quick` selects a specific run. Without an explicit profile the order is full, quick, dev, smoke. The static report and downloads are written to `reports/<profile>-<hash-prefix>/` and `reports/latest/`. Serve the latter at [the benchmark page](http://127.0.0.1:8000/benchmarks).
+`python -m bench report --profile quick` selects a specific run. Without an explicit profile the order is full, quick, dev, smoke. The static report and downloads are written to `reports/<profile>-<hash-prefix>/` and `reports/latest/`. Use `--no-latest` when archiving a separate comparison without changing the web view. Serve the latest files at [the benchmark page](http://127.0.0.1:8000/benchmarks).
 
 - `manifest.json` is an allowlisted reproduction record. It contains no file paths of private sources, API tokens or chat IDs.
 - `metrics.json` contains `slices.<source>.metrics.<mode>.<attempted|successful>.<stratum>`. Strata include all, single, multi, language, length and where applicable mixture type. The interchange counts, support, optional layer coverage, paired variants, error reasons and performance remain separate.

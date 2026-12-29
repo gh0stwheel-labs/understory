@@ -42,7 +42,7 @@ def runs(tmp_path, monkeypatch):
     return tmp_path
 
 
-async def test_resume_common_records_even_when_failures_occured(runs, monkeypatch):
+async def test_resume_common_records_even_when_failures_occurred(runs, monkeypatch):
     calls = []
 
     async def fake(item, ref, mode):
