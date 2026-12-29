@@ -9,7 +9,21 @@ from understory.importer import parse
 from understory.pipeline import analyze
 from understory.telemetry import record
 from understory.validation import Invalid, validate
-from understory.wire import unpack
+from understory.wire import unpack, unpack_threads
+
+
+async def test_irc_uses_distinct_positional_labels_without_business_events(monkeypatch):
+    requests = install_server(monkeypatch, [[[1, 2], [2, 9], [3, 2], [4, None]]])
+    messages = [dict(m=i, timestamp=None, role="nick", reply_to=None, text="a") for i in range(1, 5)]
+    result = await analyze({"chats": [dict(id="1", messages=messages)]}, irc=True)
+    chat = result["chats"][0]
+    assert [c["messages"] for c in chat["cases"]] == [[1, 3], [2]]
+    assert chat["unassigned"] == [4] and result["mining"] == {}
+    assert "label" in requests[-1][1]["grammar"]
+    with pytest.raises(Invalid, match="wire_position"):
+        unpack_threads([[2, 1]], 1)
+    with pytest.raises(Invalid, match="invalid_thread"):
+        unpack_threads([[1, True]], 1)
 
 
 def wire(quote="A sensitive phrase"):

@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .validation import THREAD_SCHEMA, Invalid, validate
-from .wire import grammar, unpack
+from .validation import Invalid, validate
+from .wire import grammar, thread_grammar, unpack, unpack_threads
 
 MODEL = "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL"
 MODEL_SHA = "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd"
@@ -114,7 +114,7 @@ async def extract(
         stage="extract", input_tokens=0, output_tokens=0, retries=0, invalid_json=0, attempts=[], ms=0.0
     )
     trace.append(stats)
-    constraints = {"json_schema": THREAD_SCHEMA} if irc else {"grammar": grammar(messages, fixed)}
+    constraints = {"grammar": thread_grammar(len(messages)) if irc else grammar(messages, fixed)}
     reason = ""
     for attempt in range(CONFIG["schema_retries"] + 1):
         request = request_messages(messages, catalog, fixed, irc, reason)
@@ -137,9 +137,8 @@ async def extract(
                 except (ValueError, RecursionError) as exc:
                     stats["invalid_json"] += 1
                     raise Invalid("invalid_json") from exc
-                output = validate(
-                    data if irc else unpack(data, len(messages)), messages, irc=irc, fixed=fixed
-                )
+                raw_output = (unpack_threads if irc else unpack)(data, len(messages))
+                output = validate(raw_output, messages, irc=irc, fixed=fixed)
                 stats["code"] = "ok"
                 return output
             finally:

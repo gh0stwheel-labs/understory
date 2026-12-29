@@ -29,6 +29,28 @@ def choice(values: list[str]) -> str:
     return " | ".join(literal(literal(k)) for k in values)
 
 
+def thread_grammar(size: int) -> str:
+    """Only the separate IRC task has one thread label or abstention per position."""
+    rows = ' "," '.join(literal(f"[{i},") + ' label "]"' for i in range(1, size + 1))
+    return 'root ::= "[" ' + rows + ' "]"\nlabel ::= [1-9] [0-9]{0,4} | "null"\n'
+
+
+def unpack_threads(rows: list, size: int) -> dict:
+    check(isinstance(rows, list) and len(rows) == size, "wire_length")
+    groups: dict[int, list[int]] = {}
+    unassigned = []
+    for i, row in enumerate(rows, 1):
+        check(isinstance(row, list) and len(row) == 2, "wire_format")
+        position, label = row
+        check(type(position) is int and position == i, "wire_position")
+        if label is None:
+            unassigned.append(i)
+        else:
+            check(type(label) is int and label > 0, "invalid_thread")
+            groups.setdefault(label, []).append(i)
+    return {"threads": list(groups.values()), "unassigned": unassigned}
+
+
 def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
     # Only the isolated extraction experiment supplies known memberships.
     # No service, act, object, episode, or source identifier is included.
@@ -77,7 +99,8 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
         + literal('"'),
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
-        "act ::= " + choice([a for a in ACTS if a != "promise_update"]),
+        "agent ::= " + choice([a for a in ACTS if a not in ("promise_update", "reminder")]),
+        "customer ::= " + choice([a for a in ACTS if a not in ("promise_update", "announce_handoff")]),
         "reference ::= " + choice(["provide", "confirm", "correct", "other"]),
         r'string ::= "\"" ([^"\\\x00-\x1f] | "\\" ["\\nrt/])* "\""',
     ]
@@ -116,7 +139,7 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
             )
             due = DEADLINE.findall(clause)
             deadline = "(" + choice(due) + ")" if due else "string"
-            ordinary = 'act "," key "," subject ' + literal(',""')
+            ordinary = msg["role"] + ' "," key "," subject ' + literal(',""')
             promise = literal('"promise_update","status",') + ' subject "," ' + deadline
             detail = ordinary
             if msg["role"] == "agent":
