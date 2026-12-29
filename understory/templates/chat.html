@@ -19,7 +19,8 @@
       {% for case in history.cases %}
       <a href="{{ path }}&amp;case={{ loop.index0 }}" class="case-option t{{ loop.index0 % 6 }}" {% if focus == loop.index0 %}aria-current="page"{% endif %}>
         <span class="tag">{{ loop.index }}</span>
-        <span><strong>{{ case.goal }}</strong><small>{{ case.status|label }}</small></span>
+        {% set began = history.messages[case.messages[0]-1].timestamp %}
+        <span><strong>{{ case.goal|label }}</strong><small>{% if began %}{{ (began|date_time)[:5] }} · {% endif %}{{ case.status|label }}</small></span>
         <b>{{ case.messages|length }}</b>
       </a>
       {% endfor %}

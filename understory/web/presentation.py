@@ -28,6 +28,17 @@ LABELS = {
     "unknown": "Неясно",
     "cancelled": "Отменено",
     "transfer_status": "Статус перевода",
+    "check_transfer_status": "Статус перевода",
+    "pay_rent": "Оплата аренды",
+    "rent_payment": "Оплата аренды",
+    "check_payment_status": "Статус платежа",
+    "rental_period": "Период аренды",
+    "rental_amount": "Сумма аренды",
+    "rent_amount": "Сумма аренды",
+    "send_receipt": "Чек отправки",
+    "send_receipt_full": "Полный чек отправки",
+    "transfer_time": "Время перевода",
+    "license_possession": "Наличие прав",
     "rental_payment": "Оплата аренды",
     "car_rental": "Прокат автомобиля",
     "rent": "Аренда",
@@ -93,7 +104,12 @@ LABELS = {
 
 
 def label(value: str) -> str:
-    return LABELS.get(value, value.replace("_", " "))
+    return LABELS.get(value, value if " " in value else value.replace("_", " "))
+
+
+def run_time(value: str) -> str:
+    stamp = datetime.fromisoformat(value)
+    return f"{stamp:%d.%m.%Y · %H:%M:%S %:z}"
 
 
 def clock(value: str | None) -> str:

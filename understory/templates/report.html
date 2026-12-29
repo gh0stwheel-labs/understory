@@ -7,7 +7,7 @@
   </div>
   <div class="intro-actions">
     {% if result.chats %}
-    <a class="stamp" href="{{ base }}?view=method">{% if not run %}Готовый расчёт{% else %}Результат{% endif %} · {{ result.version }}<br>{{ result.created_at|date_time }}</a>
+    <a class="stamp" href="{{ base }}?view=method" title="{{ result.created_at }}">{% if not run %}Готовый расчёт{% else %}Результат{% endif %} · {{ result.version }}<br>{{ result.created_at|run_time }}</a>
     <button class="btn" id="edit-open">{{ icon("edit") }} Изменить и запустить</button>
     {% endif %}
     {% if run %}<button class="btn danger" id="delete" data-id="{{ run.import_id }}" title="Удалить данные" aria-label="Удалить данные">{{ icon("trash") }}</button>{% endif %}
