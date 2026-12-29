@@ -41,6 +41,10 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 .block{padding:0 12px}.summary thead{display:none}.summary tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;padding:10px 0;gap:6px}
 .summary td{text-align:left;padding:3px 0;font-size:14px}.summary td:first-child{grid-column:1/3}.summary td:nth-child(2){text-align:right}
 .summary td:last-child{grid-column:1/-1}.summary td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores thead{display:none}.scores tr{display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:4px 10px;padding:10px 0}
+.scores td{text-align:left;white-space:nowrap;padding:2px 0}.scores td:first-child{grid-column:1/-1;font-size:15px}
+.scores td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores td:last-child{color:var(--green);font-weight:800}.summary td:nth-child(7){grid-column:2/-1}
 }
 </style>
 </head>
@@ -62,7 +66,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 {% if prod %}
 {% set part='multi' if prod.get('multi') else 'all' %}
 <h2>Разделение обращений</h2>
-<p>Синтетика RU и EN · {{prod[part].counts.chats}} историй{% if part=='multi' %} с несколькими целями{% endif %}</p>
+<p>Синтетические сценарии{% if part=='multi' %} с несколькими целями{% endif %} · в расчёте {{prod[part].counts.chats}}</p>
 {% for title,data in [('Qwen',prod),('Один чат',base)] %}
 {% set result=data[part].membership.f1 %}
 <div class="row metric"><span>{{ title }}</span><b>{{result|num}}</b></div>
@@ -89,8 +93,8 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <div class="block"><table class="summary"><thead><tr><th>Источник и эталон</th><th>Статус</th><th>План</th><th>Отобрано</th><th>Успешно / запущено</th><th>Реплик</th><th>Задача</th></tr></thead>
 <tbody>{% for key,name in names.items() if key in slices %}{% set s=slices[key] %}
 <tr><td>{{name}}<small>{{s.label}}</small></td><td><span class="tag {{s.status}}">{{s.status}}</span></td>
-<td data-title="План">{{s.planned}}</td><td data-title="Отобрано">{{s.selected}}</td><td data-title="Прошло / запусков">{{s.successful}} / {{s.attempted}}</td>
-<td data-title="Реплик">{{s.messages}}</td><td>{{tasks[s.label]}}</td></tr>{% endfor %}</tbody></table></div>
+<td data-title="План">{{s.planned}}</td><td data-title="Отобрано">{{s.selected}}</td><td data-title="Готово / всего">{{s.successful}} / {{s.attempted}}</td>
+<td data-title="Реплик">{{s.messages}}</td><td data-title="Задача">{{tasks[s.label]}}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">Основная единица — история. Длинные сценарии и SGD идут отдельно от основной матрицы. Быстрый тест входит в полный и повторно не суммируется.</p>
 {% if slices.get('support_random',{}).get('status')=='blocked' %}<p class="note">TWCS недоступен либо нет подходящих историй. Тесты живой поддержки и смеси из неё пропущены. SGD использует смоделированные диалоги.</p>{% endif %}
 {% if 'irc' in slices %}<p class="note">Для IRC используется отдельная инструкция по разделению дискуссий. Системные сообщения сохранены. Пересечений ветки с границей окна — {{slices.irc.cut_threads}}. Бизнес-детекторы отключены.</p>{% endif %}
@@ -112,9 +116,9 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 {% set result=s.metrics[mode].attempted.all %}
 <h3>{{title}}</h3>
 {% if mode in s.runs %}<p class="note">Успешных историй {{s.runs[mode].successful}} из {{s.runs[mode].attempted}}</p>{% endif %}
-<div class="table"><table><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
 {% for k,label in columns.items() if k in result %}{% set v=result[k] %}
-<tr><td>{{label}}</td><td>{{v.tp}}</td><td>{{v.fp}}</td><td>{{v.fn}}</td><td>{{v.precision|num}}</td><td>{{v.recall|num}}</td><td><b>{{v.f1|num}}</b></td></tr>{% endfor %}
+<tr><td>{{label}}</td><td data-title="TP">{{v.tp}}</td><td data-title="FP">{{v.fp}}</td><td data-title="FN">{{v.fn}}</td><td data-title="Точность">{{v.precision|num}}</td><td data-title="Полнота">{{v.recall|num}}</td><td data-title="F1"><b>{{v.f1|num}}</b></td></tr>{% endfor %}
 </tbody></table></div>
 {% if 'merge_rate' in result %}<p class="note">Доля историй со слиянием {{result.merge_rate|num}}, с дроблением или пропуском {{result.split_rate|num}}. Средняя абсолютная ошибка числа групп {{result.case_count_mae|num}}.</p>{% endif %}
 {% if 'candidate_error_rate' in result %}<p class="note">Проверка карточек · до фильтра ошибок {{result.counts.rejected}} из {{result.counts.candidates}}, после {{result.counts.published_errors}} из {{result.counts.published}}.</p>{% endif %}
