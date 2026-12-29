@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 import secrets
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from time import time
@@ -63,7 +64,7 @@ class Store:
         self.meta = Metadata(os.getenv("DATABASE_URL", "sqlite:///.local/understory.sqlite"))
         self.imports: dict[str, Import] = {}
         self.runs: dict[str, Run] = {}
-        self.reading: dict[str, object] = {}
+        self.reading: dict[str, asyncio.Task[dict]] = {}
         self.slot = asyncio.Lock()
 
     def cleanup(self) -> None:
@@ -120,13 +121,27 @@ class Store:
     def create(self, owner: str, data: bytes, kind: str) -> dict:
         return self._add(Import(owner, self._parse(data, kind), time() + self.ttl))
 
-    async def upload(self, owner: str, data: bytes, kind: str) -> dict:
-        """Keep decoding off the event loop. Invalidate late previews on deletion."""
+    async def upload(
+        self, owner: str, data: bytes | Callable[[], Awaitable[tuple[bytes, str]]], kind: str = ""
+    ) -> dict:
+        """Reserve the slot before the HTTP body or Telegram file is read."""
         if owner in self.reading or len(self.reading) >= self.queue_limit + 1:
             raise HTTPException(429, "Уже обрабатывается загрузка. Попробуйте позже.")
-        ticket = self.reading[owner] = object()
+
+        async def decode() -> dict:
+            blob, extension = await data() if callable(data) else (data, kind)
+            if self.reading.get(owner) is not asyncio.current_task():
+                raise HTTPException(410, MISSING)
+            return await asyncio.to_thread(self._parse, blob, extension)
+
+        ticket = self.reading[owner] = asyncio.create_task(decode())
         try:
-            parsed = await asyncio.to_thread(self._parse, data, kind)
+            try:
+                parsed = await ticket
+            except asyncio.CancelledError:
+                if self.reading.get(owner) is not ticket:
+                    raise HTTPException(410, MISSING) from None
+                raise
             if self.reading.get(owner) is not ticket:
                 raise HTTPException(410, MISSING)
             return self._add(Import(owner, parsed, time() + self.ttl))
@@ -223,9 +238,12 @@ class Store:
                 ) from None
         run = Run(source, roles.copy(), as_of)
         self._schedule(run)
-        if complete_window:
-            for chat in source.parsed["chats"]:
+        for chat in source.parsed["chats"]:
+            if complete_window:
                 chat["complete_window"] = True
+            elif as_of is not None and chat.get("as_of") != as_of:
+                # A prior confirmation applies only to its original observation window.
+                chat["complete_window"] = False
         source.run_id = run.id
         self.runs[run.id] = run
         return run.status()
@@ -275,6 +293,17 @@ class Store:
                     previous=run.source.previous,
                 )
                 if not self._current(run):
+                    return
+                if (
+                    not result["chats"]
+                    and result["errors"]
+                    and all(error["code"] == "model_unavailable" for error in result["errors"])
+                ):
+                    run.state = "failed"
+                    run.error = (
+                        "Локальная модель недоступна. Повторите запуск после восстановления связи."
+                    )
+                    self._save(run)
                     return
                 if previous := run.source.previous:
                     control = previous["mining"]["repeat_order_id"]
@@ -327,14 +356,18 @@ class Store:
         self._drop(self._source(owner, import_id))
 
     def delete_all(self, owner: str) -> None:
-        self.reading.pop(owner, None)
+        if reader := self.reading.pop(owner, None):
+            reader.cancel()
         for item in list(self.imports.values()):
             if item.owner == owner:
                 self._drop(item)
 
     async def close(self) -> None:
+        pending = list(self.reading.values())
+        for reader in pending:
+            reader.cancel()
         self.reading.clear()
-        pending = [r.task for r in self.runs.values() if r.task and not r.task.done()]
+        pending.extend(r.task for r in self.runs.values() if r.task and not r.task.done())
         for item in list(self.imports.values()):
             self._drop(item)
         await asyncio.gather(*pending, return_exceptions=True)

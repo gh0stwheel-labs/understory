@@ -15,12 +15,15 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    networks: [edge]
+    networks:
+      edge:
+        ipv4_address: "${EDGE_PREFIX:-172.30.243}.14"
   app:
     build: .
     restart: unless-stopped
     environment:
       PUBLIC_URL: https://${DOMAIN}
+      FORWARDED_ALLOW_IPS: "${EDGE_PREFIX:-172.30.243}.14"
       LLAMA_URL: http://llama:8080
       DATABASE_URL: postgresql://understory:${POSTGRES_PASSWORD:?Set a fresh URL-safe password}@db:5432/understory
       BOT_TOKEN: ${BOT_TOKEN:-}
@@ -75,6 +78,10 @@ services:
     networks: [internal]
 networks:
   edge:
+    ipam:
+      config:
+        - subnet: "${EDGE_PREFIX:-172.30.243}.0/28"
+          ip_range: "${EDGE_PREFIX:-172.30.243}.0/29"
   internal:
     internal: true
 volumes:

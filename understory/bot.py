@@ -65,12 +65,14 @@ class Adapter:
     def __init__(self, store: "Store"):
         self.store = store
         self.pending: dict[str, tuple[str, list[str], float]] = {}
+        self.retryable: dict[str, tuple[str, float]] = {}
 
     async def receive(self, message: Message) -> None:
         if not message.from_user or message.chat.type != "private":
             return
         owner = f"tg:{message.from_user.id}"
         self.pending = {k: v for k, v in self.pending.items() if v[2] > time()}
+        self.retryable = {k: v for k, v in self.retryable.items() if v[1] > time()}
         try:
             await self._handle(message, owner)
         except HTTPException as exc:
@@ -92,6 +94,7 @@ class Adapter:
             return
         if text == "Удалить данные":
             self.pending.pop(owner, None)
+            self.retryable.pop(owner, None)
             self.store.delete_all(owner)
             await msg.answer(
                 "Импорты и отчёты удалены из Understory. История в Telegram управляется отдельно."
@@ -119,7 +122,15 @@ class Adapter:
                 + "\n\nПришлите CSV, TXT или JSON одного чата до 2 МиБ либо текст с префиксами «Клиент:» и «Оператор:»."
             )
             return
-        if text.startswith("/analyze"):
+        if text == "/retry":
+            if owner not in self.retryable:
+                await msg.answer("Нет прерванного анализа. Пришлите обезличенные данные заново.")
+                return
+            run = self.store.retry(owner, self.retryable[owner][0])
+            self.retryable.pop(owner, None)
+            await self._follow(msg, owner, run)
+            return
+        if text and text.split(maxsplit=1)[0] == "/analyze":
             if owner not in self.pending:
                 await msg.answer("Предпросмотр истёк. Пришлите обезличенные данные заново.")
                 return
@@ -132,15 +143,7 @@ class Adapter:
                 return
             run = self.store.start(owner, iid, dict(zip(keys, values, strict=True)))
             self.pending.pop(owner, None)
-            await msg.answer("Анализ запущен. Для остановки нажмите «Удалить данные».")
-            while run["state"] in ("queued", "running"):
-                await asyncio.sleep(2)
-                run = self.store.status(owner, run["id"])
-            if run["state"] not in ("partial", "ready"):
-                await msg.answer("Расчёт прерван. Загрузите диалог заново.")
-                return
-            report = self.store.report(owner, run["id"])
-            await msg.answer(summary(report), reply_markup=link("/telegram/" + run["id"]))
+            await self._follow(msg, owner, run)
             return
         if msg.document:
             doc = msg.document
@@ -148,12 +151,15 @@ class Adapter:
             if kind not in ("csv", "txt", "json") or doc.file_size is None or doc.file_size > MAX_BYTES:
                 await msg.answer("Нужен файл CSV, TXT или JSON до 2 МиБ.")
                 return
-            buffer = io.BytesIO()
-            await msg.bot.download(doc, destination=buffer)
-            data = buffer.getvalue()
+
+            async def download() -> tuple[bytes, str]:
+                buffer = io.BytesIO()
+                await msg.bot.download(doc, destination=buffer)
+                return buffer.getvalue(), kind
+
+            imported = await self.store.upload(owner, download)
         else:
-            data, kind = text.encode(), "txt"
-        imported = await self.store.upload(owner, data, kind)
+            imported = await self.store.upload(owner, text.encode(), "txt")
         preview = imported["preview"]
         keys = preview["participants"]
         self.pending[owner] = (imported["id"], keys, imported["expires_at"])
@@ -171,6 +177,21 @@ class Adapter:
         else:
             lines.append("Проверьте роли отправителей в исходном файле. Подтвердить анализ — /analyze")
         await msg.answer("\n".join(lines))
+
+    async def _follow(self, msg: Message, owner: str, run: dict) -> None:
+        await msg.answer("Анализ запущен. Для остановки нажмите «Удалить данные».")
+        while run["state"] in ("queued", "running"):
+            await asyncio.sleep(2)
+            run = self.store.status(owner, run["id"])
+        if run["state"] == "failed":
+            self.retryable[owner] = (run["id"], run["expires_at"])
+            await msg.answer("Расчёт прерван. Повторить без загрузки файла — /retry.")
+            return
+        if run["state"] not in ("partial", "ready"):
+            await msg.answer("Расчёт прерван. Загрузите диалог заново.")
+            return
+        report = self.store.report(owner, run["id"])
+        await msg.answer(summary(report), reply_markup=link("/telegram/" + run["id"]))
 
 
 async def poll(store: "Store") -> None:
