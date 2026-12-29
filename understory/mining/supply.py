@@ -71,6 +71,12 @@ class SupplyLedger:
                 act = event["act"]
                 m = event["m"]
                 customer = event["actor"] == "customer"
+                if UNKNOWN.intersection(key) and act in {"reject", "correct", "cancel", "provide"}:
+                    # A correction with ambiguous scope cannot support any affected prior fact.
+                    for prior in set(supplied) | set(defects):
+                        if obj in UNKNOWN or prior[0] == obj:
+                            supplied.pop(prior, None)
+                            defects.pop(prior, None)
                 if act == "cancel" or (customer and act == "correct"):
                     supplied.pop(key, None)
                     defects.pop(key, None)
@@ -106,7 +112,12 @@ class SupplyLedger:
                         rework.exclude(case, "no_agent_reaction")
                     else:
                         rework.include(case, event, reaction)
-                        if reaction["act"] in {"reject", "correct"} and entity_of(reaction) == key:
+                        if any(
+                            turn["m"] == reaction["m"]
+                            and turn["act"] in {"reject", "correct"}
+                            and entity_of(turn) == key
+                            for turn in case.events
+                        ):
                             repeat.exclude(case, "invalid_data")
                         else:
                             repeat.include(case, event, reaction)

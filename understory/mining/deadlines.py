@@ -96,6 +96,22 @@ def _outcome(
     due_text = promise["due_text"]
     due = literal_deadline(history.messages[start]["text"], due_text, history.times.get(start))
     next_agent = history.next_agent[start]
+    if (
+        not reason
+        and not update
+        and case.status == "resolved"
+        and any(m > start for m in case.status_evidence)
+    ):
+        reason = "case_reported_resolved"
+    if not reason and any(
+        e["m"] > start
+        and (not update or e["m"] < update["m"])
+        and e["act"] in {"update", "report_resolution", "promise_update"}
+        and UNKNOWN.intersection(entity_of(e))
+        and (e["object"] == promise["object"] or e["object"] in UNKNOWN)
+        for e in case.events
+    ):
+        reason = "ambiguous_update"
     if baseline and next_agent is not None:
         update = _baseline_ref(case, next_agent)
     evidence = [promise] + ([update] if update else [])

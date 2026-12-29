@@ -34,7 +34,10 @@ def _commitment_copy(episode: Row) -> Row:
     due = instant(episode["due"])
     cutoff = instant(episode["as_of"])
     assert due and cutoff
-    when = due.strftime("%H:%M" if due.date() == cutoff.date() else "%d.%m в %H:%M")
+    precision = "auto" if due.second or due.microsecond else "minutes"
+    when = due.time().isoformat(timespec=precision)
+    if due.date() != cutoff.date():
+        when = f"{due:%d.%m.%Y} в {when}"
     if episode["state"] == "late":
         title = "Ответ по теме пришёл позже срока"
         summary = f"Срок ответа — {when}. Задержка в минутах — {episode['late_minutes']}."
@@ -117,9 +120,9 @@ def _individual(episode: Row, case: Case, exclusions: Row) -> Row:
 def _process_copy(population: Population) -> Row:
     if population.signal == "rework":
         return {
-            "title": "Документ прислали заново",
-            "summary": "После замечания о дефекте оператор попросил исправить документ и получил новый вариант.",
-            "proposed_change": "Указать требование уже в первой просьбе и показать пример корректного документа.",
+            "title": "Данные прислали заново после замечания",
+            "summary": "Оператор указал на дефект, попросил исправление и получил новый вариант.",
+            "proposed_change": "Указать требование уже в первой просьбе и показать пример корректного оформления.",
             "success_metric": (
                 "Сравнить долю повторных подач по той же причине. "
                 "Следить за долей клиентов, не ответивших на первую просьбу."
@@ -280,6 +283,10 @@ def _verify(card: Row, cases: dict[str, Case], expected: Population | None) -> s
         if key_of(ep) not in cases:
             return "missing_case"
         case = cases[key_of(ep)]
+        if ep["as_of"] != iso(case.history.as_of):
+            return "wrong_cutoff"
+        if expected is None and card["as_of"] != ep["as_of"]:
+            return "wrong_cutoff"
         if expected is None and card["evidence_refs"] != _commitment_refs(ep, case):
             return "missing_evidence"
         if reason := _check_chain(ep, case):
@@ -311,17 +318,22 @@ def publish(
         candidates.append((_aggregate(group), group))
 
     released: Rows = []
+    decisions: list[tuple[Row, str | None]] = []
     for card, population in candidates:
-        if reason := _verify(card, indexed, population):
+        reason = _verify(card, indexed, population)
+        decisions.append((card, reason))
+        if reason:
             reasons[reason] += 1
         else:
             released.append(card)
+    published_ids = {id(card) for card in released}
+    published_errors = sum(1 for card, reason in decisions if reason and id(card) in published_ids)
     return released, {
         "candidates": len(candidates),
         "rejected": reasons.total(),
         "published": len(released),
-        "published_errors": 0,
+        "published_errors": published_errors,
         "reasons": dict(reasons),
         "candidate_error_rate": reasons.total() / len(candidates) if candidates else None,
-        "published_error_rate": 0.0 if released else None,
+        "published_error_rate": published_errors / len(released) if released else None,
     }
