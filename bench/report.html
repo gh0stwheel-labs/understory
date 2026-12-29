@@ -97,6 +97,8 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <td data-title="Реплик">{{s.messages}}</td><td data-title="Задача">{{tasks[s.label]}}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">Основная единица — история. Длинные сценарии и SGD идут отдельно от основной матрицы. Быстрый тест входит в полный и повторно не суммируется.</p>
 {% if slices.get('support_random',{}).get('status')=='blocked' %}<p class="note">TWCS недоступен либо нет подходящих историй. Тесты живой поддержки и смеси из неё пропущены. SGD использует смоделированные диалоги.</p>{% endif %}
+{% if manifest.get('remaining') %}<p class="note">Проверка продолжается или была прервана. Готово {{manifest.completed}} из {{manifest.planned}} заданий с учётом всех режимов. Для продолжения используйте <code>.venv/bin/python -m bench {{manifest.profile}}</code>.</p>{% endif %}
+{% if manifest.reason %}<p class="note">Расчёт недоступен · {{manifest.reason}}</p>{% endif %}
 {% if 'irc' in slices %}<p class="note">Для IRC используется отдельная инструкция по разделению дискуссий. Системные сообщения сохранены. Пересечений ветки с границей окна — {{slices.irc.cut_threads}}. Бизнес-детекторы отключены.</p>{% endif %}
 </section>
 {% if errors %}<section><h2>Где система ошиблась</h2>
@@ -104,6 +106,9 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 {% if examples %}{% set eg=examples[0] %}
 <article><h3>Пример · {{eg.language|upper}} · реплик {{eg.length}}</h3>
 <p>По сценарию обращений {{eg.expected_groups}}. {% if eg.predicted_groups is none %}Модель не вернула допустимый ответ.{% else %}Qwen выделила {{eg.predicted_groups}}.{% endif %}</p>
+{% if "merge" in eg.codes %}<p>Модель объединила реплики из разных обращений. Ответ по одной теме может скрыть ожидание по другой.</p>{% endif %}
+{% if "split_or_omission" in eg.codes %}<p>Часть связанных реплик оказалась в разных группах или осталась без назначения.</p>{% endif %}
+{% if "due_fn" in eg.codes %}<p>Не удалось извлечь полную фразу со сроком из нужного обращения.</p>{% endif %}
 {% for key in ('commitment','repeat','rework') if key in eg %}<p>{{columns[key]}} · пропущено {{eg[key].fn}}, лишних {{eg[key].fp}}.</p>{% endfor %}
 <p class="note">{{eg.codes|join(' · ')}}</p></article>{% endif %}
 <p class="note">Случаи отказа и ошибки на каждом этапе доступны в <a href="/benchmarks/errors.jsonl" download>журнале без переписок</a>. Один пример может иметь несколько ошибок.</p></section>{% endif %}
@@ -122,10 +127,15 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 </tbody></table></div>
 {% if 'merge_rate' in result %}<p class="note">Доля историй со слиянием {{result.merge_rate|num}}, с дроблением или пропуском {{result.split_rate|num}}. Средняя абсолютная ошибка числа групп {{result.case_count_mae|num}}.</p>{% endif %}
 {% if 'candidate_error_rate' in result %}<p class="note">Проверка карточек · до фильтра ошибок {{result.counts.rejected}} из {{result.counts.candidates}}, после {{result.counts.published_errors}} из {{result.counts.published}}.</p>{% endif %}
+{% if 'quote_support' in result %}<p class="note">Подтверждены цитатой {{result.counts.get('verbatim',0)}} из {{result.counts.get('quotes',0)}} событий. Буквальных сроков {{result.counts.get('literal',0)}} из {{result.counts.get('deadlines',0)}} извлечённых.</p>{% endif %}
+{% if 'N_mae' in result %}<p class="note">В контрольной группе с номером перевода в первой реплике средняя абсолютная ошибка числителя {{result.N_mae|num}}, знаменателя {{result.D_mae|num}}, доли {{result.rate_mae_pp|num(2)}} п. п.</p>{% endif %}
+{% if result.get('counts',{}).get('delay_pairs') %}<p class="note">Средняя абсолютная ошибка задержки {{result.delay_mae_minutes|num(2)}} мин. Число сопоставимых ответов {{result.counts.delay_pairs}}.</p>{% endif %}
 {% if mode=='next_agent_reply' %}<p>Исход обещания изменился в {{result.counts.changed_outcomes}} из {{result.counts.promises_compared}} сравнений.</p>{% endif %}
 {% endfor %}
 {% if 'merged_events' in s.metrics %}{% set merged=s.metrics.merged_events.attempted.all.counts %}
 <p>После объединения журнала событий добавлено эпизодов {{merged.added_episodes}}, исчезло {{merged.removed_episodes}}. Добавлено переходов {{merged.added_transitions}}, исчезло {{merged.removed_transitions}}.</p>{% endif %}
+{% if s.get('counterfactual_pairs') %}<p>Пар вариантов с полным совпадением оцениваемых эпизодов в обоих вариантах — {{s.both_episode_sets_exact}} из {{s.counterfactual_pairs}}.</p>{% endif %}
+{% if s.label=='reply_proxy' %}<p class="note">Доли историй · до 10 реплик {{s.short_share|num}}, от 50 реплик {{s.long_share|num}}, одна ветка {{s.single_share|num}}. Язык источником не указан.</p>{% endif %}
 {% if s.reasons %}<p class="note">Коды ошибок по всем этапам</p>
 {% for k,v in s.reasons.items() %}<code>{{k}} × {{v}}</code> {% endfor %}{% endif %}
 </details>{% endfor %}
@@ -135,12 +145,37 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <p>Согласие с автоматической разметкой на согласованной части · <span class="tag">{{metrics.label.status}}</span></p>
 <p>Отдельная модель для оценки рекомендаций · <span class="tag">{{metrics.judge.status}}</span></p>
 <p class="note">Совпадение ответов моделей не подтверждает экспертную точность. Спорные единицы исключены. Без двух разрешённых разметчиков этот слой недоступен.</p>
-{% if 'id_pairs' in metrics.regression %}{% set reg=metrics.regression %}
+{% if 'partition' in metrics.label %}
+<details><summary>Охват машинной разметки</summary>
+{% for name in ('partition','commitment','repeat','rework') if name in metrics.label %}
+{% set l=metrics.label[name] %}
+<h3>{{columns.get(name,'Разбиение')}}</h3>
+<p>Согласие {{l.agreement_rate|num}} · охват {{l.coverage|num}}</p>
+<p class="note">Согласовано {{l.agreed}}, разногласий {{l.conflict}}, воздержаний {{l.abstain}}, ошибок формата {{l.invalid}}, пропусков {{l.missing}}. Положительных примеров {{l.positive}}, отрицательных {{l.negative}}.</p>
+{% endfor %}</details>{% endif %}
+{% if 'groundedness' in metrics.judge %}
+<details><summary>Оценки независимой модели</summary>
+{% for name,title in [('groundedness','Опора на факты'),('correctness','Корректность'),('actionability','Конкретность действия'),('relevance','Релевантность'),('no_overclaiming','Отсутствие преувеличений'),('measurability','Измеримость')] if name in metrics.judge %}
+{% set axis=metrics.judge[name] %}
+<h3>{{title}}</h3><p>Полностью {{axis.two}}, частично {{axis.one}}, не пройдено {{axis.zero}}, неопределимо {{axis.unknown}}.</p>
+{% endfor %}</details>{% endif %}
+{% if 'id_pairs' in metrics.regression or 'edge_cases' in metrics.regression or 'pair_f1' in metrics.regression %}{% set reg=metrics.regression %}
 <details><summary>Устойчивость и регрессии</summary>
+{% if 'pair_f1' in reg %}<p>Демонстрационная история · F1 по парам {{reg.pair_f1|num}}, по целым обращениям {{reg.exact_case_f1|num}}.</p>{% endif %}
+{% if 'action_f1' in reg %}<p>Прокат · охват {{reg.coverage|num}}, F1 группировки действий {{reg.action_f1|num}}, переходов {{reg.transition_f1|num}}.</p>{% endif %}
+{% for kind,label in [('base','Исходный пример'),('edited','Без номера в первом сообщении'),('alternate_request','Вопрос о времени')] if kind+'_d' in reg %}
+<p>{{label}} · повторов {{reg[kind+'_n']}}. Подходящих случаев {{reg[kind+'_d']}}.</p>
+{% endfor %}
+{% if 'id_pairs' in reg %}
+<p class="note">{% if reg.synthetic %}Синтетические истории{% else %}Истории поддержки{% endif %} · не удалось проверить пар {{reg.failed_pairs}}.</p>
 <p>Переименование ID · {{reg.id_pairs}} пар. Отличий на входе {{reg.id_inputs_changed}}, в результате {{reg.id_results_changed}}.</p>
-<p>Неизменённый вход · {{reg.control_pairs}} пар. Отличий в результате {{reg.control_results_changed}}.</p>
+<p>Неизменённый вход · {{reg.control_pairs}} пар. Отличий на входе {{reg.control_inputs_changed}}, в результате {{reg.control_results_changed}}.</p>
 <p>Срез по времени · {{reg.prefix_pairs}} пар. Отличий на входе {{reg.prefix_inputs_changed}}, в результате {{reg.prefix_results_changed}}.</p>
-{% if 'edge_passed' in reg %}<p>Граничные случаи · пройдено {{reg.edge_passed}} из {{reg.edge_cases}}.</p>{% endif %}</details>{% endif %}
+{% endif %}
+{% if 'edge_passed' in reg %}<p>Граничные случаи · пройдено {{reg.edge_passed}} из {{reg.edge_cases}}.</p>{% endif %}
+{% for key,title in [('earlier_ok','Ранний ответ'),('no_defect_ok','Без явного дефекта'),('fresh_id_ok','Новый код заявки'),('no_rent_ok','Без аренды'),('undated_ok','Без даты')] if key in reg %}
+<p>{{title}} · {{'пройдено' if reg[key] else 'не пройдено'}}</p>
+{% endfor %}</details>{% endif %}
 </section>
 {% if metrics.performance %}<section><h2>Время и ресурсы</h2>
 {% for key,perf in metrics.performance.items() if perf.n %}<h3>{{modes[key]}} · {{perf.n}} историй</h3>

@@ -22,6 +22,7 @@ id_pairs id_inputs_changed id_results_changed control_pairs control_inputs_chang
 prefix_pairs prefix_inputs_changed prefix_results_changed failed_pairs edge_cases edge_passed synthetic
 alternate_request_n alternate_request_d edited_n edited_d base_n base_d coverage pair_f1 exact_case_f1
 repeat_ok commitments_ok customer_nudges_ok rework_ok action_f1 transition_f1
+earlier_ok no_defect_ok fresh_id_ok no_rent_ok undated_ok
 """.split()
 )
 TEACHER = {"partition", "commitment", "repeat", "rework"}
@@ -86,13 +87,15 @@ def numbers(row: Row, keys: set[str]) -> Row:
     }
 
 
-def optional(name: str) -> Row:
+def optional(name: str, source_hashes: Row | None = None) -> Row:
     path = ROOT / (name + ".json")
     defaults = {"label": "blocked", "judge": "not_run", "regression": "not_run"}
     if not path.exists():
         return dict(status=defaults[name], reason="unconfigured")
     raw = json.loads(path.read_text())
     if name == "regression":
+        if source_hashes is not None and raw.get("source_hashes") != source_hashes:
+            return dict(status="not_run", reason="configuration_mismatch")
         return numbers(raw, REGRESSION)
     status, reason = raw.get("status"), raw.get("reason")
     if status not in STATUSES or reason not in REASONS:
@@ -318,7 +321,10 @@ def publish(profile: str | None = None) -> Path:
             lookup[key], refs[key], row["mode"], run["config_hash"]
         ):
             raise ValueError("stale_prediction")
-    optional_results = {name: optional(name) for name in ("label", "judge", "regression")}
+    optional_results = {
+        name: optional(name, run.get("config", {}).get("files", {}))
+        for name in ("label", "judge", "regression")
+    }
     silver = [
         r
         for r in read_lines(ROOT / "silver.jsonl")
