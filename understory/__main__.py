@@ -114,7 +114,12 @@ async def main() -> int:
     if args.primary_output:
         if not public:
             p.error("Action checker requires public fixture data")
-        write(args.primary_output, mining["primary"])
+        # The checker scores abstentions as missing actions. Include rejected chats
+        # in its denominator without contributing invented events to mining.
+        positions = {
+            f"{c['id']}/{m['message_id']}": None for c in parsed["chats"] for m in c["messages"]
+        }
+        write(args.primary_output, positions | mining["primary"])
     print(json.dumps(compact(report), ensure_ascii=False))
     return int(bool(report["errors"]))
 
