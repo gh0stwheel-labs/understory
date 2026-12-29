@@ -47,8 +47,12 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
         "case ::= "
         + literal('{"id":')
         + " id "
-        + literal(',"process":')
-        + " key "
+        + literal(',"existing_money_transfer_status":')
+        + " ("
+        + literal('true,"process":"transfer_status"')
+        + " | "
+        + literal('false,"process":')
+        + " key) "
         + literal(',"goal":')
         + " string "
         + literal(',"status":')
@@ -145,6 +149,12 @@ def unpack(payload: dict, size: int) -> dict:
         cases = payload["cases"]
         index = {c["id"]: c for c in cases}
         for case in cases:
+            control = case.pop("existing_money_transfer_status", None)
+            if control is not None:
+                check(
+                    type(control) is bool and control == (case["process"] == "transfer_status"),
+                    "process_conflict",
+                )
             case.update(messages=[], events=[])
         unassigned = []
         for m, (number, events) in enumerate(payload["turns"], 1):
