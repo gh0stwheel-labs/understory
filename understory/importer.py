@@ -27,9 +27,10 @@ ORDER = re.compile(r"\[ORDER_[1-9]\d*\]")
 MARKER = re.compile(r"\[(ORDER|EMAIL|CARD|PHONE)_([1-9]\d*)\]")
 # Explicit accepted grammars. No fuzzy matching or external address lookup.
 PII = re.compile(
-    r"(?P<EMAIL>[^\s@\[\],;<>]+@[-\w.]+\.[a-zA-Z]{2,})"
+    r"(?P<EMAIL>(?<![^\s@\[\],;<>])[^\s@\[\],;<>]+@[-\w.]+\.[a-zA-Z]{2,})"
     r"|(?P<CARD>(?<![+\d])(?:\d[ -]?){12,18}\d(?!\d))"
     r"|(?P<PHONE>(?<!\w)(?:\+\d|8|\d{3}[- (])(?:[ ()-]*\d){9,14}(?!\d))"
+    r"|(?P<LOCALPHONE>(?<!\w)\d{3}[- (](?:[ ()-]*\d){7,8}(?!\d))"
     r"|(?P<ORDER>\b[A-Za-zА-Яа-я]{2,12}-\d{1,20}\b)"
     r"|(?P<context>(?i:\b(?:за(?:явк[аеуи]|каз[ауе]?)|операци[яию]|перевод[ауе]?|"
     r"order|ticket|reference|transaction|transfer)(?:\s+(?:id|no\.?|number))?\s*[#:№-]?\s*))"
@@ -51,7 +52,7 @@ def mask_chat(messages: list[dict]) -> list[dict]:
     def replace(match: re.Match) -> str:
         key = match.lastgroup
         assert key
-        kind = "ORDER" if key == "NUM" else key
+        kind = {"NUM": "ORDER", "LOCALPHONE": "PHONE"}.get(key, key)
         value = match[key].casefold()
         if kind in ("CARD", "PHONE"):
             value = re.sub(r"\D", "", value)

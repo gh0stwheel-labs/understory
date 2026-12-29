@@ -126,10 +126,14 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
                     + " subject "
                     + literal(',""]')
                 )
-                events.append(f'{ref} ("," {name})*')
+                events.append(ref)
             else:
-                events.append(f'{name} ("," {name})*')
+                events.append(name)
+        # Keep simultaneous actions possible without presenting the same
+        # literal repeatedly at a required comma between adjacent clauses.
+        more = " | ".join(f"event{i}x{j}" for j in range(len(clauses)))
         row = ' "," '.join(events)
+        row += " (" + literal(',{"also":') + f" ({more}) " + literal("}") + ")*"
         optional = "?" if fixed is None else ""
         rules.append(f"turn{i} ::= " + literal(f"[{i},[") + f" ({row}){optional} " + literal("]]"))
     return "\n".join(rules) + "\n"
@@ -147,7 +151,8 @@ def unpack(payload: dict, size: int) -> dict:
             check(type(number) is int and number == m, "wire_position")
             if not events:
                 unassigned.append(m)
-            for quote, cid, act, obj, subject, due in events:
+            for item in events:
+                quote, cid, act, obj, subject, due = item["also"] if isinstance(item, dict) else item
                 check(cid in index, "unknown_case", m)
                 case = index[cid]
                 if m not in case["messages"]:

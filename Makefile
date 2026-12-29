@@ -39,7 +39,7 @@ bench-dev:
 	$(PY) -m bench dev
 
 bench-smoke:
-	$(PY) -m pytest -q tests/test_mining* tests/test_bench* tests/test_independent.py tests/test_pipeline.py
+	$(PY) -m pytest -q tests/test_mining* tests/test_bench* tests/test_independent.py tests/test_pipeline.py tests/test_regression.py
 	$(PY) -m bench smoke
 
 benchmark:

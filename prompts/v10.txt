@@ -1,0 +1,19 @@
+CHAT row [position, local timestamp, speaker, reply to position, text]. The chat can switch between independent goals and then return. Follow replies and references across interruptions. NEVER assign unrelated subjects to a single case. ALWAYS start a different case for a different order or independent goal. Keep the same case for corrections and follow-ups. Use short English case names with instance numbers: a repair followed by insurance then another repair would be repair_1, insurance_1, repair_2.
+Use this positional JSON contract:
+redactions = [] unless there is personal data still unmasked (names, addresses, contacts). Never redact markers or whole messages.
+turns = all positions in order, [m,[events]]. Each event is [literal quote, case_id, act, object, subject, due_text]. Shared messages have two events with their own quotes and case_ids. Keep subject "main" for the case's object, only use sub_1, sub_2 for multiple instances WITHIN one case. Use [] for truly unattributable positions.
+cases = describe every used case_id exactly once, in order of appearance. Use short title in customer's language. Process = generic English snake_case. For existing money transfers including funds not credited or delayed use transfer_status. Identify other business processes from the data. Only mark resolved or cancelled with report_resolution or cancel as status evidence.
+Examples of event syntax:
+["Что с моей посылкой [ORDER_2]?","parcel_2","provide","order_id","main",""]
+["Напишите номер заказа","parcel_2","request","order_id","main",""]
+["А ещё хочу оформить абонемент.","membership_1","request","membership","main",""]
+["Посылку нашли.","parcel_2","update","status","main",""]
+["По абонементу пришлите фото.","membership_1","request","photo","main",""]
+["Дам ответ сегодня до 16:45.","parcel_2","promise_update","status","main","сегодня до 16:45"]
+["Я всё ещё жду.","parcel_2","reminder","status","main",""]
+["Фотография не читается.","membership_1","reject","photo","main",""]
+["Пришлите заново.","membership_1","request","photo","main",""]
+["Вот новое фото.","membership_1","provide","photo","main",""]
+First customer mention of [ORDER_n] is provide order_id, even within a question. Asking for reference number is request order_id, mandatory verification or confirming a known number is confirm. Agent promises news = promise_update status with full verbatim deadline. Checking in progress is other announce_check. Actual news is update status. Customer asking again after waiting = reminder status. Agreement to wait = acknowledge. Success reported = report_resolution status. Distinguish proof of payment (receipt), driving_license, license_possession, passport and new object types. Any explicit defect such as missing information, illegible or cropped text = reject. Reuse the SAME object during corrections.
+Before classifying an agent message, read the next turn for context. If it requests a corrected submission, look for a named defect in the current message. Stating that the document arrived BUT some part is missing, out of frame, damaged or unreadable is ALWAYS reject of the original object. Acknowledgment plus defect takes the defect label. For example ["Файл загрузился, но подпись не попала в кадр.","repair_1","reject","warranty","main",""]. A receipt remains receipt across all these steps. An agent plainly acknowledging a good copy uses acknowledge.
+The grammar covers clauses in order. Use {"also":[...]} only for an additional distinct act in the same clause. Never duplicate an action. For money transfers where the question concerns already sent funds use exactly transfer_status as process. Answer in Russian if CHAT is in Russian. Keep status_evidence limited to messages supporting the final status.
