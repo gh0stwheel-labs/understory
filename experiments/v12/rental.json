@@ -1,0 +1,2564 @@
+{
+  "chats": [
+    {
+      "id": "R01",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу взять авто",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Пришлите фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Отправил фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Права получил",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Хочу взять авто",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 15,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Пришлите фото прав",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Отправил фото прав",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Права получил",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 13,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": []
+    },
+    {
+      "id": "R02",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Нужна машина напрокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Скиньте водительское удостоверение",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Выслал водительское удостоверение",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Вижу ваше ВУ",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Нужна машина напрокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 21,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Скиньте водительское удостоверение",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 34,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Выслал водительское удостоверение",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 33,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Вижу ваше ВУ",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 12,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license"
+      ]
+    },
+    {
+      "id": "R03",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу арендовать автомобиль",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Уточните дату получения",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Заберу в пятницу",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "На пятницу есть машина",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "open",
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Хочу арендовать автомобиль",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 26,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "Уточните дату получения",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 23,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "Заберу в пятницу",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "availability",
+              "subject": "main",
+              "quote": "На пятницу есть машина",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license"
+      ]
+    },
+    {
+      "id": "R04",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Ищу машину в аренду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Какого числа забираете машину?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Буду забирать во вторник",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Во вторник есть свободный автомобиль",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Ищу машину в аренду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 19,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "Какого числа забираете машину?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 30,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "Буду забирать во вторник",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "availability",
+              "subject": "main",
+              "quote": "Во вторник есть свободный автомобиль",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 36,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license",
+        "date_pickup",
+        "availability"
+      ]
+    },
+    {
+      "id": "R05",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Нужна машина на прокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Пришлите фото паспорта",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Отправил паспорт",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Паспорт получил",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Нужна машина на прокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Пришлите фото паспорта",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Отправил паспорт",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Паспорт получил",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 15,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license",
+        "date_pickup",
+        "availability"
+      ]
+    },
+    {
+      "id": "R06",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Ищу авто напрокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Скиньте паспорт, пожалуйста",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Выслал фото паспорта",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Вижу ваш паспорт",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Ищу авто напрокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 17,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Скиньте паспорт, пожалуйста",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 27,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Выслал фото паспорта",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 20,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Вижу ваш паспорт",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license",
+        "date_pickup",
+        "availability",
+        "status"
+      ]
+    },
+    {
+      "id": "R07",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу забронировать машину",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "У вас права уже с собой?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Да, права со мной",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Тогда пришлите фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "open",
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Хочу забронировать машину",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 25,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "У вас права уже с собой?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Да, права со мной",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 17,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Тогда пришлите фото прав",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license",
+        "date_pickup",
+        "availability",
+        "status"
+      ]
+    },
+    {
+      "id": "R08",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Мне бы взять машину в аренду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "На какую дату нужна машина?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Хочу забрать в среду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "На среду машин нет",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "booking",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_type",
+              "subject": "main",
+              "quote": "Мне бы взять машину в аренду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 28,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "На какую дату нужна машина?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 27,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "date_pickup",
+              "subject": "main",
+              "quote": "Хочу забрать в среду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 20,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "availability",
+              "subject": "main",
+              "quote": "На среду машин нет",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "booking",
+        "order_type",
+        "driving_license",
+        "date_pickup",
+        "availability",
+        "status"
+      ]
+    }
+  ],
+  "mining": {
+    "detector_version": "1.0.0",
+    "conversation_count": 8,
+    "message_count": 32,
+    "case_count": 8,
+    "membership_count": 32,
+    "unassigned_count": 0,
+    "episodes": [],
+    "commitments": [],
+    "timeliness": {
+      "on_time": 0,
+      "late": 0,
+      "pending": 0,
+      "unobserved": 0,
+      "review": 0,
+      "rate": null,
+      "excluded_by_reason": {}
+    },
+    "denominators": [
+      {
+        "signal": "repeat",
+        "kind": "first_id",
+        "process": "transfer_status",
+        "object": "order_id",
+        "eligible_ids": [],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": null
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "booking",
+        "object": "driving_license",
+        "eligible_ids": [
+          "[\"R01\",\"booking_1\"]",
+          "[\"R02\",\"booking_1\"]",
+          "[\"R05\",\"booking_1\"]",
+          "[\"R06\",\"booking_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "booking",
+        "object": "driving_license",
+        "eligible_ids": [
+          "[\"R01\",\"booking_1\"]",
+          "[\"R02\",\"booking_1\"]",
+          "[\"R05\",\"booking_1\"]",
+          "[\"R06\",\"booking_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "booking",
+        "object": "date_pickup",
+        "eligible_ids": [
+          "[\"R03\",\"booking_1\"]",
+          "[\"R04\",\"booking_1\"]",
+          "[\"R08\",\"booking_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "booking",
+        "object": "date_pickup",
+        "eligible_ids": [
+          "[\"R03\",\"booking_1\"]",
+          "[\"R04\",\"booking_1\"]",
+          "[\"R08\",\"booking_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      }
+    ],
+    "unfinished": [],
+    "excluded_requests": [
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R01",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Пришлите фото прав",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 18,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R02",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Скиньте водительское удостоверение",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 34,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R02",
+          "case_id": "booking_1",
+          "m": 4,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Вижу ваше ВУ",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 12,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R03",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "date_pickup",
+          "subject": "main",
+          "quote": "Уточните дату получения",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 23,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R04",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "date_pickup",
+          "subject": "main",
+          "quote": "Какого числа забираете машину?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 30,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R05",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Пришлите фото паспорта",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 22,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R06",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Скиньте паспорт, пожалуйста",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 27,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R06",
+          "case_id": "booking_1",
+          "m": 4,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Вижу ваш паспорт",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 16,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R07",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "У вас права уже с собой?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 24,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R07",
+          "case_id": "booking_1",
+          "m": 4,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Тогда пришлите фото прав",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 24,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R08",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "date_pickup",
+          "subject": "main",
+          "quote": "На какую дату нужна машина?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 27,
+          "ambiguous": false
+        }
+      }
+    ],
+    "cards": [],
+    "audit": {
+      "candidates": 0,
+      "rejected": 0,
+      "published": 0,
+      "published_errors": 0,
+      "reasons": {},
+      "candidate_error_rate": null,
+      "published_error_rate": null
+    },
+    "case_output": null,
+    "status_ids": [],
+    "repeat_order_id": {
+      "eligible_ids": [],
+      "matched_ids": [],
+      "rate": null,
+      "evidence": []
+    },
+    "graph": [
+      {
+        "process": "booking",
+        "source": "customer:request:order_type",
+        "target": "agent:request:driving_license",
+        "count": 4,
+        "case_count": 4,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R02",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R05",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "agent:request:driving_license",
+        "target": "customer:provide:driving_license",
+        "count": 4,
+        "case_count": 4,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R02",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R05",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:request:order_type",
+        "target": "agent:request:date_pickup",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "agent:request:date_pickup",
+        "target": "customer:provide:date_pickup",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:provide:date_pickup",
+        "target": "agent:update:availability",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:provide:driving_license",
+        "target": "agent:confirm:driving_license",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "R02",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:provide:driving_license",
+        "target": "agent:update:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:provide:driving_license",
+        "target": "agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R05",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:request:order_type",
+        "target": "agent:confirm:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "agent:confirm:driving_license",
+        "target": "customer:confirm:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "booking",
+        "source": "customer:confirm:driving_license",
+        "target": "agent:request:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "primary": {
+      "R01/m1": "customer:request:order_type",
+      "R01/m2": "agent:request:driving_license",
+      "R01/m3": "customer:provide:driving_license",
+      "R01/m4": "agent:update:driving_license",
+      "R02/m1": "customer:request:order_type",
+      "R02/m2": "agent:request:driving_license",
+      "R02/m3": "customer:provide:driving_license",
+      "R02/m4": "agent:confirm:driving_license",
+      "R03/m1": "customer:request:order_type",
+      "R03/m2": "agent:request:date_pickup",
+      "R03/m3": "customer:provide:date_pickup",
+      "R03/m4": "agent:update:availability",
+      "R04/m1": "customer:request:order_type",
+      "R04/m2": "agent:request:date_pickup",
+      "R04/m3": "customer:provide:date_pickup",
+      "R04/m4": "agent:update:availability",
+      "R05/m1": "customer:request:order_type",
+      "R05/m2": "agent:request:driving_license",
+      "R05/m3": "customer:provide:driving_license",
+      "R05/m4": "agent:update:status",
+      "R06/m1": "customer:request:order_type",
+      "R06/m2": "agent:request:driving_license",
+      "R06/m3": "customer:provide:driving_license",
+      "R06/m4": "agent:confirm:driving_license",
+      "R07/m1": "customer:request:order_type",
+      "R07/m2": "agent:confirm:driving_license",
+      "R07/m3": "customer:confirm:driving_license",
+      "R07/m4": "agent:request:driving_license",
+      "R08/m1": "customer:request:order_type",
+      "R08/m2": "agent:request:date_pickup",
+      "R08/m3": "customer:provide:date_pickup",
+      "R08/m4": "agent:update:availability"
+    },
+    "observations": {
+      "waiting": [],
+      "variants": [
+        {
+          "process": "booking",
+          "source": "customer:request:order_type",
+          "known_objects": [],
+          "routes": [
+            {
+              "target": "agent:request:driving_license",
+              "outcomes": {
+                "waiting_agent": 4
+              },
+              "count": 4,
+              "case_count": 4,
+              "evidence": [
+                {
+                  "conversation_id": "R01",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R02",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R05",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R06",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:request:date_pickup",
+              "outcomes": {
+                "open": 1,
+                "waiting_agent": 2
+              },
+              "count": 3,
+              "case_count": 3,
+              "evidence": [
+                {
+                  "conversation_id": "R03",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                },
+                {
+                  "conversation_id": "R04",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R08",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:confirm:driving_license",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "R07",
+                  "case_id": "booking_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "booking",
+          "source": "customer:provide:driving_license",
+          "known_objects": [
+            "driving_license"
+          ],
+          "routes": [
+            {
+              "target": "agent:confirm:driving_license",
+              "outcomes": {
+                "waiting_agent": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "R02",
+                  "case_id": "booking_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R06",
+                  "case_id": "booking_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:update:driving_license",
+              "outcomes": {
+                "waiting_agent": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "R01",
+                  "case_id": "booking_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:update:status",
+              "outcomes": {
+                "waiting_agent": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "R05",
+                  "case_id": "booking_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "followup": {
+        "eligible": [],
+        "unanswered": [],
+        "excluded": {
+          "unconfirmed_window": 8
+        }
+      },
+      "handoffs": [],
+      "patterns": [
+        {
+          "process": "booking",
+          "steps": [
+            "customer:request:order_type",
+            "agent:request:driving_license"
+          ],
+          "count": 4,
+          "case_count": 4,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R03",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "agent:request:driving_license",
+            "customer:provide:driving_license"
+          ],
+          "count": 4,
+          "case_count": 4,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "customer:request:order_type",
+            "agent:request:driving_license",
+            "customer:provide:driving_license"
+          ],
+          "count": 4,
+          "case_count": 4,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R03",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "customer:request:order_type",
+            "agent:request:date_pickup"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "agent:request:date_pickup",
+            "customer:provide:date_pickup"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "customer:request:order_type",
+            "agent:request:date_pickup",
+            "customer:provide:date_pickup"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "customer:provide:date_pickup",
+            "agent:update:availability"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "agent:request:date_pickup",
+            "customer:provide:date_pickup",
+            "agent:update:availability"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "customer:provide:driving_license",
+            "agent:confirm:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R02",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "booking",
+          "steps": [
+            "agent:request:driving_license",
+            "customer:provide:driving_license",
+            "agent:confirm:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R02",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "trace": [
+    {
+      "stage": "import",
+      "ms": 0.0677499920129776
+    },
+    {
+      "stage": "mask",
+      "ms": 0.1658749533817172
+    },
+    {
+      "stage": "mask",
+      "ms": 0.049582915380597115
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1249,
+      "output_tokens": 162,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1249,
+          "output_tokens": 162,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1249,
+            "prompt_ms": 2408.246,
+            "prompt_per_token_ms": 1.9281393114491594,
+            "prompt_per_second": 518.6347241934586,
+            "predicted_n": 162,
+            "predicted_ms": 4916.243,
+            "predicted_per_token_ms": 30.535670807453418,
+            "predicted_per_second": 32.748584640751076
+          }
+        }
+      ],
+      "ms": 7333.233374985866,
+      "input_hash": "5ecda704398141cf64d855e94ffa6ae6829e847fdff4f4a7789b502c5e0d562b",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1249,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20654196850955486
+    },
+    {
+      "stage": "mask",
+      "ms": 0.030749943107366562
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1279,
+      "output_tokens": 181,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1279,
+          "output_tokens": 181,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1279,
+            "prompt_ms": 2564.08,
+            "prompt_per_token_ms": 2.0047537138389364,
+            "prompt_per_second": 498.8143895666282,
+            "predicted_n": 181,
+            "predicted_ms": 5522.565,
+            "predicted_per_token_ms": 30.680916666666665,
+            "predicted_per_second": 32.593550279625504
+          }
+        }
+      ],
+      "ms": 90982.0458330214,
+      "input_hash": "db30b0f81a323f7cb30b6367362cc20306d8da488ab7dd8c841aba9a5130a793",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1279,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20112504716962576
+    },
+    {
+      "stage": "mask",
+      "ms": 0.029291026294231415
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1271,
+      "output_tokens": 172,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1271,
+          "output_tokens": 172,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1271,
+            "prompt_ms": 2503.328,
+            "prompt_per_token_ms": 1.9695735641227379,
+            "prompt_per_second": 507.7241176545782,
+            "predicted_n": 172,
+            "predicted_ms": 5087.918,
+            "predicted_per_token_ms": 29.753906432748536,
+            "predicted_per_second": 33.609032221038156
+          }
+        }
+      ],
+      "ms": 7597.944416105747,
+      "input_hash": "cf787f24cdb054c96e360c50060056f1fcb94cfaae574220f3d509ccf284bc53",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1271,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20191597286611795
+    },
+    {
+      "stage": "mask",
+      "ms": 0.03241689410060644
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1282,
+      "output_tokens": 175,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1282,
+          "output_tokens": 175,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1282,
+            "prompt_ms": 3098.316,
+            "prompt_per_token_ms": 2.4167831513260527,
+            "prompt_per_second": 413.77315935495284,
+            "predicted_n": 175,
+            "predicted_ms": 5699.729,
+            "predicted_per_token_ms": 32.757063218390805,
+            "predicted_per_second": 30.527767197352713
+          }
+        }
+      ],
+      "ms": 8804.876124951988,
+      "input_hash": "3d98974a1d45d03ce9e2cc53fdabe07a018ccccbd222488d02cf12f7ff8a10b4",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1282,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.21066702902317047
+    },
+    {
+      "stage": "mask",
+      "ms": 0.02804200630635023
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1278,
+      "output_tokens": 170,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1278,
+          "output_tokens": 170,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1278,
+            "prompt_ms": 2724.158,
+            "prompt_per_token_ms": 2.131579029733959,
+            "prompt_per_second": 469.1357843414369,
+            "predicted_n": 170,
+            "predicted_ms": 5613.737,
+            "predicted_per_token_ms": 33.217378698224856,
+            "predicted_per_second": 30.10472346673882
+          }
+        }
+      ],
+      "ms": 8344.896457972936,
+      "input_hash": "5633fa9570266f68db36ce2ee7d2d8e634c86d0586c9826b78c4ce0c79f8fac8",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1278,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.22316596005111933
+    },
+    {
+      "stage": "mask",
+      "ms": 0.0326669542118907
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1285,
+      "output_tokens": 176,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1285,
+          "output_tokens": 176,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1285,
+            "prompt_ms": 2546.682,
+            "prompt_per_token_ms": 1.9818536964980542,
+            "prompt_per_second": 504.57811379669704,
+            "predicted_n": 176,
+            "predicted_ms": 5134.58,
+            "predicted_per_token_ms": 29.340457142857144,
+            "predicted_per_second": 34.082631880309584
+          }
+        }
+      ],
+      "ms": 7689.852459006943,
+      "input_hash": "71913d1a473d71117a4ff8babdf79d29658a7ccdbb377e5db93b2d50a30ddc49",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1285,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.555667094886303
+    },
+    {
+      "stage": "mask",
+      "ms": 0.06637501064687967
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1280,
+      "output_tokens": 173,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1280,
+          "output_tokens": 173,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1280,
+            "prompt_ms": 2419.681,
+            "prompt_per_token_ms": 1.89037578125,
+            "prompt_per_second": 528.9953510400751,
+            "predicted_n": 173,
+            "predicted_ms": 5129.751,
+            "predicted_per_token_ms": 29.824133720930234,
+            "predicted_per_second": 33.52989258153076
+          }
+        }
+      ],
+      "ms": 7564.663125085644,
+      "input_hash": "6817241fa520391da5de3100a9338b1c13d397b6ef6886bb522ae3cec3aa971c",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1280,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20424998365342617
+    },
+    {
+      "stage": "mask",
+      "ms": 0.031374976970255375
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1286,
+      "output_tokens": 172,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1286,
+          "output_tokens": 172,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1286,
+            "prompt_ms": 2557.698,
+            "prompt_per_token_ms": 1.9888786936236391,
+            "prompt_per_second": 502.79587347685305,
+            "predicted_n": 172,
+            "predicted_ms": 5699.302,
+            "predicted_per_token_ms": 33.3292514619883,
+            "predicted_per_second": 30.003674134130815
+          }
+        }
+      ],
+      "ms": 8263.889708090574,
+      "input_hash": "9b6e77d90d834225356b960dc8f142172f0e3953e01ddf26161ee8770586cd99",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1286,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.1978330546990037
+    },
+    {
+      "stage": "mine",
+      "ms": 0.6587080424651504
+    },
+    {
+      "stage": "report",
+      "ms": 0.008417060598731041
+    }
+  ],
+  "model": "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL",
+  "model_sha256": "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd",
+  "created_at": "2026-12-29T23:51:17.378015+00:00",
+  "version": "v12-f5c5614007",
+  "source_sha256": "2d92267d368c56be847154f007497eb6aa932bbc8c714b17dfe072e6f52893a9"
+}
