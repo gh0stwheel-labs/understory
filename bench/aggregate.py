@@ -16,6 +16,7 @@ invalid_redaction quote_not_verbatim deadline_not_verbatim deadline_without_prom
 position_out_of_range duplicate_positions schema duplicate_case_id status_outside_case event_outside_case
 empty_quote assigned_and_unassigned uncovered fixed_membership_changed changed_membership context_limit
 output_limit model_unavailable invalid_json missing_time empty_prefix missing_chat
+wire_length wire_position unknown_case wire_format
 """.split()
 )
 LANGUAGES = {"ru", "en", "und"}
@@ -28,6 +29,7 @@ def known_error(code: str) -> str:
 
 def timings(records: list[Row], lengths: dict[str, int]) -> Row:
     elapsed = []
+    server_ms: list[float] = []
     counters: Counter = Counter()
     peaks = {}
     rejected: Counter = Counter()
@@ -42,6 +44,7 @@ def timings(records: list[Row], lengths: dict[str, int]) -> Row:
         counters["messages"] += lengths[record["sample_id"]]
         counters["valid"] += int(not record["error"])
         counters["reused_quick"] += int("reused_from" in record)
+        server_attempts = []
         for s in traces:
             for k in ("input_tokens", "output_tokens", "retries", "invalid_json"):
                 counters[k] += int(s[k])
@@ -49,9 +52,15 @@ def timings(records: list[Row], lengths: dict[str, int]) -> Row:
                 if reason := attempt.get("rejection"):
                     rejected[known_error(reason.split()[0])] += 1
                 timing = attempt.get("timing", {})
+                if type(timing.get("predicted_ms")) in (int, float) and type(
+                    timing.get("prompt_ms")
+                ) in (int, float):
+                    server_attempts.append(timing["predicted_ms"] + timing["prompt_ms"])
                 if type(timing.get("predicted_ms")) in (int, float):
                     counters["generation_ms"] += timing["predicted_ms"]
                     counters["generated"] += attempt["output_tokens"]
+        if server_attempts and len(server_attempts) == sum(len(s.get("attempts", [])) for s in traces):
+            server_ms.append(sum(server_attempts))
     if not elapsed:
         return {"n": 0}
     return dict(
@@ -59,6 +68,15 @@ def timings(records: list[Row], lengths: dict[str, int]) -> Row:
         p50_ms=median(elapsed),
         p95_ms=quantiles(elapsed, n=100, method="inclusive")[94] if len(elapsed) > 1 else elapsed[0],
         wall_ms=sum(elapsed),
+        server_chats=len(server_ms),
+        server_p50_ms=median(server_ms) if server_ms else None,
+        server_p95_ms=(
+            quantiles(server_ms, n=100, method="inclusive")[94]
+            if len(server_ms) > 1
+            else server_ms[0]
+            if server_ms
+            else None
+        ),
         ms_per_message=ratio(sum(elapsed), counters["messages"]),
         decode_tokens_per_second=ratio(counters["generated"] * 1000, counters["generation_ms"]),
         attempt_rejections=dict(rejected),
