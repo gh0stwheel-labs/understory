@@ -153,7 +153,7 @@ class Adapter:
             data = buffer.getvalue()
         else:
             data, kind = text.encode(), "txt"
-        imported = self.store.create(owner, data, kind)
+        imported = await self.store.upload(owner, data, kind)
         preview = imported["preview"]
         keys = preview["participants"]
         self.pending[owner] = (imported["id"], keys, imported["expires_at"])

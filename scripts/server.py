@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 port = int(os.getenv("LLAMA_PORT", "18089"))
-ctx = int(os.getenv("LLAMA_CTX", "16384"))
+ctx = int(os.getenv("LLAMA_CTX", "32768"))
 binary = os.getenv("LLAMA_SERVER", ".local/llama-b13808/llama-server")
 model = os.getenv("MODEL_PATH", ".local/qwen.gguf")
 args = [

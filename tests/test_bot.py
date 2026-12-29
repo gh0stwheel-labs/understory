@@ -31,7 +31,8 @@ async def test_private_start_and_delete():
 async def test_roles_are_explicit_and_never_echo_text(monkeypatch):
     monkeypatch.setenv("PUBLIC_URL", "https://support.example")
     store = Mock()
-    store.create.return_value = dict(
+    store.upload = AsyncMock()
+    store.upload.return_value = dict(
         id="preview",
         expires_at=9999999999,
         preview=dict(participants=["p1", "p2"], conversation_count=1, message_count=2, warnings=[]),
