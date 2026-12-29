@@ -8,6 +8,9 @@ from functools import lru_cache
 from .model import VERSION
 
 logger = logging.getLogger("understory")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    logger.addHandler(logging.StreamHandler())
 STAGES = {"import", "mask", "extract", "validate", "mine", "report", "reuse"}
 MEASURES = {"ms", "input_tokens", "output_tokens", "invalid_json", "retries", "context"}
 
