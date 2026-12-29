@@ -21,7 +21,7 @@ _RELATIVE = re.compile(
 )
 # These make the reference zone explicit and require a timezone-aware calendar parser.
 _ZONE = re.compile(
-    r"^\s*(?:\(?\s*(?:UTC|GMT|МСК|MSK|PST|PDT|EST|EDT|CET|CEST)\b|[+-]\d\d:?\d\d|по [^.,]+ времени)",
+    r"\b(?:UTC|GMT|МСК|MSK|PST|PDT|EST|EDT|CET|CEST)\b|[+-]\d\d:?\d\d\b|\bпо [^.,]+ времени\b",
     re.I,
 )
 
@@ -59,7 +59,7 @@ def literal_deadline(text: str, due_text: str, start: datetime | None) -> dateti
     if not due_text:
         return None
     occurrences = list(re.finditer(r"(?<!\w)" + re.escape(due_text) + r"(?!\w)", text))
-    if not occurrences or any(_ZONE.match(text[occurrence.end() :]) for occurrence in occurrences):
+    if not occurrences or _ZONE.search(text):
         return None
     return parse_deadline(due_text, start)
 

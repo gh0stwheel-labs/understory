@@ -180,6 +180,44 @@ def test_no_repair_of_undeclared_id():
         unpack(data, 1)
 
 
+def test_deadline_cannot_cross_the_quoted_goal():
+    data = wire()
+    quote = "Ответ по ремонту будет позже."
+    due = "сегодня до 14:00"
+    data["turns"][0][1] = [[quote, "B", "promise_update", "status", "main", due]]
+    msg = dict(m=1, role="agent", text=quote + " О доставке напишу " + due)
+    with pytest.raises(Invalid, match="deadline_outside_evidence"):
+        validate(unpack(data, 1), [msg])
+
+
+def test_defect_flag_must_agree_with_the_act():
+    data = wire()
+    data["turns"][0][1] = [["OK", "B", {"explicit_defect": False}, "reject", "receipt", "main", ""]]
+    with pytest.raises(Invalid, match="invalid_defect"):
+        unpack(data, 1)
+
+
+def test_foreign_timezone_before_promise_is_not_silently_local():
+    from datetime import datetime
+
+    from understory.mining.deadlines import literal_deadline
+
+    time = datetime.fromisoformat("2026-12-01T08:00:00+07:00")
+    assert literal_deadline("По МСК отвечу до 14:00 сегодня", "до 14:00 сегодня", time) is None
+
+
+async def test_revised_cutoff_cannot_reuse_future_catalog(monkeypatch):
+    requests = install_server(monkeypatch, [wire()])
+    parsed = parse(
+        b"conversation_id,timestamp,role,text\nx,2026-12-01T09:00:00Z,customer,A sensitive phrase",
+        "csv",
+    )
+    old = dict(id="x", as_of="2026-12-01T11:00:00Z", catalog=["future_field"])
+    result = await analyze(parsed, previous={"chats": [old]}, as_of="2026-12-01T10:00:00Z")
+    assert not result["errors"]
+    assert "future_field" not in str(requests)
+
+
 def test_control_flag_consistency_and_joint_turn():
     bad = wire()
     bad["cases"][0]["existing_money_transfer_status"] = True

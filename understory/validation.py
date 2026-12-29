@@ -74,13 +74,14 @@ def _project(msg: dict, events: list[dict], quotes: list[str]) -> dict:
         q = e["quote"]
         start = text.find(q)
         check(start >= 0, "quote_not_verbatim", m)
+        check(e["due_text"] in q, "deadline_outside_evidence", m)
         ambiguous = text.find(q, start + 1) != -1
         lo, hi = offset(start), offset(start + len(q), True)
         q = output[lo:hi]
         ambiguous |= output.find(q) != lo or output.find(q, lo + 1) != -1
         if ambiguous:
             lo, hi, q = 0, len(output), output
-        check(e["due_text"] in output, "deadline_not_verbatim", m)
+        check(e["due_text"] in q, "deadline_not_verbatim", m)
         check(not e["due_text"] or e["act"] == "promise_update", "deadline_without_promise", m)
         actor = msg["role"]
         check(

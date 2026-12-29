@@ -65,6 +65,9 @@ async def analyze(
     trace = list(parsed.get("trace", []))
     errors = []
     old = {c["id"]: c for c in previous["chats"]} if previous else {}
+    if as_of and any(c["as_of"] != as_of for c in old.values()):
+        # A previous catalog can encode vocabulary introduced after this cutoff.
+        old.clear()
     chats = []
     catalog: list[str] = []
     async with httpx.AsyncClient(base_url=endpoint(), timeout=1200, trust_env=False) as client:
@@ -79,6 +82,7 @@ async def analyze(
                     before
                     and chat["messages"] == before["messages"]
                     and chat["as_of"] == before["as_of"]
+                    and chat["complete_window"] == before.get("complete_window", False)
                     and previous["version"] == VERSION
                 ):
                     chat = before

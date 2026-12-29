@@ -99,7 +99,8 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
         + literal('"'),
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
-        "agent ::= " + choice([a for a in ACTS if a not in ("promise_update", "reminder")]),
+        "agent ::= "
+        + choice([a for a in ACTS if a not in ("promise_update", "reminder", "correct", "reject")]),
         "customer ::= " + choice([a for a in ACTS if a not in ("promise_update", "announce_handoff")]),
         "reference ::= " + choice(["provide", "confirm", "correct", "other"]),
         r'string ::= "\"" ([^"\\\x00-\x1f] | "\\" ["\\nrt/])* "\""',
@@ -196,8 +197,9 @@ def unpack(payload: dict, size: int) -> dict:
                     quote, cid, flag, act, obj, subject, due = parts
                     check(
                         flag == {"explicit_defect": True}
-                        and act == "reject"
-                        or flag == {"explicit_defect": False},
+                        and act in {"reject", "correct"}
+                        or flag == {"explicit_defect": False}
+                        and act not in {"reject", "correct"},
                         "invalid_defect",
                         m,
                     )
