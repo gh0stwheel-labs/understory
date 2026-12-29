@@ -1,0 +1,435 @@
+{
+  "cases": [
+    {
+      "id": "A",
+      "process": "transfer_status",
+      "goal": "Узнать статус перевода по заявке [ORDER_1]",
+      "messages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "events": [
+        {
+          "m": 1,
+          "act": "request",
+          "object": "order_id",
+          "subject": "ORDER_1",
+          "quote": "Где перевод по заявке [ORDER_1]? Уже час жду.",
+          "due_text": ""
+        },
+        {
+          "m": 2,
+          "act": "request",
+          "object": "order_id",
+          "subject": "unknown",
+          "quote": "Пришлите номер заявки, пожалуйста.",
+          "due_text": ""
+        },
+        {
+          "m": 3,
+          "act": "provide",
+          "object": "order_id",
+          "subject": "ORDER_1",
+          "quote": "[ORDER_1], я писал выше.",
+          "due_text": ""
+        },
+        {
+          "m": 4,
+          "act": "request",
+          "object": "order_id",
+          "subject": "unknown",
+          "quote": "И ещё хочу оплатить аренду квартиры, сможете?",
+          "due_text": ""
+        },
+        {
+          "m": 5,
+          "act": "request",
+          "object": "owner_account",
+          "subject": "rent",
+          "quote": "Да, есть счёт владельца?",
+          "due_text": ""
+        },
+        {
+          "m": 6,
+          "act": "provide",
+          "object": "owner_account",
+          "subject": "rent",
+          "quote": "Есть, за декабрь.",
+          "due_text": ""
+        },
+        {
+          "m": 7,
+          "act": "update",
+          "object": "transfer_status",
+          "subject": "ORDER_1",
+          "quote": "По переводу вижу задержку. По аренде уточните сумму в батах.",
+          "due_text": ""
+        },
+        {
+          "m": 8,
+          "act": "provide",
+          "object": "rent_amount",
+          "subject": "18000",
+          "quote": "За аренду 18 тысяч бат.",
+          "due_text": ""
+        },
+        {
+          "m": 9,
+          "act": "promise_update",
+          "object": "transfer_status",
+          "subject": "ORDER_1",
+          "quote": "По [ORDER_1] сообщу статус до 10:30 сегодня.",
+          "due_text": "до 10:30 сегодня"
+        },
+        {
+          "m": 10,
+          "act": "request",
+          "object": "rent_account",
+          "subject": "rent",
+          "quote": "Счёт за один месяц?",
+          "due_text": ""
+        },
+        {
+          "m": 11,
+          "act": "provide",
+          "object": "rent_account",
+          "subject": "rent",
+          "quote": "Да, только декабрь.",
+          "due_text": ""
+        },
+        {
+          "m": 12,
+          "act": "request",
+          "object": "rent_statement",
+          "subject": "rent",
+          "quote": "Пришлите ссылку на счёт по аренде.",
+          "due_text": ""
+        },
+        {
+          "m": 13,
+          "act": "provide",
+          "object": "rent_statement",
+          "subject": "rent",
+          "quote": "Счёт отправил отдельным файлом.",
+          "due_text": ""
+        },
+        {
+          "m": 14,
+          "act": "update",
+          "object": "rent_statement",
+          "subject": "rent",
+          "quote": "Счёт вижу, есть строка за воду.",
+          "due_text": ""
+        },
+        {
+          "m": 15,
+          "act": "update",
+          "object": "rent_statement",
+          "subject": "rent",
+          "quote": "Она уже входит в сумму аренды.",
+          "due_text": ""
+        },
+        {
+          "m": 16,
+          "act": "update",
+          "object": "rent_verification",
+          "subject": "rent",
+          "quote": "Хорошо, сверю сумму со счётом.",
+          "due_text": ""
+        },
+        {
+          "m": 17,
+          "act": "request",
+          "object": "rent_receipt",
+          "subject": "rent",
+          "quote": "По аренде пришлите потом чек.",
+          "due_text": ""
+        },
+        {
+          "m": 18,
+          "act": "reminder",
+          "object": "transfer_status",
+          "subject": "ORDER_1",
+          "quote": "Уже позже половины. Есть новости по [ORDER_1]?",
+          "due_text": ""
+        },
+        {
+          "m": 19,
+          "act": "update",
+          "object": "transfer_status",
+          "subject": "ORDER_1",
+          "quote": "По [ORDER_1] банк подтвердил зачисление, проверьте баланс.",
+          "due_text": ""
+        },
+        {
+          "m": 20,
+          "act": "report_resolution",
+          "object": "transfer_status",
+          "subject": "ORDER_1",
+          "quote": "Деньги пришли, спасибо!",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [19, 20]
+    },
+    {
+      "id": "B",
+      "process": "transfer_status",
+      "goal": "Узнать статус перевода по заявке [ORDER_2]",
+      "messages": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "events": [
+        {
+          "m": 27,
+          "act": "request",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "Добрый день, вчерашний перевод до сих пор не вижу.",
+          "due_text": ""
+        },
+        {
+          "m": 28,
+          "act": "request",
+          "object": "operation_id",
+          "subject": "unknown",
+          "quote": "Какой номер операции?",
+          "due_text": ""
+        },
+        {
+          "m": 29,
+          "act": "provide",
+          "object": "operation_id",
+          "subject": "ORDER_2",
+          "quote": "[ORDER_2].",
+          "due_text": ""
+        },
+        {
+          "m": 30,
+          "act": "confirm",
+          "object": "operation_id",
+          "subject": "ORDER_2",
+          "quote": "Верно, что это заявка [ORDER_2]?",
+          "due_text": ""
+        },
+        {
+          "m": 31,
+          "act": "provide",
+          "object": "confirmation",
+          "subject": "ORDER_2",
+          "quote": "Да, верно.",
+          "due_text": ""
+        },
+        {
+          "m": 32,
+          "act": "promise_update",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "Статус по [ORDER_2] сообщу до 09:30 сегодня.",
+          "due_text": "до 09:30 сегодня"
+        },
+        {
+          "m": 33,
+          "act": "reminder",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "Подожду.",
+          "due_text": ""
+        },
+        {
+          "m": 34,
+          "act": "update",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "По [ORDER_2] деньги отправлены в банк.",
+          "due_text": ""
+        },
+        {
+          "m": 35,
+          "act": "update",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "Вижу зачисление по [ORDER_2].",
+          "due_text": ""
+        },
+        {
+          "m": 36,
+          "act": "report_resolution",
+          "object": "transfer_status",
+          "subject": "ORDER_2",
+          "quote": "Спасибо, что сообщили.",
+          "due_text": ""
+        }
+      ],
+      "status": "resolved",
+      "status_evidence": [34, 35]
+    },
+    {
+      "id": "C",
+      "process": "transfer_status",
+      "goal": "Узнать статус перевода по заявке [ORDER_3]",
+      "messages": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "events": [
+        {
+          "m": 37,
+          "act": "request",
+          "object": "transfer_status",
+          "subject": "ORDER_3",
+          "quote": "По заявке [ORDER_3] перевод задерживается. Посмотрите, пожалуйста.",
+          "due_text": ""
+        },
+        {
+          "m": 38,
+          "act": "request",
+          "object": "transfer_time",
+          "subject": "ORDER_3",
+          "quote": "Уточните, когда отправили средства?",
+          "due_text": ""
+        },
+        {
+          "m": 39,
+          "act": "provide",
+          "object": "transfer_time",
+          "subject": "ORDER_3",
+          "quote": "Около полудня.",
+          "due_text": ""
+        },
+        {
+          "m": 40,
+          "act": "update",
+          "object": "transfer_status",
+          "subject": "ORDER_3",
+          "quote": "Перевод [ORDER_3] на проверке.",
+          "due_text": ""
+        },
+        {
+          "m": 41,
+          "act": "request",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "От меня что-то нужно?",
+          "due_text": ""
+        },
+        {
+          "m": 42,
+          "act": "request",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Нужен чек отправки.",
+          "due_text": ""
+        },
+        {
+          "m": 43,
+          "act": "provide",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Выслал чек.",
+          "due_text": ""
+        },
+        {
+          "m": 44,
+          "act": "update",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Чек получил, дата обрезана.",
+          "due_text": ""
+        },
+        {
+          "m": 45,
+          "act": "request",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Пришлите, пожалуйста, чек целиком с датой.",
+          "due_text": ""
+        },
+        {
+          "m": 46,
+          "act": "provide",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Вот полный чек.",
+          "due_text": ""
+        },
+        {
+          "m": 47,
+          "act": "update",
+          "object": "transfer_receipt",
+          "subject": "ORDER_3",
+          "quote": "Спасибо, дата видна.",
+          "due_text": ""
+        },
+        {
+          "m": 48,
+          "act": "request",
+          "object": "transfer_status",
+          "subject": "ORDER_3",
+          "quote": "Когда примерно будет ответ по [ORDER_3]?",
+          "due_text": ""
+        },
+        {
+          "m": 49,
+          "act": "promise_update",
+          "object": "transfer_status",
+          "subject": "ORDER_3",
+          "quote": "По [ORDER_3] сообщу статус до 14:00 сегодня.",
+          "due_text": "до 14:00 сегодня"
+        },
+        {
+          "m": 50,
+          "act": "reminder",
+          "object": "transfer_status",
+          "subject": "ORDER_3",
+          "quote": "По [ORDER_3] всё ещё жду ответа.",
+          "due_text": ""
+        }
+      ],
+      "status": "waiting_agent",
+      "status_evidence": [49]
+    }
+  ],
+  "unassigned": [],
+  "redactions": []
+}
