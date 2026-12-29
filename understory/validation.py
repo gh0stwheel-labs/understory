@@ -167,6 +167,27 @@ def validate(
             "fixed_membership_changed",
         )
     result = [_project(msg, by_m[msg["m"]], hidden[msg["m"]]) for msg in messages]
+    # The same request for a single field of a single subject within a single
+    # source turn is one step. Preserve the union's enclosing literal span.
+    for case in cases:
+        requests: dict[tuple, dict] = {}
+        retained = []
+        for event in case["events"]:
+            key = (event["m"], event["object"], event["subject"])
+            if event["act"] == "request" and event["actor"] == "agent":
+                if prior := requests.get(key):
+                    lo = min(prior["start"], event["start"])
+                    hi = max(prior["end"], event["end"])
+                    prior.update(
+                        start=lo,
+                        end=hi,
+                        quote=result[event["m"] - 1]["text"][lo:hi],
+                        ambiguous=prior["ambiguous"] or event["ambiguous"],
+                    )
+                    continue
+                requests[key] = event
+            retained.append(event)
+        case["events"] = retained
     return {"messages": result, "cases": cases, "unassigned": unassigned}
 
 

@@ -147,3 +147,34 @@ def test_telemetry_excludes_free_text(caplog, monkeypatch):
         0,
     )
     assert "CANARY" not in caplog.text and "input_tokens" in caplog.text
+
+
+def test_same_turn_requests_preserve_distinct_instances():
+    data = wire("One")
+    data["turns"][0][1] = [
+        [q, "B", "request", "address", subject, ""]
+        for q, subject in (("One", "main"), ("Two", "main"), ("Three", "sub_2"))
+    ]
+    result = validate(unpack(data, 1), [dict(m=1, role="agent", text="One. Two. Three.")])
+    assert [e["quote"] for e in result["cases"][0]["events"]] == ["One. Two", "Three"]
+
+
+def test_no_repair_of_undeclared_id():
+    data = wire()
+    data["turns"][0][1][0][1] = "invented"
+    with pytest.raises(Invalid, match="unknown_case"):
+        unpack(data, 1)
+
+
+def test_control_flag_consistency_and_joint_turn():
+    bad = wire()
+    bad["cases"][0]["existing_money_transfer_status"] = True
+    with pytest.raises(Invalid, match="process_conflict"):
+        unpack(bad, 1)
+    data = wire("cropped")
+    data["turns"][0][1] = [
+        ["cropped", "B", {"explicit_defect": True}, "reject", "receipt", "main", ""],
+        {"also": ["resend", "B", {"explicit_defect": False}, "request", "receipt", "main", ""]},
+    ]
+    result = validate(unpack(data, 1), [dict(m=1, role="agent", text="cropped, resend")])
+    assert [e["act"] for e in result["cases"][0]["events"]] == ["reject", "request"]

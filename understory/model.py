@@ -15,9 +15,9 @@ from .wire import grammar, unpack
 MODEL = "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL"
 MODEL_SHA = "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd"
 CONFIG = json.loads(Path("configs/demo.json").read_text())
-PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v11.txt").read_text()
+PROMPT = Path("prompts/analyze.txt").read_text() + Path("prompts/v12.txt").read_text()
 IRC_PROMPT = Path("prompts/irc.txt").read_text()
-VERSION = "v11-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
+VERSION = "v12-" + hashlib.sha256(PROMPT.encode()).hexdigest()[:10]
 
 
 def endpoint() -> str:

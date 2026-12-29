@@ -118,7 +118,13 @@ def grammar(messages: list[dict], fixed: list[list[int]] | None = None) -> str:
             deadline = "(" + choice(due) + ")" if due else "string"
             ordinary = 'act "," key "," subject ' + literal(',""')
             promise = literal('"promise_update","status",') + ' subject "," ' + deadline
-            detail = f"({ordinary} | {promise})" if msg["role"] == "agent" else ordinary
+            detail = ordinary
+            if msg["role"] == "agent":
+                defect = (
+                    literal('{"explicit_defect":true},"reject",') + ' key "," subject ' + literal(',""')
+                )
+                normal = literal('{"explicit_defect":false},') + f" ({ordinary} | {promise})"
+                detail = f"({defect} | {normal})"
             prefix = f'"[" ({options}) "," {owner} "," '
             rules.append(f'{name} ::= {prefix}{detail} "]"')
             if primary and order_ids[0] in clause:
@@ -162,9 +168,29 @@ def unpack(payload: dict, size: int) -> dict:
             if not events:
                 unassigned.append(m)
             for item in events:
-                quote, cid, act, obj, subject, due = item["also"] if isinstance(item, dict) else item
+                parts = item["also"] if isinstance(item, dict) else item
+                if len(parts) == 7:
+                    quote, cid, flag, act, obj, subject, due = parts
+                    check(
+                        flag == {"explicit_defect": True}
+                        and act == "reject"
+                        or flag == {"explicit_defect": False},
+                        "invalid_defect",
+                        m,
+                    )
+                else:
+                    quote, cid, act, obj, subject, due = parts
                 check(cid in index, "unknown_case", m)
                 case = index[cid]
+                # These aliases describe the same type in this specific process only.
+                if case["process"] == "transfer_status":
+                    obj = {
+                        "transfer_status": "status",
+                        "operation_id": "order_id",
+                        "transfer_id": "order_id",
+                        "transaction_id": "order_id",
+                        "order_number": "order_id",
+                    }.get(obj, obj)
                 if m not in case["messages"]:
                     case["messages"].append(m)
                 case["events"].append(
