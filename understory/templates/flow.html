@@ -1,0 +1,109 @@
+{% macro node(key) %}
+  <span class="node">
+    {% for part in key.split('+') %}
+      {% set pieces = part.split(':', 2) %}
+      {% if pieces|length == 3 %}<small>{{ pieces[0]|label }}</small><strong>{{ pieces[1]|label }} · {{ pieces[2]|label }}</strong>
+      {% else %}{{ part }}{% endif %}
+    {% endfor %}
+  </span>
+{% endmacro %}
+{% macro pair(ref) %}
+  {% set idx = by_chat[ref.conversation_id] %}
+  <span>Чат {{ idx + 1 }}
+    <a href="{{ base }}?view=chat&amp;chat={{ idx }}#m{{ ref.from_m }}">№{{ ref.from_m }}</a> →
+    <a href="{{ base }}?view=chat&amp;chat={{ idx }}#m{{ ref.to_m }}">№{{ ref.to_m }}</a>
+  </span>
+{% endmacro %}
+<section class="sheet panel">
+  <div class="heading"><h2>Какие шаги идут друг за другом</h2><a class="link" href="{{ base }}?view=chat">К сообщениям {{ icon("arrow") }}</a></div>
+  <p>Каждое действие задают автор, тип и предмет. Просьба прислать документ отличается от проверки его наличия. Переходы считаются только внутри одного обращения.</p>
+  {% if processes %}
+  <nav class="pills">
+    {% for process in processes %}
+      <a href="{{ base }}?view=flow&amp;process={{ loop.index0 }}" {% if loop.index0 == process_index %}aria-current="page"{% endif %}>{{ process|label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="edges">
+    {% for edge in edges %}
+    <details>
+      <summary>
+        {{ node(edge.source) }}
+        <span class="connector">
+          <span>{{ edge.count }}×</span>
+          <svg viewBox="0 0 80 12" aria-hidden="true"><path d="M0 6h77m-6-5 6 5-6 5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        </span>
+        {{ node(edge.target) }}
+        <span class="edge-count">{{ edge.case_count }} {{ edge.case_count|plural("обращение","обращения","обращений") }} {{ icon("chevron") }}</span>
+      </summary>
+      <div class="edge-text">
+        <p>{{ edge.source }} → {{ edge.target }} · переходов {{ edge.count }} · обращений {{ edge.case_count }}.</p>
+        <div class="buttons">{% for ref in edge.evidence %}{{ pair(ref) }}{% endfor %}</div>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="fine">Внутри обращений нет двух последовательных подтверждённых действий.</p>
+  {% endif %}
+  {% if mining.gaps %}
+  <details class="extra"><summary>Разрывы в последовательностях · {{ mining.gaps|length }} {{ icon("chevron") }}</summary>
+    <p>Связь между шагами не установлена. Эти пары исключены из карты.</p>
+    <div class="buttons">{% for gap in mining.gaps %}{{ pair(gap) }}{% endfor %}</div>
+  </details>
+  {% endif %}
+</section>
+
+{% set data = mining.observations %}
+<section class="sheet panel">
+  <h2>Что ещё видно в переписках</h2>
+  <p class="fine">Наблюдения по всем процессам. Малая выборка не позволяет делать выводы о компании в целом.</p>
+  <details class="extra">
+    <summary>Разные маршруты после одного шага · {{ data.variants|length }} {{ icon("chevron") }}</summary>
+    {% for row in data.variants %}
+      <p>{{ row.process|label }} · {{ row.source }}. Известны данные — {{ row.known_objects|join(', ') or 'нет' }}.</p>
+      {% for path in row.routes %}
+        <div class="fine">{{ path.target }} · переходов {{ path.count }} · {% for status,count in path.outcomes.items() %}{{ status|label }} {{ count }} {% endfor %} · {{ pair(path.evidence[0]) }}</div>
+      {% endfor %}
+    {% else %}<p>Не обнаружены.</p>{% endfor %}
+  </details>
+  <details class="extra">
+    <summary>Паузы до ответа · {{ data.waiting|length }} {{ icon("chevron") }}</summary>
+    <p>От последнего сообщения клиента до содержательного ответа. Время работы сотрудника неизвестно.</p>
+    {% for row in data.waiting %}
+      <p>{{ row.process|label }} · {{ row.source }} → {{ row.target }}</p>
+      {% for field,name in [('observed','Весь период'), ('previous','Прошлый период'), ('current','Текущий период')] %}
+        {% if field in row %}
+          {% set stats = row[field] %}
+          <div class="fine">{{ name }} · наблюдений {{ stats.count }}{% if stats.count %} · медиана {{ stats.median_minutes }} мин · p90 {{ stats.p90_minutes }} мин{% endif %}</div>
+          <div class="buttons">{% for sample in stats.samples %}{{ pair(sample) }}{% endfor %}</div>
+        {% endif %}
+      {% endfor %}
+    {% else %}<p>Нет сопоставимых измерений.</p>{% endfor %}
+  </details>
+  <details class="extra">
+    <summary>Нет ответа в этом канале за сутки {{ icon("chevron") }}</summary>
+    {% if data.followup.eligible %}
+    <p>Без ответа клиента — {{ data.followup.unanswered|length }} из {{ data.followup.eligible|length }} запросов.</p>
+    {% for ref in data.followup.unanswered %}
+      <a href="{{ base }}?view=chat&amp;chat={{ by_chat[ref.conversation_id] }}#m{{ ref.m }}">Чат {{ by_chat[ref.conversation_id] + 1 }} №{{ ref.m }}</a>
+    {% endfor %}
+    {% else %}<p>Нет подходящих запросов с подтверждённым полным окном наблюдения в 24 часа.</p>{% endif %}
+    {% for reason,n in data.followup.excluded.items() %}<div class="fine">{{ reason|label }} · {{ n }}</div>{% endfor %}
+  </details>
+  <details class="extra">
+    <summary>Повторные объявления о передаче · {{ data.handoffs|length }} {{ icon("chevron") }}</summary>
+    <p>Реплики оператора не подтверждают фактическую передачу. Проверьте маршрутизацию.</p>
+    {% for row in data.handoffs %}
+    <p>{{ row.process|label }} · объявлений {{ row.count }}
+      {% for ref in row.evidence %}<a href="{{ base }}?view=chat&amp;chat={{ by_chat[ref.conversation_id] }}#m{{ ref.m }}">№{{ ref.m }}</a> {% endfor %}
+    </p>
+    {% endfor %}
+  </details>
+  <details class="extra">
+    <summary>Повторяющиеся последовательности · {{ data.patterns|length }} {{ icon("chevron") }}</summary>
+    {% for row in data.patterns %}
+    <p>{{ row.process|label }} · {{ row.steps|join(' → ') }} · обращений {{ row.case_count }}</p>
+    <div class="fine">{{ row.proposed_change }} {{ pair(row.evidence[0]) }}{% if row.exception %} · Исключение {{ pair(row.exception) }}{% endif %}</div>
+    {% else %}<p>Повторения в разных обращениях не обнаружены.</p>{% endfor %}
+  </details>
+</section>

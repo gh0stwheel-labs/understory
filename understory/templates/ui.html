@@ -1,0 +1,20 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro text(message) -%}
+<span class="body-text">{% for segment, tags in message.parts %}{% if tags %}<mark class="t{{ tags[0] % 6 }}{{ ' overlap' if tags|length > 1 }}">{{ segment }}</mark>{% else %}{{ segment }}{% endif %}{% endfor %}</span>
+{% if message.ambiguous %}<small>Цитата повторяется. Выделена вся реплика.</small>{% endif %}
+{%- endmacro %}
+
+{% macro speaker(role) -%}
+<span class="avatar {{ role }}">{{ icon("headset" if role == "agent" else "person") }}</span>{{ role|label }}
+{%- endmacro %}
+
+{% macro proof_row(base, message) -%}
+<a class="quote" href="{{ base }}?view=chat&amp;chat={{ message.chat_index }}&amp;case={{ message.case_index }}#m{{ message.m }}">
+  <span class="byline">{{ speaker(message.role) }}<span class="quiet">№{{ message.m }}</span>
+    {% if message.timestamp %}<time title="{{ message.timestamp|date_time }}">{{ message.timestamp|clock }}</time>{% endif %}{{ icon("external") }}</span>
+  {{ text(message) }}
+</a>
+{%- endmacro %}

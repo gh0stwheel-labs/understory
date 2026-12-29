@@ -1,0 +1,68 @@
+{% from "ui.html" import text, speaker %}
+{% set path = base ~ '?view=chat&chat=' ~ history_index %}
+<section class="transcript">
+  <aside class="filter sheet">
+    <div class="heading"><h2>Обращения</h2><b>{{ history.cases|length }}</b></div>
+    {% if result.chats|length > 1 %}
+    <label>Диалог
+      <select id="select-chat">
+      {% for chat in result.chats %}
+        <option value="{{ base }}?view=chat&amp;chat={{ loop.index0 }}" {{ "selected" if loop.index0 == history_index }}>Чат {{ loop.index }} · {{ chat.messages|length }} сообщ.</option>
+      {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <nav class="legend">
+      <a class="case-option" href="{{ path }}" {% if focus == -1 %}aria-current="page"{% endif %}>
+        {{ icon("chat") }}<strong>Показать весь чат</strong><b>{{ history.messages|length }}</b>
+      </a>
+      {% for case in history.cases %}
+      <a href="{{ path }}&amp;case={{ loop.index0 }}" class="case-option t{{ loop.index0 % 6 }}" {% if focus == loop.index0 %}aria-current="page"{% endif %}>
+        <span class="tag">{{ loop.index }}</span>
+        <span><strong>{{ case.goal }}</strong><small>{{ case.status|label }}</small></span>
+        <b>{{ case.messages|length }}</b>
+      </a>
+      {% endfor %}
+    </nav>
+    {% if overlaps %}
+    <p class="fine">Одно сообщение касается нескольких вопросов.
+      {% for m in overlaps %}<a href="{{ path }}#m{{ m }}">№{{ m }}</a> {% endfor %}</p>
+    {% else %}<p class="fine">В этом чате модель не отнесла ни одну реплику к нескольким обращениям.</p>{% endif %}
+    {% if history.unassigned %}<p class="fine">Без привязки
+      {% for m in history.unassigned %}<a href="{{ path }}#m{{ m }}">№{{ m }}</a> {% endfor %}</p>{% endif %}
+    <a class="link" href="{{ base }}?view=issues">{{ icon("back") }} К находкам</a>
+  </aside>
+  <div class="sheet transcript-main">
+    <div class="heading">
+      <h2>Чат {{ history_index + 1 }}</h2>
+      <span>{{ messages|length }} из {{ history.messages|length }} сообщений</span>
+    </div>
+    <nav class="ribbon" aria-label="Обращения по порядку сообщений">
+    {% for message in history.messages %}
+      <a title="№{{ message.m }} · {{ message.role|label }}" aria-label="К сообщению {{ message.m }}" href="{{ path }}{% if focus in all_tags[message.m] %}&amp;case={{ focus }}{% endif %}#m{{ message.m }}" class="{{ 'muted' if focus >= 0 and focus not in all_tags[message.m] }}">
+      {% for tag in all_tags[message.m] %}<i class="t{{ tag % 6 }}"></i>{% endfor %}
+      </a>
+    {% endfor %}
+    </nav>
+    {% for msg in messages %}
+      {% if msg.timestamp and loop.changed(msg.timestamp[:10]) %}<div class="day">{{ msg.timestamp[:10].split('-')|reverse|join('.') }}</div>{% endif %}
+      <article class="message" id="m{{ msg.m }}">
+        <div class="byline">
+          {{ speaker(msg.role) }} <a href="#m{{ msg.m }}" class="quiet">№{{ msg.m }}</a>
+          {% if msg.reply_to %}<a class="reply" href="{{ path }}{% if focus in all_tags[msg.reply_to] %}&amp;case={{ focus }}{% endif %}#m{{ msg.reply_to }}">↩ №{{ msg.reply_to }}</a>{% endif %}
+          <time title="{{ msg.timestamp|date_time }}">{{ msg.timestamp|clock if msg.timestamp else '' }}</time>
+        </div>
+        {{ text(msg) }}
+        <div class="tags">
+          {% for index in msg.tags %}<a class="case-pill t{{ index % 6 }}" href="{{ path }}&amp;case={{ index }}#m{{ msg.m }}">№{{ index + 1 }} · {{ history.cases[index].process|label }}</a>{% else %}<span class="fine">Без привязки · нужна проверка</span>{% endfor %}
+          {% if msg.events %}
+          <details><summary>Действия {{ icon("chevron") }}</summary>
+            {% for tag, event in msg.events %}<div class="fine">№{{ tag + 1 }} · {{ event.act|label }} · {{ event.object|label }} · «{{ event.quote }}»</div>{% endfor %}
+          </details>
+          {% endif %}
+        </div>
+        {% if focus >= 0 %}<a class="link mobile-only" href="{{ path }}#m{{ msg.m }}">Показать весь чат {{ icon("external") }}</a>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>

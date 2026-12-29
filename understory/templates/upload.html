@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="sheet single">
+  <h1>Свой диалог</h1>
+  <div class="privacy">{{ icon("lock") }}<span>Загружайте только синтетические или обезличенные примеры. Маскирование неполное. Обработка идёт на сервере Understory. Текст хранится в памяти до {{ request.app.state.store.ttl // 60 }} минут.</span></div>
+  <div id="upload">
+    <label for="transcript">Вставьте текст с указанием ролей</label>
+    <textarea id="transcript" rows="4" autocomplete="off" spellcheck="false" placeholder="Клиент: Где мой перевод?&#10;Оператор: Отвечу через 15 минут."></textarea>
+    <p class="fine">Клиент, Менеджер, Оператор, customer или agent и двоеточие. Отдельные чаты разделяйте строкой из трёх дефисов.</p>
+    <label class="pick-file">{{ icon("up") }}<span id="file-label">Или выберите файл</span>
+      <input type="file" id="file" aria-label="Выбрать файл" accept=".csv,.txt,.json">
+    </label>
+    <p class="fine">CSV или TXT в UTF-8, JSON одного чата Telegram Desktop. До 2 МиБ, 200 чатов, 5000 сообщений и 4000 символов на реплику.</p>
+    <div class="buttons">
+      <button id="preview" class="btn primary">Проверить данные {{ icon("arrow") }}</button>
+      <a class="link" href="/examples/mixed.csv">{{ icon("down") }} Скачать пример CSV</a>
+    </div>
+  </div>
+  <div id="confirm" hidden>
+    <h2 id="counts"></h2>
+    <div id="warnings"></div>
+    <div id="roles"></div>
+    <label>Конец наблюдения <span class="quiet">· необязательно</span>
+      <input id="cutoff" placeholder="2026-12-04T14:30:00+07:00" autocomplete="off">
+    </label>
+    <p class="fine">По умолчанию — последняя дата чата. Сообщения позднее выбранного времени не попадут в анализ. Если указать срез, чаты без надёжных дат будут исключены.</p>
+    <label class="confirm-window"><input type="checkbox" id="complete">Подтверждаю полноту истории в этом канале до конца наблюдения. Можно проверить ответы за 24 часа.</label>
+    <div class="buttons">
+      <button class="btn primary" id="start">{{ icon("play") }} Запустить анализ</button>
+      <button class="btn" id="discard">Отменить и удалить</button>
+    </div>
+  </div>
+  <p id="upload-error" class="error" hidden role="alert"></p>
+</section>
+<section class="single">
+  <button class="plain link danger" id="delete-all">{{ icon("trash") }} Удалить все мои загрузки</button>
+</section>
+{% endblock %}

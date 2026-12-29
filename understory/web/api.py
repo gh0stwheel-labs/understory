@@ -35,6 +35,7 @@ class Auth(Input):
 class Options(Input):
     roles: dict[str, Literal["customer", "agent"]] = Field(default_factory=dict)
     as_of: str | None = None
+    complete_window: bool = False
 
 
 class Change(Input):
@@ -143,7 +144,9 @@ async def create(request: Request) -> dict:
 @api.post("/imports/{key}/runs")
 async def start(request: Request, key: str) -> dict:
     options = await _read(request, Options)
-    return request.app.state.store.start(request.state.owner, key, options.roles, options.as_of)
+    return request.app.state.store.start(
+        request.state.owner, key, options.roles, options.as_of, complete_window=options.complete_window
+    )
 
 
 @api.get("/runs/{key}")

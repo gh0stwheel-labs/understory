@@ -1,0 +1,136 @@
+{% from "ui.html" import proof_row %}
+{% if card %}
+{% set pop = card.measurement %}
+{% set first = proof[0] %}
+{% set urgent = card.state == 'unobserved' %}
+{% set late = card.state == 'late' %}
+{% set deadline = card.signal == 'commitment' %}
+{% set identifier = card.scope.kind == 'first_id' %}
+<section class="sheet finding" aria-labelledby="finding-title">
+  <div class="finding-copy">
+    <div class="context">
+      <span class="signal {{ card.state }}">{{ icon("clock" if deadline else "repeat") }}{% if urgent %}Срок прошёл{% elif late %}Ответ с задержкой{% elif deadline %}Срок впереди{% elif identifier %}Номер указан сразу{% else %}{{ card.signal|label }}{% endif %}</span>
+      <span>{{ card.scope.process|label }}</span>
+    </div>
+    <h2 id="finding-title">{{ card.title }}</h2>
+    {% if urgent or late %}
+      <p class="lead">
+      {% if urgent %}Оператор обещал ответить до <b>{{ episode.due|clock }}</b>. К концу наблюдения в <b>{{ episode.as_of|clock }}</b> обновления по этому вопросу в чате не видно.
+      {% else %}Оператор обещал ответить до <b>{{ episode.due|clock }}</b>. Ответ по этому вопросу появился в <b>{{ proof[-1].timestamp|clock }}</b>.
+      {% endif %}</p>
+      <div class="timeband">
+        <span class="moment"><strong>{{ episode.due|clock }}</strong>Срок</span>
+        <span class="duration"><b>{{ episode.overdue_minutes if urgent else episode.late_minutes }} мин</b></span>
+        <span class="moment"><strong>{{ episode.as_of|clock if urgent else proof[-1].timestamp|clock }}</strong>{{ 'Срез' if urgent else 'Ответ' }}</span>
+      </div>
+    {% else %}
+      <p class="lead">{{ card.summary }}</p>
+      {% if not deadline %}
+      <div class="population">
+        <div class="pop-count">{{ pop.n }} <span>из</span> {{ pop.d }}</div>
+        <div>подходящих обращений<br><span class="quiet">{{ pop.episode_count }} {{ pop.episode_count|plural("эпизод","эпизода","эпизодов") }}{% if pop.small_sample %} · малая выборка{% endif %}</span></div>
+      </div>
+      {% endif %}
+    {% endif %}
+    <div class="change">
+      {{ icon("bulb") }}
+      <div><h3>{{ 'Что проверить сейчас' if urgent else 'Что изменить в процессе' }}</h3>
+      <p>{{ card.proposed_change }}</p></div>
+    </div>
+    <div class="buttons">
+      <a class="btn primary" href="{{ base }}?view=chat&amp;chat={{ first.chat_index }}&amp;case={{ first.case_index }}#m{{ first.m }}">
+        Открыть обращение {{ icon("arrow") }}</a>
+      <button class="plain link" data-reveal="details">Как посчитано {{ icon("chevron") }}</button>
+    </div>
+  </div>
+  <aside class="evidence">
+    <div class="heading">
+      <h3>Основание вывода</h3>
+      <span class="case-pill t{{ first.case_index % 6 }}">Чат {{ first.chat_index + 1 }} · №{{ first.case_index + 1 }}</span>
+    </div>
+    {% if card.episodes|length > 1 %}
+    <nav class="pills">
+      {% for item in card.episodes %}
+      <a href="{{ base }}?view=issues&amp;card={{ card_index }}&amp;episode={{ loop.index0 }}" {% if loop.index0 == episode_index %}aria-current="page"{% endif %}>Эпизод {{ loop.index }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    {% for msg in timeline %}
+      {% if msg.interruption %}
+        <a class="interruption" href="{{ base }}?view=chat&amp;chat={{ first.chat_index }}#m{{ msg.m }}">
+          {{ icon("flow") }} <span>Следующий ответ в {{ msg.timestamp|clock }}{% if msg.topics %} · {{ msg.topics|map('label')|join(', ') }}{% endif %}<br>«{{ msg.text }}»</span>{{ icon("right") }}
+        </a>
+      {% else %}
+        {{ proof_row(base, msg) }}
+      {% endif %}
+    {% endfor %}
+    {% if comparison %}
+      <details class="counter">
+        <summary>Похожий случай без повтора {{ icon("chevron") }}</summary>
+        {% for msg in comparison %}{{ proof_row(base, msg) }}{% endfor %}
+      </details>
+    {% endif %}
+    {% if deadline %}
+      <div class="fine cutoff">{{ icon("clock") }} Конец наблюдения · {{ episode.as_of|date_time }}</div>
+    {% endif %}
+    <a class="link" href="{{ base }}?view=chat&amp;chat={{ first.chat_index }}#m{{ first.m }}">Показать весь чат {{ icon("arrow") }}</a>
+  </aside>
+  <details id="details" class="calculation">
+    <summary>Расчёт, ограничения и проверка результата {{ icon("chevron") }}</summary>
+    <div class="factors">
+      <section>
+        <h3>Как посчитано</h3>
+        {% if deadline %}
+        <p>Затронуто одно обращение. Срок из сообщения №{{ episode.positions[0] }} — «{{ episode.due_text }}». Учитывается первое содержательное обновление оператора по той же теме.</p>
+        <p>Срок · {{ episode.due|date_time }}<br>
+        {% if episode.update %}Ответ · {{ proof[-1].timestamp|date_time }}{% else %}Срез · {{ episode.as_of|date_time }}{% endif %}</p>
+        {% elif identifier %}
+        <p>С ответом по статусу перевода — {{ mining.status_ids|length }}. С одним номером в первой содержательной реплике — {{ pop.d }}. Из них повторный запрос зафиксирован в {{ pop.n }}. Несколько запросов в обращении считаются один раз.</p>
+        {% else %}
+        <p>В {{ pop.d }} обращениях клиент передал данные и получил содержательную реакцию. В {{ pop.n }} зафиксирован {{ 'цикл исправления' if card.signal == 'rework' else 'повторный запрос' }}. Учитывается один и тот же объект внутри обращения.</p>
+        {% endif %}
+      </section>
+      <section>
+        <h3>Ограничения</h3><p>{{ card.caveat }}{% if pop.small_sample %} Малая выборка. Вывод относится только к этим данным.{% endif %}</p>
+        {% for reason,count in card.excluded_by_reason.items() %}<p class="fine">{{ reason|label }} · {{ count }}</p>{% endfor %}
+      </section>
+      <section><h3>Как проверить эффект</h3><p>{{ card.success_metric }}</p>
+      <a class="link" href="{{ base }}?view=method">Все измерения {{ icon("arrow") }}</a></section>
+    </div>
+  </details>
+</section>
+{% else %}
+<section class="sheet panel">
+  <h2>Нет сигналов для карточки</h2>
+    <p>Проверено обращений — {{ mining.case_count }}. Разных переходов между действиями — {{ mining.graph|length }}.
+    Отсутствие сигнала не исключает проблему за пределами переписки или ошибку модели.</p>
+  {% if mining.graph %}<p>Чаще всего в карте встречается переход
+    <b>{{ mining.graph[0].source }}</b> → <b>{{ mining.graph[0].target }}</b> · {{ mining.graph[0].count }}.</p>{% endif %}
+  <a class="btn primary" href="{{ base }}?view=chat">Разобрать переписку {{ icon("arrow") }}</a>
+</section>
+{% endif %}
+
+{% if mining.cards|length > 1 %}
+<div class="section-heading"><h2>Ещё в этом разборе</h2><span class="quiet">{{ mining.cards|length - 1 }} {{ (mining.cards|length - 1)|plural("находка","находки","находок") }}</span></div>
+<div class="sheet finding-list">
+  {% for other in mining.cards %}
+    {% if loop.index0 != card_index %}
+    <a class="finding-row" href="{{ base }}?view=issues&amp;card={{ loop.index0 }}">
+      <span class="tile {{ other.state }}">{{ icon('clock' if other.signal == 'commitment' else 'repeat') }}</span>
+      <span><strong>{% if other.state == 'late' %}Где возникла задержка{% elif other.state == 'unobserved' %}Кому нужно ответить{% else %}{{ other.title }}{% endif %}</strong>
+        <small>{{ other.scope.process|label }} · {{ other.scope.object|label }}</small>
+      </span>
+      <b>{% if other.state == 'late' %}+{{ other.episodes[0].late_minutes }} мин{% elif other.state == 'unobserved' %}{{ other.episodes[0].overdue_minutes }} мин после срока{% elif other.signal == 'commitment' %}до {{ other.episodes[0].due|clock }}{% else %}{{ other.measurement.n }} из {{ other.measurement.d }}{% endif %}</b>
+      {{ icon("right") }}
+    </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% if source == "mixed" %}
+<section class="paths">
+  <a href="{{ base }}?view=chat">{{ icon("chat") }} Разобрать переписку {{ icon("arrow") }}</a>
+  <a href="/demo/finance">{{ icon("bulb") }} Что изменить в процессе {{ icon("arrow") }}</a>
+  <a href="/upload">{{ icon("up") }} Проверить на своём примере {{ icon("arrow") }}</a>
+</section>
+{% endif %}

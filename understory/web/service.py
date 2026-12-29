@@ -138,7 +138,18 @@ class Store:
                     raise HTTPException(422, "Нужна непустая реплика до 4000 символов.")
                 messages.append({**message, "text": text})
                 remaining.discard(key)
-            chats.append({"id": chat["id"], "messages": mask_chat(messages), "as_of": chat["as_of"]})
+            try:
+                masked = mask_chat(messages)
+            except ValueError:
+                raise HTTPException(422, "Проверьте номера маркеров в сообщениях.") from None
+            chats.append(
+                {
+                    "id": chat["id"],
+                    "messages": masked,
+                    "as_of": chat["as_of"],
+                    "complete_window": chat.get("complete_window", False),
+                }
+            )
         if remaining or not chats:
             raise HTTPException(422, "Сообщение или переписка недоступны.")
         total = sum(len(c["messages"]) for c in chats)
@@ -163,7 +174,13 @@ class Store:
         )
 
     def start(
-        self, owner: str, import_id: str, roles: dict[str, str], as_of: str | None = None
+        self,
+        owner: str,
+        import_id: str,
+        roles: dict[str, str],
+        as_of: str | None = None,
+        *,
+        complete_window: bool = False,
     ) -> dict:
         source = self._source(owner, import_id)
         if source.run_id:
@@ -186,6 +203,9 @@ class Store:
                 ) from None
         run = Run(source, roles.copy(), as_of)
         self._schedule(run)
+        if complete_window:
+            for chat in source.parsed["chats"]:
+                chat["complete_window"] = True
         source.run_id = run.id
         self.runs[run.id] = run
         return run.status()
@@ -236,6 +256,16 @@ class Store:
                 )
                 if not self._current(run):
                     return
+                if previous := run.source.previous:
+                    control = previous["mining"]["repeat_order_id"]
+                    result["revision"] = {
+                        "reused": sum(t["stage"] == "reuse" for t in result["trace"]),
+                        "extracted": sum(t["stage"] == "extract" for t in result["trace"]),
+                        "previous_d": len(control["eligible_ids"]),
+                        "previous_n": len(control["matched_ids"]),
+                        "previous_errors": len(previous["errors"]),
+                        "previous_version": previous["version"],
+                    }
                 run.done = len(run.source.parsed["chats"])
                 run.result = result
                 run.state = "partial" if result["errors"] else "ready"

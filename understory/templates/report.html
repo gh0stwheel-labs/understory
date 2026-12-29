@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="intro">
+  <div>
+    <div class="eyebrow">{% if run %}Ваш анализ{% else %}Синтетический пример{% endif %}<span>·</span>{{ mining.message_count }} {{ mining.message_count|plural("сообщение","сообщения","сообщений") }}<span>·</span>{{ mining.case_count }} {{ mining.case_count|plural("обращение","обращения","обращений") }}</div>
+    <h1>{{ title }}</h1>
+  </div>
+  <div class="intro-actions">
+    {% if result.chats %}
+    <a class="stamp" href="{{ base }}?view=method">{% if not run %}Готовый расчёт{% else %}Результат{% endif %} · {{ result.version }}<br>{{ result.created_at|date_time }}</a>
+    <button class="btn" id="edit-open">{{ icon("edit") }} Изменить и запустить</button>
+    {% endif %}
+    {% if run %}<button class="btn danger" id="delete" data-id="{{ run.import_id }}" title="Удалить данные" aria-label="Удалить данные">{{ icon("trash") }}</button>{% endif %}
+  </div>
+</section>
+<nav class="tabs" aria-label="Разделы отчёта">
+  {% for key, symbol, name in [('issues','grid','Находки'),('chat','chat','Переписка'),('flow','flow','Карта процесса'),('method','info','Как посчитано')] %}
+  <a href="{{ base }}?view={{ key }}" {% if view == key %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ name }}</a>
+  {% endfor %}
+</nav>
+{% if result.errors %}
+<div class="warning" role="status">{{ icon("info") }}<span>Частичный отчёт. Исключено чатов — {{ result.errors|length }}. <a href="{{ base }}?view=method">Причины исключений</a></span></div>
+{% endif %}
+{% if result.revision %}
+{% set edit = result.revision %}
+<div class="privacy revision">
+  {{ icon("repeat") }}
+  <span>Заново обработано чатов — {{ edit.extracted }}. Использовано прежних результатов — {{ edit.reused }}.
+    {% if edit.previous_errors or result.errors or edit.previous_version != result.version %}
+      Состав данных или версия расчёта различаются. Прямое сравнение ограничено.
+    {% elif edit.previous_d and mining.repeat_order_id.eligible_ids %}
+      Повтор номера, указанного сразу, до правки — <b>{{ edit.previous_n }} из {{ edit.previous_d }}</b>, после — <b>{{ mining.repeat_order_id.matched_ids|length }} из {{ mining.repeat_order_id.eligible_ids|length }}</b>.
+    {% endif %}
+  </span>
+</div>
+{% endif %}
+{% if view == "method" %}
+  {% include "method.html" %}
+{% elif not result.chats %}
+  <section class="sheet single"><h2>Нет проверенных обращений</h2>
+    <p>Ни один чат не прошёл проверку. Метрики не рассчитаны.</p>
+    <a class="btn primary" href="{{ base }}?view=method">Посмотреть причины</a>
+  </section>
+{% elif view == "chat" %}
+  {% include "chat.html" %}
+{% elif view == "flow" %}
+  {% include "flow.html" %}
+{% else %}
+  {% include "issues.html" %}
+{% endif %}
+<div class="provenance">
+  <a href="{{ base }}?view=method">{{ icon("clock") }} {% if run %}Анализ{% else %}Готовый расчёт{% endif %} · {{ result.created_at|date_time }}</a>
+  <span>{{ result.model }} · {{ result.version }}</span>
+</div>
+{% if result.chats %}
+<dialog id="editor" data-endpoint="/revise/{% if run %}private/{{ run.id }}{% else %}demo/{{ source }}{% endif %}" aria-labelledby="editor-title">
+  <div class="dialog-body">
+    <div class="heading"><h2 id="editor-title">Изменить переписку</h2><button class="plain" data-close aria-label="Закрыть">{{ icon("x") }}</button></div>
+    <p>При правке пересчитаются изменённые чаты и общие показатели. Без правок модель разберёт весь пример заново.</p>
+    {% if result.errors %}<p class="warning">Здесь доступны только чаты, прошедшие проверку. Для повторного анализа всего файла загрузите его заново.</p>{% endif %}
+    {% if source == 'finance' %}
+    <div class="buttons"><button class="btn" id="remove-number">Убрать номер из начала</button><button class="btn" id="ask-time">Спросить время вместо номера</button></div>
+    {% endif %}
+    <p class="fine">Используйте только обезличенный текст. Маскирование неполное.</p>
+    <label {% if result.chats|length == 1 %}hidden{% endif %}>Диалог
+      <select id="edit-chat">{% for chat in result.chats %}<option value="{{ loop.index0 }}">Чат {{ loop.index }} · {{ chat.messages|length }} сообщ.</option>{% endfor %}</select>
+    </label>
+    <div id="edit-fields"></div>
+    <div class="error" id="edit-error" role="alert" hidden></div>
+    <div class="buttons">
+      <button class="btn primary" id="rerun">{{ icon("play") }} Запустить анализ</button>
+      <button class="btn" data-close>Отмена</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="edit-input">[
+{% for chat in result.chats %}[
+{% for msg in chat.messages %}{{ [msg.m,msg.role,msg.text]|tojson }}{{ "," if not loop.last }}{% endfor %}
+]{{ "," if not loop.last }}{% endfor %}
+]</script>
+{% endif %}
+{% endblock %}
