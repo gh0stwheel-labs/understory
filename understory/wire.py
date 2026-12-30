@@ -105,7 +105,7 @@ def grammar(
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
         "basis ::= " + choice(ACTS),
-        'selector ::= basis | "[" basis "," num "]"',
+        "selector ::= basis | " + literal('{"act":') + " basis " + literal(',"m":') + ' num "}"',
         "agent ::= "
         + choice([a for a in ACTS if a not in ("promise_update", "reminder", "correct", "reject")]),
         "customer ::= " + choice([a for a in ACTS if a not in ("promise_update", "announce_handoff")]),
@@ -190,10 +190,10 @@ def status_positions(selectors: list, events: list[dict]) -> list[int]:
             act, position = item, None
         else:
             check(
-                type(item) is list and len(item) == 2 and type(item[1]) is int,
+                type(item) is dict and set(item) == {"act", "m"} and type(item["m"]) is int,
                 "invalid_status_selector",
             )
-            act, position = item
+            act, position = item["act"], item["m"]
         check(act in ACTS and (act, position) not in seen, "invalid_status_selector")
         seen.add((act, position))
         occurrences = {e["m"] for e in events if e["act"] == act}

@@ -15,9 +15,9 @@ from understory.wire import status_positions, unpack, unpack_threads
 def test_selector_can_cite_one_occurrence_or_the_whole_set():
     events = [dict(m=3, act="update"), dict(m=7, act="update")]
     assert status_positions(["update"], events) == [3, 7]
-    assert status_positions([["update", 7]], events) == [7]
+    assert status_positions([{"act": "update", "m": 7}], events) == [7]
     with pytest.raises(Invalid, match="status_outside_case"):
-        status_positions([["update", 6]], events)
+        status_positions([{"act": "update", "m": 6}], events)
 
 
 async def test_irc_uses_distinct_positional_labels_without_business_events(monkeypatch):
