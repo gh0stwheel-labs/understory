@@ -52,6 +52,7 @@ function updateControls() {
   $("clear").hidden = !turns.length;
   for (const el of $("add-action").elements) el.disabled = busy;
   draft.readOnly = busy;
+  for (const b of $("starter").querySelectorAll("button")) b.disabled = busy;
   $("roles").querySelectorAll("button").forEach(b => {
     b.disabled = busy;
     b.setAttribute("aria-pressed", b.dataset.role === role);
@@ -294,6 +295,8 @@ $("clear").onclick = () => {
 window.addEventListener("pagehide", e => {
   if (!e.persisted) { loading?.abort(); model?.dispose(); }
 });
+// The HTML can be visible before the browser finishes loading this module.
+updateControls();
 if (await supported().catch(() => false)) {
   await cacheStatus();
   $("load").disabled = false;

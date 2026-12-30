@@ -14,6 +14,9 @@ with sync_playwright() as driver:
     plain.goto(base + "ru.html")
     plain.locator("#watch-upload").click()
     expect(plain).to_have_url(base + "static/printing.gif")
+    plain.goto(base + "ru-live.html")
+    expect(plain.locator("#starter button").first).to_be_disabled()
+    expect(plain.locator("#roles button").first).to_be_disabled()
     plain.close()
     for width in (360, 1440):
         page = browser.new_page(viewport={"width": width, "height": 740 if width == 360 else 900})

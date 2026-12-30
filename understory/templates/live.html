@@ -33,16 +33,16 @@
       </div>
       <div id="messages">
         <div id="starter" role="group" aria-label="{{ t('Примеры','Examples') }}">
-          <button>{{ t("Хочу арендовать автомобиль.","I’d like to rent a car.") }}</button>
-          <button>{{ t("Где мой перевод?","Where is my transfer?") }}</button>
+          <button disabled>{{ t("Хочу арендовать автомобиль.","I’d like to rent a car.") }}</button>
+          <button disabled>{{ t("Где мой перевод?","Where is my transfer?") }}</button>
         </div>
         <div id="turns" aria-label="{{ t('Реплики','Messages') }}"></div>
       </div>
       <form id="compose" autocomplete="off">
         <div class="compose-tools">
           <div id="roles" class="switch" role="group" aria-label="{{ t('Автор','Speaker') }}">
-            <button type="button" data-role="customer" aria-pressed="true">{{ icon("person") }} {{ t("Клиент","Customer") }}</button>
-            <button type="button" data-role="agent" aria-pressed="false">{{ icon("headset") }} {{ t("Оператор","Agent") }}</button>
+            <button type="button" data-role="customer" aria-pressed="true" disabled>{{ icon("person") }} {{ t("Клиент","Customer") }}</button>
+            <button type="button" data-role="agent" aria-pressed="false" disabled>{{ icon("headset") }} {{ t("Оператор","Agent") }}</button>
           </div>
           <span id="activity" role="status" hidden></span>
         </div>
