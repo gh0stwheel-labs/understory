@@ -44,7 +44,7 @@ bench-smoke:
 
 benchmark:
 	$(PY) -m bench quick
-	$(PY) -m bench.regression
+	$(PY) -m bench.regression --counterfactuals
 
 bench-full:
 	$(PY) -m bench full

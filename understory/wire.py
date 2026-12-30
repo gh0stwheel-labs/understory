@@ -184,7 +184,6 @@ def status_positions(selectors: list, events: list[dict]) -> list[int]:
     """A selector names a local act class or one exact message with that act."""
     check(type(selectors) is list, "invalid_status_selector")
     positions = set()
-    seen = set()
     for item in selectors:
         if isinstance(item, str):
             act, position = item, None
@@ -194,8 +193,9 @@ def status_positions(selectors: list, events: list[dict]) -> list[int]:
                 "invalid_status_selector",
             )
             act, position = item["act"], item["m"]
-        check(act in ACTS and (act, position) not in seen, "invalid_status_selector")
-        seen.add((act, position))
+        # Selection is a set union. Repeating a valid predicate cannot create
+        # an additional event, status position or unit of business evidence.
+        check(act in ACTS, "invalid_status_selector")
         occurrences = {e["m"] for e in events if e["act"] == act}
         if position is not None:
             check(position in occurrences, "status_outside_case")

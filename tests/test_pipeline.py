@@ -15,6 +15,7 @@ from understory.wire import status_positions, unpack, unpack_threads
 def test_selector_can_cite_one_occurrence_or_the_whole_set():
     events = [dict(m=3, act="update"), dict(m=7, act="update")]
     assert status_positions(["update"], events) == [3, 7]
+    assert status_positions(["update", "update", {"act": "update", "m": 3}], events) == [3, 7]
     assert status_positions([{"act": "update", "m": 7}], events) == [7]
     with pytest.raises(Invalid, match="status_outside_case"):
         status_positions([{"act": "update", "m": 6}], events)
@@ -266,7 +267,7 @@ def test_outcome_selector_only_projects_actions_in_its_own_case():
     )["cases"]
     assert a["status"] == "unknown" and a["status_evidence"] == []
     assert b["status"] == "resolved" and b["status_evidence"] == [2]
-    for invalid in (["no_such_act"], ["request", "request"], "update"):
+    for invalid in (["no_such_act"], [{"act": "request", "m": True}], "update"):
         bad = wire()
         del bad["cases"][0]["status_evidence"]
         bad["cases"][0]["evidence_acts"] = invalid
