@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from time import perf_counter
 
 import pytest
 
@@ -144,3 +145,28 @@ def test_masked_edits_reserve_only_observed_marker_names():
 def test_limits(data, kind):
     with pytest.raises(ValueError):
         parse(data, kind)
+
+
+def test_masking_stays_linear_on_long_whitespace_runs():
+    rows = [{"text": "order" + " " * 3990 + "x"} for _ in range(50)]
+    started = perf_counter()
+    assert mask_chat(rows)[0]["text"] == rows[0]["text"]
+    assert perf_counter() - started < 0.5
+    spaced = mask_chat([{"text": "order  №  12345 and ticket number: 777"}])[0]["text"]
+    assert spaced == "order  №  [ORDER_1] and ticket number: [ORDER_2]"
+
+
+@pytest.mark.parametrize(
+    "rows", ["a,m2,customer,first\na,,agent,second\n", "a,,customer,first\na,m1,agent,second\n"]
+)
+def test_generated_ids_never_collide_with_explicit_ids(rows):
+    parsed = parse(("conversation_id,message_id,role,text\n" + rows).encode(), "csv")
+    assert [m["text"] for m in parsed["chats"][0]["messages"]] == ["first", "second"]
+    assert "conflicting_chats" not in parsed["preview"]["skipped"]
+
+
+@pytest.mark.parametrize("stamp", ["0001-01-01T00:00:00+05:00", "9999-12-31T23:59:59-05:00"])
+def test_timestamps_outside_utc_range_leave_the_chat_undated(stamp):
+    parsed = parse(f"conversation_id,role,text,timestamp\n1,customer,hi,{stamp}\n".encode(), "csv")
+    assert parsed["chats"][0]["messages"][0]["timestamp"] is None
+    assert any("без надёжных дат" in w for w in parsed["preview"]["warnings"])

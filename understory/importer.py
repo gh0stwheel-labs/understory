@@ -26,6 +26,7 @@ ALIASES = {
 ORDER = re.compile(r"\[ORDER_[1-9]\d*\]")
 MARKER = re.compile(r"\[(ORDER|EMAIL|CARD|PHONE)_([1-9]\d*)\]")
 # Explicit accepted grammars. No fuzzy matching or external address lookup.
+# Keep one whitespace run per position: adjacent optional runs backtrack quadratically.
 PII = re.compile(
     r"(?P<EMAIL>(?<![^\s@\[\],;<>])[^\s@\[\],;<>]+@[-\w.]+\.[a-zA-Z]{2,})"
     r"|(?P<CARD>(?<![+\d])(?:\d[ -]?){12,18}\d(?!\d))"
@@ -33,7 +34,7 @@ PII = re.compile(
     r"|(?P<LOCALPHONE>(?<!\w)\d{3}[- (](?:[ ()-]*\d){7,8}(?!\d))"
     r"|(?P<ORDER>\b[A-Za-zА-Яа-я]{2,12}-\d{1,20}\b)"
     r"|(?P<context>(?i:\b(?:за(?:явк[аеуи]|каз[ауе]?)|операци[яию]|перевод[ауе]?|"
-    r"order|ticket|reference|transaction|transfer)(?:\s+(?:id|no\.?|number))?\s*[#:№-]?\s*))"
+    r"order|ticket|reference|transaction|transfer)(?:\s+(?:id|no\.?|number))?\s*(?:[#:№-]\s*)?))"
     r"(?P<NUM>\d{2,18})(?![\d:]|\s*(?:руб|бат|usd|thb|₽|\$|€))",
     re.I,
 )
@@ -175,8 +176,10 @@ def aware(value: str | None) -> datetime | None:
         try:
             dt = datetime.fromisoformat(value)
             if dt.utcoffset() is not None:
+                dt.astimezone(UTC)
                 return dt
-        except ValueError:
+        except (ValueError, OverflowError):
+            # A boundary date can be valid locally and still have no UTC equivalent.
             pass
     return None
 
@@ -218,6 +221,10 @@ def parse(data: bytes, kind: str) -> dict[str, Any]:
         raise ValueError("Превышен лимит в 5000 сообщений.")
     groups: dict[str, dict[str, dict]] = defaultdict(dict)
     conflicts = set()
+    # A generated ID must not claim a name that the file assigns to another row.
+    explicit: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        explicit[row["conversation_id"].strip()].add(row.get("message_id", "").strip())
     for row in rows:
         cid = row["conversation_id"].strip()
         if not cid or not row["role"].strip() or not row["text"].strip():
@@ -225,7 +232,11 @@ def parse(data: bytes, kind: str) -> dict[str, Any]:
         if len(row["text"]) > 4000:
             raise ValueError("Сообщение длиннее 4000 символов.")
         group = groups[cid]
-        mid = row.get("message_id", "").strip() or f"m{len(group) + 1}"
+        mid = row.get("message_id", "").strip()
+        if not mid:
+            number = len(group) + 1
+            while (mid := f"m{number}") in group or mid in explicit[cid]:
+                number += 1
         record = dict(
             message_id=mid,
             role=row["role"].strip(),

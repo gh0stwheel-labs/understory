@@ -75,7 +75,10 @@ async def analyze(
             before = old.get(source["id"])
             try:
                 start = perf_counter()
-                chat = prepare_chat(source, roles or {}, as_of or source.get("as_of"), irc)
+                # Masking a full-size import is CPU-bound. Keep the single worker responsive.
+                chat = await asyncio.to_thread(
+                    prepare_chat, source, roles or {}, as_of or source.get("as_of"), irc
+                )
                 trace.append(dict(stage="mask", ms=(perf_counter() - start) * 1000))
                 vocab = before["catalog"] if before else catalog.copy()
                 if (

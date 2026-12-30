@@ -2,18 +2,21 @@
 
 import asyncio
 import json
+import sqlite3
 import sys
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import psycopg
 import pytest
 from fastapi import HTTPException, Request
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from understory import pipeline, telemetry
+from understory import pipeline, telemetry, web
 from understory.web import api
+from understory.web.metadata import Metadata
 from understory.web.security import Sessions
 from understory.web.service import Store
 
@@ -41,7 +44,8 @@ async def test_delete_during_http_body_read_prevents_late_preview(store, monkeyp
 
     monkeypatch.setattr(api, "_upload", delayed)
     req = SimpleNamespace(
-        app=SimpleNamespace(state=SimpleNamespace(store=store)), state=SimpleNamespace(owner="one")
+        app=SimpleNamespace(state=SimpleNamespace(store=store)),
+        state=SimpleNamespace(owner="one", origin="192.0.2.1"),
     )
     operation = asyncio.create_task(api.create(req))
     await reading.wait()
@@ -193,3 +197,87 @@ async def test_only_caddy_can_set_forwarded_rate_limit_address():
         }
         await proxy(scope, None, None)
     assert set(sessions.rates) == {"192.0.2.1", "192.0.2.2", "172.30.243.3"}
+
+
+def test_rate_limit_treats_one_ipv6_network_as_one_client():
+    sessions = Sessions(60)
+    for host in ("2001:db8:1:2::1", "2001:db8:1:2:ffff::9", "2001:db8:1:3::1", "192.0.2.1"):
+        sessions.limit(Request({"type": "http", "client": (host, 4321), "headers": []}))
+    assert set(sessions.rates) == {"2001:db8:1:2::/64", "2001:db8:1:3::/64", "192.0.2.1"}
+
+
+def unavailable(*args):
+    raise sqlite3.OperationalError("database is unavailable")
+
+
+async def test_private_data_is_deleted_while_metadata_is_unavailable(store, monkeypatch):
+    for owner, text in (("a", b"customer: one"), ("a", b"customer: two"), ("b", b"customer: old")):
+        item = store.create(owner, text, "txt")
+    store.imports[item["id"]].expires_at = 0
+    monkeypatch.setattr(store.meta, "_execute", unavailable)
+    store.delete_all("a")
+    store.cleanup()
+    assert not store.imports
+
+
+async def test_uploads_and_runs_continue_while_metadata_is_unavailable(store, monkeypatch):
+    monkeypatch.setattr(store.meta, "_execute", unavailable)
+    monkeypatch.setattr(pipeline, "analyze", AsyncMock(return_value={"chats": [], "errors": []}))
+    item = store.create("a", b"customer: one\nagent: two", "txt")
+    key = store.start("a", item["id"], {})["id"]
+    await store.runs[key].task
+    assert store.status("a", key)["state"] == "ready"
+
+
+async def test_janitor_keeps_running_after_a_failed_pass(monkeypatch):
+    passes = []
+    recovered = asyncio.Event()
+
+    class Flaky:
+        def cleanup(self):
+            passes.append(1)
+            if len(passes) == 1:
+                raise RuntimeError("first pass fails")
+            recovered.set()
+
+    pause = asyncio.sleep
+    monkeypatch.setattr(web.asyncio, "sleep", lambda seconds: pause(0))
+    task = asyncio.create_task(web._janitor(Flaky(), Flaky()))
+    try:
+        await asyncio.wait_for(recovered.wait(), 1)
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
+def test_postgres_metadata_reconnects_after_the_connection_is_lost(monkeypatch):
+    class Connection:
+        def __init__(self):
+            self.lost = False
+            self.statements = []
+
+        def execute(self, sql, params=()):
+            if self.lost:
+                raise psycopg.OperationalError("the connection is lost")
+            self.statements.append(sql)
+
+        def close(self):
+            pass
+
+    opened = []
+
+    def connect(url, **options):
+        opened.append(Connection())
+        return opened[-1]
+
+    monkeypatch.setattr(psycopg, "connect", connect)
+    meta = Metadata("postgresql://db/understory")
+    opened[0].lost = True
+    meta.save("imports", "key", "owner", "preview", 1.0, chats=1)
+    assert len(opened) == 2
+    assert any(sql.startswith("INSERT INTO imports") for sql in opened[1].statements)
+    # Live rows describe imports that are still in memory. Only a restart clears them.
+    assert "DELETE FROM imports" not in opened[1].statements
+    opened[1].lost = True
+    meta.ping()
+    assert len(opened) == 3 and opened[2].statements[-1] == "SELECT 1"

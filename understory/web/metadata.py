@@ -8,32 +8,40 @@ from pathlib import Path
 
 import psycopg
 
+TABLES = ("imports", "runs")
+# Counter storage can fail without affecting the private data held in memory.
+Unavailable = (sqlite3.Error, psycopg.Error)
+
 
 class Metadata:
     def __init__(self, url: str):
-        self.db: sqlite3.Connection | psycopg.Connection
-        if url.startswith("sqlite:///"):
-            path = url.removeprefix("sqlite:///")
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            self.db = sqlite3.connect(path, isolation_level=None)
-        else:
-            self.db = psycopg.connect(url, autocommit=True)
+        self.url = url
+        self.db = self._connect()
         self.salt = secrets.token_bytes(32)
         # Single application process. No private snapshots survive a restart.
-        for table in ("imports", "runs"):
-            self.db.execute(
+        for table in TABLES:
+            self.db.execute(f"DELETE FROM {table}")
+
+    def _connect(self) -> sqlite3.Connection | psycopg.Connection:
+        db: sqlite3.Connection | psycopg.Connection
+        if self.url.startswith("sqlite:///"):
+            path = self.url.removeprefix("sqlite:///")
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            db = sqlite3.connect(path, isolation_level=None)
+        else:
+            db = psycopg.connect(self.url, autocommit=True, connect_timeout=3)
+        for table in TABLES:
+            db.execute(
                 f"CREATE TABLE IF NOT EXISTS {table} ("
                 "id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, state TEXT NOT NULL, "
                 "expires_at DOUBLE PRECISION NOT NULL, counters TEXT NOT NULL)"
             )
-            self.db.execute(f"DELETE FROM {table}")
+        return db
 
     def save(
         self, table: str, key: str, owner: str, state: str, expires_at: float, **counts: int
     ) -> None:
-        if table not in ("imports", "runs") or any(
-            type(v) is not int or v < 0 for v in counts.values()
-        ):
+        if table not in TABLES or any(type(v) is not int or v < 0 for v in counts.values()):
             raise ValueError("Invalid metadata")
         owner_id = hashlib.sha256(self.salt + owner.encode()).hexdigest()
         self._execute(
@@ -47,8 +55,21 @@ class Metadata:
             self._execute("DELETE FROM runs WHERE id=?", (run_id,))
         self._execute("DELETE FROM imports WHERE id=?", (import_id,))
 
-    def _execute(self, sql: str, params: tuple) -> None:
+    def ping(self) -> None:
+        self._execute("SELECT 1")
+
+    def _execute(self, sql: str, params: tuple = ()) -> None:
         if isinstance(self.db, sqlite3.Connection):
             self.db.execute(sql, params)
-        else:
-            self.db.execute(sql.replace("?", "%s"), params)
+            return
+        sql = sql.replace("?", "%s")
+        try:
+            self.db.execute(sql, params)
+        except (psycopg.OperationalError, psycopg.InterfaceError):
+            # The server restarted or dropped the connection. Rows of live imports stay valid.
+            try:
+                self.db.close()
+            except psycopg.Error:
+                pass
+            self.db = self._connect()
+            self.db.execute(sql, params)

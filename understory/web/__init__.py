@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import api, pages
 from .i18n import COOKIE, DEFAULT_LANGUAGE, LABELS, LANG, message
 from .pages import templates
-from .security import Sessions
+from .security import Sessions, client_key
 from .service import Store
 
 logger = logging.getLogger(__name__)
@@ -22,8 +22,12 @@ logger = logging.getLogger(__name__)
 async def _janitor(sessions: Sessions, store: Store) -> None:
     while True:
         await asyncio.sleep(10)
-        store.cleanup()
-        sessions.cleanup()
+        try:
+            store.cleanup()
+            sessions.cleanup()
+        except Exception:
+            # Expired private data must still be removed on the next pass.
+            logger.error('{"event":"cleanup_failed"}')
 
 
 @asynccontextmanager
@@ -74,6 +78,7 @@ async def protect(request: Request, call_next):
             sessions = request.app.state.sessions
             sessions.limit(request)
             request.state.owner = sessions.owner(request)
+            request.state.origin = client_key(request)
         response = await call_next(request)
     except HTTPException as exc:
         response = JSONResponse({"detail": message(exc.detail)}, status_code=exc.status_code)

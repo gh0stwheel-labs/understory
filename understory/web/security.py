@@ -1,5 +1,6 @@
 """Per-process, expiring owner sessions and synchronizer tokens."""
 
+import ipaddress
 import secrets
 from dataclasses import dataclass, field
 from time import time
@@ -7,6 +8,18 @@ from time import time
 from fastapi import HTTPException, Request, Response
 
 COOKIE = "__Host-understory"
+
+
+def client_key(request: Request) -> str:
+    """Quota key of the peer. One IPv6 /64 is one subscriber, not 2**64 clients."""
+    host = request.client.host if request.client else ""
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    if address.version == 6 and not address.ipv4_mapped:
+        return str(ipaddress.ip_network((address, 64), strict=False))
+    return host
 
 
 @dataclass
@@ -53,7 +66,7 @@ class Sessions:
         return session.owner
 
     def limit(self, request: Request) -> None:
-        key = request.client.host if request.client else ""
+        key = client_key(request)
         now = time()
         until, count = self.rates.get(key, (0, 0))
         if until <= now:

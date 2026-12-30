@@ -1,10 +1,11 @@
 import json
+import threading
 from copy import deepcopy
 
 import httpx
 import pytest
 
-from understory import model
+from understory import model, pipeline
 from understory.importer import parse
 from understory.pipeline import analyze
 from understory.telemetry import record
@@ -273,3 +274,39 @@ def test_outcome_selector_only_projects_actions_in_its_own_case():
         bad["cases"][0]["evidence_acts"] = invalid
         with pytest.raises(Invalid, match="invalid_status_selector"):
             unpack(bad, 1)
+
+
+def test_redaction_quote_does_not_erase_identifiers_that_merely_contain_it():
+    data = wire()
+    data["cases"][0]["process"] = "refund_channel"
+    data["turns"] = [[1, [["A sensitive phrase", "B", "provide", "bank_branch", "B", ""]]]]
+    data["redactions"] = [dict(m=1, quote=q, kind="name") for q in ("ann", "B")]
+    text = "this is ann from B, A sensitive phrase."
+    case = validate(unpack(data, 1), [dict(m=1, role="customer", text=text)])["cases"][0]
+    assert (case["id"], case["process"]) == ("B", "refund_channel")
+    assert case["events"][0]["object"] == "bank_branch"
+
+
+def test_redaction_quote_still_hides_an_identifier_word():
+    data = wire()
+    data["cases"][0]["process"] = "ann_smith_refund"
+    data["redactions"] = [dict(m=1, quote="Ann Smith", kind="name")]
+    text = "Ann Smith here, A sensitive phrase."
+    case = validate(unpack(data, 1), [dict(m=1, role="customer", text=text)])["cases"][0]
+    assert case["process"] == "unknown"
+
+
+async def test_masking_runs_off_the_event_loop(monkeypatch):
+    install_server(monkeypatch, [])
+    threads = []
+    original = pipeline.prepare_chat
+
+    def spy(*args):
+        threads.append(threading.current_thread())
+        return original(*args)
+
+    monkeypatch.setattr(pipeline, "prepare_chat", spy)
+    messages = [dict(m=1, timestamp=None, role="nick", reply_to=None, text="a")]
+    with pytest.raises(ValueError, match="роли"):
+        await analyze({"chats": [dict(id="1", messages=messages)]})
+    assert threads and threading.main_thread() not in threads

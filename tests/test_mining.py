@@ -364,3 +364,10 @@ def test_reminder_never_rounds_away_deadline_seconds():
     history["messages"][0]["timestamp"] = "2026-02-03T09:00:15+02:00"
     report = mine([history])
     assert "10:00:15" in report["cards"][0]["summary"]
+
+
+def test_deadline_beyond_the_calendar_is_unsupported_instead_of_failing_the_run():
+    history = chat(PROMISE)
+    late = "9999-12-31T22:30:00-01:00"
+    history["messages"][0]["timestamp"] = history["as_of"] = late
+    assert mine([history])["commitments"][0]["reason"] == "unsupported_deadline"

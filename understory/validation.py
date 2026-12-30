@@ -21,6 +21,7 @@ THREAD_SCHEMA = {
     "additionalProperties": False,
 }
 THREAD_VALIDATOR = Draft202012Validator(THREAD_SCHEMA)
+_WORD = re.compile(r"[^\W_]+")
 
 
 class Invalid(ValueError):
@@ -100,6 +101,13 @@ def _positions(values: list[int], size: int) -> None:
     values.sort()
 
 
+def _spells(key: str, quote: str) -> bool:
+    """Whether the words of a redacted quote appear as whole words of an identifier."""
+    words, phrase = _WORD.findall(key.casefold()), _WORD.findall(quote.casefold())
+    size = len(phrase)
+    return bool(phrase) and any(words[i : i + size] == phrase for i in range(len(words) - size + 1))
+
+
 def validate(
     raw: dict, messages: list[dict], *, fixed: list[list[int]] | None = None, irc: bool = False
 ) -> dict:
@@ -144,17 +152,14 @@ def validate(
         ):
             c.update(status="unknown", status_evidence=[])
         c["events"].sort(key=lambda e: e["m"])
-        for item, fields in [
-            (c, ("goal", "process", "id")),
-            *[(e, ("subject", "object")) for e in c["events"]],
-        ]:
-            for field in fields:
-                for quotes in hidden.values():
-                    for q in quotes:
-                        if q in item[field]:
-                            item[field] = (
-                                item[field].replace(q, "[PII]") if field == "goal" else "unknown"
-                            )
+        # Case IDs and subjects are fixed labels. A process or object is a snake_case key
+        # that the model words itself: hide it only when it spells out a redacted phrase.
+        for quotes in hidden.values():
+            for q in quotes:
+                c["goal"] = c["goal"].replace(q, "[PII]")
+                for item, field in [(c, "process"), *[(e, "object") for e in c["events"]]]:
+                    if _spells(item[field], q):
+                        item[field] = "unknown"
     check(len({c["id"] for c in cases}) == len(cases), "duplicate_case_id")
     unassigned = raw["unassigned"]
     _positions(unassigned, size)

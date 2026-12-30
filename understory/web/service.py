@@ -11,7 +11,7 @@ from time import time
 
 from fastapi import HTTPException
 
-from .metadata import Metadata
+from .metadata import Metadata, Unavailable
 
 MAX_UPLOAD = 2 * 1024 * 1024
 MISSING = "Данные недоступны. После удаления, истечения сессии или перезапуска загрузите файл заново."
@@ -25,8 +25,13 @@ class Import:
     parsed: dict
     expires_at: float
     previous: dict | None = None
+    # Client address behind the session. Sessions are free, so quotas also count this.
+    origin: str = ""
     id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
     run_id: str | None = None
+
+    def __post_init__(self):
+        self.origin = self.origin or self.owner
 
 
 @dataclass
@@ -65,7 +70,17 @@ class Store:
         self.imports: dict[str, Import] = {}
         self.runs: dict[str, Run] = {}
         self.reading: dict[str, asyncio.Task[dict]] = {}
+        self.reading_origin: dict[str, str] = {}
+        # One client address may hold at most half of the shared queue.
+        self.share = max(1, (self.queue_limit + 1) // 2)
         self.slot = asyncio.Lock()
+
+    def _record(self, action: Callable[..., None], *args, **counts: int) -> None:
+        """Counters are best-effort. Their storage must not block uploads or deletion."""
+        try:
+            action(*args, **counts)
+        except Unavailable:
+            logger.error('{"event":"metadata_failed"}')
 
     def cleanup(self) -> None:
         for item in list(self.imports.values()):
@@ -88,12 +103,18 @@ class Store:
 
     def _add(self, item: Import) -> dict:
         self.cleanup()
-        if len(self.imports) >= 32 or sum(i.owner == item.owner for i in self.imports.values()) >= 8:
+        held = list(self.imports.values())
+        if (
+            len(held) >= 32
+            or sum(i.owner == item.owner for i in held) >= 8
+            or sum(i.origin == item.origin for i in held) >= 8
+        ):
             raise HTTPException(
                 429, "Достигнут лимит загрузок. Удалите прежние данные или повторите позже."
             )
         preview = item.parsed["preview"]
-        self.meta.save(
+        self._record(
+            self.meta.save,
             "imports",
             item.id,
             item.owner,
@@ -118,14 +139,25 @@ class Store:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
 
-    def create(self, owner: str, data: bytes, kind: str) -> dict:
-        return self._add(Import(owner, self._parse(data, kind), time() + self.ttl))
+    def create(self, owner: str, data: bytes, kind: str, origin: str = "") -> dict:
+        parsed = self._parse(data, kind)
+        return self._add(Import(owner, parsed, time() + self.ttl, origin=origin))
 
     async def upload(
-        self, owner: str, data: bytes | Callable[[], Awaitable[tuple[bytes, str]]], kind: str = ""
+        self,
+        owner: str,
+        data: bytes | Callable[[], Awaitable[tuple[bytes, str]]],
+        kind: str = "",
+        *,
+        origin: str = "",
     ) -> dict:
         """Reserve the slot before the HTTP body is read."""
-        if owner in self.reading or len(self.reading) >= self.queue_limit + 1:
+        origin = origin or owner
+        if (
+            owner in self.reading
+            or len(self.reading) >= self.queue_limit + 1
+            or sum(o == origin for o in self.reading_origin.values()) >= self.share
+        ):
             raise HTTPException(429, "Уже обрабатывается загрузка. Попробуйте позже.")
 
         async def decode() -> dict:
@@ -135,6 +167,7 @@ class Store:
             return await asyncio.to_thread(self._parse, blob, extension)
 
         ticket = self.reading[owner] = asyncio.create_task(decode())
+        self.reading_origin[owner] = origin
         try:
             try:
                 parsed = await ticket
@@ -144,10 +177,11 @@ class Store:
                 raise
             if self.reading.get(owner) is not ticket:
                 raise HTTPException(410, MISSING)
-            return self._add(Import(owner, parsed, time() + self.ttl))
+            return self._add(Import(owner, parsed, time() + self.ttl, origin=origin))
         finally:
             if self.reading.get(owner) is ticket:
                 self.reading.pop(owner)
+                self.reading_origin.pop(owner)
 
     def edit(
         self,
@@ -156,6 +190,7 @@ class Store:
         changes: dict[tuple[int, int], str],
         *,
         expires_at: float | None = None,
+        origin: str = "",
     ) -> dict:
         """Fork an immutable report. Never allow a private fork to extend its parent's TTL."""
         from understory.importer import mask_chat
@@ -190,13 +225,13 @@ class Store:
             raise HTTPException(413, "Текст чата превышает 2 МиБ.")
         preview = {"conversation_count": len(chats), "message_count": total, "participants": []}
         parsed = {"chats": chats, "preview": preview, "trace": []}
-        return self._add(
-            Import(owner, parsed, expires_at or time() + self.ttl, report if changes else None)
-        )
+        previous = report if changes else None
+        return self._add(Import(owner, parsed, expires_at or time() + self.ttl, previous, origin))
 
     def _save(self, run: Run) -> None:
         item = run.source
-        self.meta.save(
+        self._record(
+            self.meta.save,
             "runs",
             run.id,
             item.owner,
@@ -249,7 +284,11 @@ class Store:
         return run.status()
 
     def _schedule(self, run: Run) -> None:
-        if sum(r.state in ACTIVE for r in self.runs.values()) >= self.queue_limit + 1:
+        active = [r for r in self.runs.values() if r.state in ACTIVE]
+        if (
+            len(active) >= self.queue_limit + 1
+            or sum(r.source.origin == run.source.origin for r in active) >= self.share
+        ):
             raise HTTPException(429, "Все места в очереди заняты. Повторите запуск позже.")
         run.state = "queued"
         run.error = None
@@ -350,13 +389,14 @@ class Store:
             run = self.runs.pop(item.run_id)
             if run.task and not run.task.done():
                 run.task.cancel()
-        self.meta.forget(item.id, item.run_id)
+        self._record(self.meta.forget, item.id, item.run_id)
 
     def delete(self, owner: str, import_id: str) -> None:
         self._drop(self._source(owner, import_id))
 
     def delete_all(self, owner: str) -> None:
         if reader := self.reading.pop(owner, None):
+            self.reading_origin.pop(owner)
             reader.cancel()
         for item in list(self.imports.values()):
             if item.owner == owner:
@@ -367,6 +407,7 @@ class Store:
         for reader in pending:
             reader.cancel()
         self.reading.clear()
+        self.reading_origin.clear()
         pending.extend(r.task for r in self.runs.values() if r.task and not r.task.done())
         for item in list(self.imports.values()):
             self._drop(item)

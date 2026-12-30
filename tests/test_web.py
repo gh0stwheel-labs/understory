@@ -254,7 +254,7 @@ def test_aggregate_never_leaks_text_and_deletion_invalidates_runs(client, monkey
 
 
 async def test_single_slot_cancellation_and_late_arrival(monkeypatch):
-    monkeypatch.setenv("QUEUE_LIMIT", "1")
+    monkeypatch.setenv("QUEUE_LIMIT", "3")
     store = Store()
     started = asyncio.Event()
     entered = []
@@ -440,3 +440,84 @@ async def test_delete_all_invalidates_in_flight_preview(monkeypatch):
     assert exc.value.status_code == 410
     assert not store.imports and not store.reading
     await store.close()
+
+
+def test_one_client_address_cannot_use_the_whole_import_quota(client):
+    upload = dict(content=TEXT.encode(), headers={"content-type": "text/plain"})
+    login(client)
+    assert [client.post("/imports", **upload).status_code for _ in range(8)] == [200] * 8
+    client.cookies.clear()
+    login(client)
+    assert client.post("/imports", **upload).status_code == 429
+
+
+async def test_import_quota_of_one_client_address_leaves_room_for_others():
+    store = Store()
+    for i in range(8):
+        store.create(f"session-{i}", TEXT.encode(), "txt", origin="192.0.2.1")
+    with pytest.raises(HTTPException) as exc:
+        store.create("session-8", TEXT.encode(), "txt", origin="192.0.2.1")
+    assert exc.value.status_code == 429
+    assert store.create("neighbour", TEXT.encode(), "txt", origin="192.0.2.2")["state"] == "preview"
+    await store.close()
+
+
+async def test_one_client_address_cannot_fill_the_analysis_queue(monkeypatch):
+    monkeypatch.setenv("QUEUE_LIMIT", "4")
+    store = Store()
+
+    async def stalled(*args, **kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(pipeline, "analyze", stalled)
+
+    def begin(owner, origin):
+        item = store.create(owner, TEXT.encode(), "txt", origin=origin)
+        return store.start(owner, item["id"], {})
+
+    begin("session-1", "192.0.2.1")
+    begin("session-2", "192.0.2.1")
+    with pytest.raises(HTTPException) as exc:
+        begin("session-3", "192.0.2.1")
+    assert exc.value.status_code == 429
+    assert begin("neighbour", "192.0.2.2")["state"] == "queued"
+    await store.close()
+
+
+async def test_shared_queue_limit_still_applies_across_client_addresses(monkeypatch):
+    monkeypatch.setenv("QUEUE_LIMIT", "1")
+    store = Store()
+
+    async def stalled(*args, **kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(pipeline, "analyze", stalled)
+    items = [
+        store.create(f"session-{i}", TEXT.encode(), "txt", origin=f"192.0.2.{i}") for i in range(3)
+    ]
+    for i in range(2):
+        store.start(f"session-{i}", items[i]["id"], {})
+    with pytest.raises(HTTPException) as exc:
+        store.start("session-2", items[2]["id"], {})
+    assert exc.value.status_code == 429
+    await store.close()
+
+
+async def test_one_client_address_cannot_hold_every_upload_slot(monkeypatch):
+    monkeypatch.setenv("QUEUE_LIMIT", "4")
+    store = Store()
+
+    async def stalled():
+        await asyncio.Event().wait()
+
+    held = [
+        asyncio.create_task(store.upload(f"session-{i}", stalled, origin="192.0.2.1")) for i in range(2)
+    ]
+    await asyncio.sleep(0)
+    with pytest.raises(HTTPException) as exc:
+        await store.upload("session-3", stalled, origin="192.0.2.1")
+    assert exc.value.status_code == 429
+    other = await store.upload("neighbour", TEXT.encode(), "txt", origin="192.0.2.2")
+    assert other["state"] == "preview"
+    await store.close()
+    await asyncio.gather(*held, return_exceptions=True)

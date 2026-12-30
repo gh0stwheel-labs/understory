@@ -112,7 +112,7 @@ async def health() -> dict:
 async def readiness(request: Request) -> JSONResponse:
     from understory.pipeline import ready
 
-    request.app.state.store.meta.db.execute("SELECT 1")
+    request.app.state.store.meta.ping()
     ok = await ready()
     return JSONResponse({"status": "ok" if ok else "model_unavailable"}, 200 if ok else 503)
 
@@ -126,7 +126,9 @@ async def session(request: Request, response: Response) -> dict:
 
 @api.post("/imports")
 async def create(request: Request) -> dict:
-    item = await request.app.state.store.upload(request.state.owner, lambda: _upload(request))
+    item = await request.app.state.store.upload(
+        request.state.owner, lambda: _upload(request), origin=request.state.origin
+    )
     warnings = item["preview"]["warnings"]
     return {**item, "warnings_en": [english(w) for w in warnings]}
 
@@ -219,7 +221,7 @@ async def revise(request: Request, origin: Literal["demo", "private"], key: str)
     changes = {(c.chat, c.m): c.text for c in body.changes}
     if len(changes) != len(body.changes):
         raise HTTPException(422, "Нельзя изменить одну реплику дважды.")
-    item = store.edit(owner, report, changes, expires_at=expiry)
+    item = store.edit(owner, report, changes, expires_at=expiry, origin=request.state.origin)
     try:
         return store.start(owner, item["id"], {}, body.as_of)
     except HTTPException:

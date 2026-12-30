@@ -133,7 +133,11 @@ def _outcome(
         return episode | {"reason": "unknown_time"}
     if due is None:
         return episode | {"reason": "unsupported_deadline"}
-    episode.update(due=iso(due), due_utc=iso(due.astimezone(UTC)))
+    try:
+        due_utc = due.astimezone(UTC)
+    except OverflowError:
+        return episode | {"reason": "unsupported_deadline"}
+    episode.update(due=iso(due), due_utc=iso(due_utc))
     if update:
         when = history.times[update["m"]]
         if when <= due:
