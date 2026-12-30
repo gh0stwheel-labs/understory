@@ -79,7 +79,10 @@ with sync_playwright() as driver:
         expect(page.locator("#drawer")).to_be_visible()
         page.keyboard.press("Escape")
         page.locator('a[href$="benchmarks/index.html"]').click()
-        expect(page.locator("body")).to_contain_text("430")
+        expect(page.locator("main h2")).to_have_text(["Метрики", "Ошибки"])
+        expect(page.locator("main")).to_contain_text("430")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=f".local/pages/bench-{width}.png", full_page=True)
         assert not errors, errors
         print(width, "OK", flush=True)
         page.close()

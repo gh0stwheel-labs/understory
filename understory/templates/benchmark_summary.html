@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Качество анализа · Understory</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+main, nav { width:min(820px, 92%); margin:auto }
+header { background:#102f29 }
+nav { display:flex; align-items:center; gap:9px; height:60px }
+nav a { color:white; font-weight:700; display:flex; align-items:center; gap:8px }
+main { padding:34px 0 60px; font-variant-numeric:tabular-nums }
+main h1 { font-size:clamp(28px,5vw,42px); letter-spacing:-.04em }
+h2 { font-size:22px }
+.row { margin:28px 0 12px; display:flex; justify-content:space-between; align-items:center }
+.row a { color:#19644d; font-size:14px; font-weight:700 }
+p { margin-top:10px; color:#526760; line-height:1.55; font-size:14px }
+table { width:100%; border-spacing:0; background:white; border:1px solid #dae3dd; border-radius:16px; font-size:15px }
+th, td { padding:12px 16px; text-align:right; border-bottom:1px solid #e6ece7 }
+th:first-child, td:first-child { text-align:left; width:46% }
+td, thead th { white-space:nowrap }
+thead th { font-size:13px; color:#526760 }
+tbody th { font-weight:550 }
+tbody tr:last-child > * { border:0 }
+tbody td:last-child { font-weight:750; color:#16624e }
+@media(max-width:580px){
+  th, td { padding:10px 5px; font-size:13px }
+  thead th { font-size:11px }
+  th:first-child { padding-left:9px; width:38% }
+  td:last-child, th:last-child { padding-right:9px }
+}
+</style>
+</head>
+<body>
+<header><nav><a href="/"><img src="/static/leaf.svg" width="28" alt="">Understory</a></nav></header>
+<main>
+<h1>Качество анализа</h1>
+<p>Выполнено {{ manifest.completed }} из {{ manifest.planned }} задач. Бизнес-проверки оценены только на синтетических данных.</p>
+{% set rows = [('irc','Обращения · IRC'),('sgd','Обращения · SGD'),('long','Обращения · длинные чаты'),('synthetic','Обращения · синтетика')] %}
+{% set checks = [('event','События'),('commitment','Обещания'),('repeat','Повторные запросы'),('rework','Исправления')] %}
+{% macro table(columns, fields) %}
+<table>
+<thead><tr><th scope="col">Задача</th>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for source, label in rows + checks %}
+{% set result = scores[source].case if source in scores else scores.synthetic[source] %}
+<tr><th scope="row">{{ label }}</th>
+{% for key in fields %}
+<td>{% if result[key] is none %}—{% elif key in ('fp','fn') %}{{ result[key] }}{% else %}{{ ('%.3f'|format(result[key])).replace('.',',') }}{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody></table>
+{% endmacro %}
+<section>
+<div class="row"><h2>Метрики</h2><a href="metrics.csv" download>Скачать CSV ↓</a></div>
+{{ table(['Точность','Полнота','F1'], ['precision','recall','f1']) }}
+<p>Обращение засчитывается при точном совпадении состава сообщений. IRC — ручная разметка ({{ slices.irc.attempted }}), SGD — смешанные диалоги ({{ slices.sgd.attempted }}), длинные чаты — синтетика ({{ slices.long.attempted }}). Остальные строки — синтетические сценарии ({{ slices.synthetic.attempted }}).</p>
+</section>
+<section>
+<div class="row"><h2>Ошибки</h2><a href="errors.jsonl" download>Скачать JSONL ↓</a></div>
+{{ table(['Лишние','Пропущенные'], ['fp','fn']) }}
+<p>Если границы обращения определены неверно, найденное обращение считается лишним, а эталонное — пропущенным.</p>
+</section>
+</main>
+</body></html>

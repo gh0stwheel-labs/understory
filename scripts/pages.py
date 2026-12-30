@@ -144,13 +144,15 @@ def build():
     folder.mkdir()
     for file in ("metrics.json", "manifest.json", "errors.jsonl", "metrics.csv"):
         shutil.copyfile(Path("reports/latest") / file, folder / file)
-    body = (
-        Path("reports/latest/index.html").read_text().replace("url(/static/", "url(" + ROOT + "static/")
-    )
-    body = re.sub(
-        r'<a href="/benchmarks/development">.*?</a>',
-        f'<a href="{REPO}#development-history">История экспериментов ↗</a>',
-        body,
+    slices = json.loads((folder / "metrics.json").read_text())["slices"]
+    body = templates.env.get_template("benchmark_summary.html").render(
+        manifest=json.loads((folder / "manifest.json").read_text()),
+        slices=slices,
+        scores={
+            name: data["metrics"]["product"]["attempted"]["all"]
+            for name, data in slices.items()
+            if data["attempted"]
+        },
     )
     (folder / "index.html").write_text(render_links(body, "/", "ru"))
     os.environ.update(DATABASE_URL="sqlite:///:memory:", BOT_TOKEN="", UNDERSTORY_LANGFUSE="0")
