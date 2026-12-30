@@ -232,6 +232,23 @@ if (editor) {
 for (const button of document.querySelectorAll("[data-close]")) {
   button.onclick = () => button.closest("dialog").close();
 }
+const recording = byId("recording");
+if (recording) {
+  const template = recording.querySelector("template");
+  function syncRecording() {
+    if (location.hash !== "#walkthrough") return recording.close();
+    if (recording.open) return;
+    if (!recording.querySelector("img")) template.after(template.content.cloneNode(true));
+    recording.showModal();
+  }
+  recording.addEventListener("close", () => {
+    if (recording.open) return;
+    recording.querySelector("img")?.parentElement.remove();
+    if (location.hash === "#walkthrough") history.replaceState(null, "", location.pathname + location.search);
+  });
+  window.addEventListener("hashchange", syncRecording);
+  syncRecording();
+}
 if (byId("select-chat")) byId("select-chat").onchange = event => location.assign(event.target.value);
 
 action("delete", async () => {

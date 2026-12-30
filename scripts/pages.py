@@ -126,7 +126,9 @@ def build():
             dest.write_text(source.read_text().replace("/static/", ROOT + "static/"))
         else:
             shutil.copyfile(source, dest)
+    shutil.copyfile("docs/images/printing.gif", SITE / "static/printing.gif")
     (SITE / "examples").mkdir()
+    shutil.copyfile("fixtures/custom-printing.csv", SITE / "examples/custom-printing.csv")
     for key, file in EXAMPLES.items():
         shutil.copyfile(Path("fixtures") / file, SITE / "examples" / f"{key}.csv")
     folder = SITE / "benchmarks"
