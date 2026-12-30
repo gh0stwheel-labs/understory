@@ -17,6 +17,9 @@ thead th { font-size:13px; color:#526760 }
 tbody th { font-weight:550 }
 tbody tr:last-child > * { border:0 }
 tbody td:last-child { font-weight:750; color:#16624e }
+#comparison td { color:inherit; font-weight:550 }
+#comparison td.best { color:var(--green); font-weight:800 }
+#comparison { scroll-margin-top:18px; margin-bottom:34px }
 dl { background:white; border:1px solid #dae3dd; border-radius:16px; padding:4px 14px; margin:12px 0 }
 dl div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0 }
 dl div + div { border-top:1px solid #e6ece7 }
@@ -32,6 +35,27 @@ dd { margin:0; text-align:right; color:#16624e; font-weight:750; white-space:now
 {% endblock %}
 {% block main %}
 <h1>{{ tr('Качество анализа', 'Benchmarks') }}</h1>
+{% set d = comparison.decision %}
+{% set q = comparison.generative %}
+{% macro num(value, fmt='%.3f') %}{{ (fmt|format(value)).replace('.', tr(',', '.')) }}{% endmacro %}
+<section id="comparison">
+<div class="row"><h2 id="comparison-title">{{ tr('Скорость и качество', 'Speed and quality') }}</h2><a href="comparison.json" download>JSON ↓</a></div>
+<p>{{ tr('По медиане Qwen тратит на чат в', 'Qwen took') }} <strong>{{ num(q.median_ms / d.median_ms, '%.2f') }}{{ tr(' раза больше времени', '× as long per chat at the median') }}</strong>{{ tr(', но точнее распознаёт события.', ', but extracted events more accurately.') }}</p>
+<table aria-labelledby="comparison-title">
+<thead><tr><th scope="col">{{ tr('Метрика','Metric') }}</th><th scope="col">Decision 0.8B</th><th scope="col">Qwen 4B</th></tr></thead>
+<tbody>
+{% for key, label in [('median_ms',tr('Медиана на чат','Median per chat')), ('p95_ms',tr('P95 на чат','P95 per chat')), ('membership',tr('Привязка к обращению','Case assignment') ~ ' · F1'), ('action',tr('Действия','Actions') ~ ' · F1'), ('event',tr('События','Events') ~ ' · F1')] %}
+{% set timing = key.endswith('_ms') %}
+<tr><th scope="row">{{ label }}</th>
+{% for model, other in [(d,q),(q,d)] %}
+<td{% if (timing and model[key] < other[key]) or (not timing and model[key] > other[key]) %} class="best"{% endif %}>{{ num(model[key] / 1000) ~ tr(' с',' s') if timing else num(model[key]) }}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody></table>
+<p>{{ tr('Decision обрабатывает по одной реплике, Qwen видит весь чат. Для зачёта события должны совпасть сообщение, роль, действие, объект и обращение. Чем выше F1, тем лучше.', 'Decision reads one message at a time. Qwen sees the whole chat. An event matches when the message, speaker role, action, object and case all match. Higher F1 is better.') }}</p>
+<p>{{ tr('Обе модели проверены на одних и тех же 100 синтетических чатах на русском и английском, 388 сообщений. Время измерено в нативных запусках на Apple M3 Pro. Нагрузка системы могла различаться. Замеры WebGPU в браузере сюда не входят.', 'Both models ran on the same 100 synthetic chats in English and Russian, covering 388 messages. Timings come from native runs on Apple M3 Pro. System load may have varied. Browser WebGPU timings are excluded.') }}</p>
+</section>
+<h2>{{ tr('Анализ файлов с Qwen','File analysis with Qwen') }}</h2>
 <p>{% if lang == 'ru' %}Выполнено {{ manifest.completed }} из {{ manifest.planned }} задач. Бизнес-проверки оценены только на синтетических данных.{% else %}Completed {{ manifest.completed }} of {{ manifest.planned }} tasks. Business checks were evaluated on synthetic data only.{% endif %}</p>
 {% set rows = [('irc',tr('Обращения · IRC', 'Cases · IRC')),('sgd',tr('Обращения · SGD', 'Cases · SGD')),('long',tr('Обращения · длинные чаты', 'Cases · long chats')),('synthetic',tr('Обращения · синтетика', 'Cases · synthetic'))] %}
 {% set checks = [('event',tr('События', 'Events')),('commitment',tr('Обещания', 'Commitments')),('repeat',tr('Повторные запросы', 'Repeated requests')),('rework',tr('Исправления', 'Corrections'))] %}

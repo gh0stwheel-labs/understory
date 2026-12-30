@@ -9,7 +9,9 @@ The live demo uses a **JEV-like decision model**. Given a message and its contex
 
 [**Try live chat**](https://gh0stwheel-labs.github.io/understory/en-live.html) · [**Попробовать на русском**](https://gh0stwheel-labs.github.io/understory/ru-live.html) · [Explore a sample report](https://gh0stwheel-labs.github.io/understory/en-mixed-process-0.html)
 
-Open the demo in Chrome with WebGPU and select **Download and run**. The model runs locally and messages stay in the tab.
+**No per-message API fees.** The model runs on your GPU and messages stay in the tab. Open Chrome with WebGPU and select **Download and run**.
+
+**1.25 s vs 10.55 s per chat** in our [native benchmark](https://gh0stwheel-labs.github.io/understory/benchmarks/en.html#comparison). Across 100 synthetic chats, Qwen took 8.45× as long at the median but extracted events more accurately.
 
 Try both roles. Ask to rent a car, then switch to the agent and request a photo of the driver's license. Add **Request a driver's license photo** as an action and see how the probabilities change for the same message.
 

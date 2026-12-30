@@ -147,10 +147,12 @@ def build():
         shutil.copyfile(Path("fixtures") / file, SITE / "examples" / f"{key}.csv")
     folder = SITE / "benchmarks"
     folder.mkdir()
+    shutil.copyfile("reports/decision-comparison.json", folder / "comparison.json")
     for file in ("metrics.json", "manifest.json", "errors.jsonl", "metrics.csv"):
         shutil.copyfile(Path("reports/latest") / file, folder / file)
     slices = json.loads((folder / "metrics.json").read_text())["slices"]
     context = dict(
+        comparison=json.loads((folder / "comparison.json").read_text()),
         manifest=json.loads((folder / "manifest.json").read_text()),
         slices=slices,
         scores={

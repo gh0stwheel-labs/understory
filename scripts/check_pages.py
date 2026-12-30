@@ -140,13 +140,19 @@ with sync_playwright() as driver:
         expect(page.locator("#drawer")).to_be_visible()
         page.keyboard.press("Escape")
         page.locator('a[href*="benchmarks/index.html"]').click()
-        expect(page.locator("main h2")).to_have_text(["Метрики", "Ошибки", "Производительность Qwen"])
+        expect(page.locator("main h2")).to_have_text(
+            ["Скорость и качество", "Анализ файлов с Qwen", "Метрики", "Ошибки", "Производительность Qwen"]
+        )
+        expect(page.locator("#comparison .best")).to_have_text(["1,249 с", "3,068 с", "0,995", "0,899", "0,889"])
         expect(page.locator("main dd")).to_have_count(7)
         expect(page.locator("main")).to_contain_text("430")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=f".local/pages/bench-{width}.png", full_page=True)
         page.locator('nav a[lang="en"]').click()
-        expect(page.locator("main h2")).to_have_text(["Metrics", "Errors", "Qwen performance"])
+        expect(page.locator("main h2")).to_have_text(
+            ["Speed and quality", "File analysis with Qwen", "Metrics", "Errors", "Qwen performance"]
+        )
+        expect(page.locator("#comparison .best")).to_have_text(["1.249 s", "3.068 s", "0.995", "0.899", "0.889"])
         assert not any("А" <= ch <= "я" for ch in page.locator("body").inner_text())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator(".logo").click()
