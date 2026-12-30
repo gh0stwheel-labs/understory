@@ -36,6 +36,19 @@ BROWSER_CHANNEL=chrome BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/test_
 - The clean web process served all eight routes checked by `make smoke` with HTTP 200. An unrelated session could not delete the preview. The owner deleted it.
 - The local Compose build served the full report over verified local TLS. The app image excluded benchmark code and reference data. PostgreSQL stored metadata and removed it on deletion. See the [separate CPU probe](../experiments/verification/compose.json) for the measured live request.
 
+### Fresh CLI runs
+
+With the server running, `sh scripts/check_live.sh` analyzes all four bundled CSVs from scratch, then applies the three standalone checkers. The table records one run of each input on the same Apple M3 Pro. The second finance file is a fully independent import. The web editor instead preserves eleven prior results. Durations sum the extraction stages including retries, rounded to milliseconds.
+
+| Input | Chats | Retries | Excluded | Extraction, s | Observed result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| mixed-50 | 1 | 0 | 0 | 84.997 | All four cases and all named event controls matched. |
+| Finance | 12 | 2 | 0 | 176.759 | 3/6 eligible cases had a repeat. |
+| Finance after edit | 12 | 1 | 0 | 155.290 | 2/5 eligible cases had a repeat. |
+| Rental | 8 | 0 | 0 | 76.884 | 32/32 labels present. Action-pair F1 0.444 and transition-pair F1 0.500. |
+
+The previous mixed snapshot took 111.008 seconds. Both calls consumed 4,098 input tokens and 2,046 output tokens. The two live browser edits took 13.651 and 13.859 seconds in extraction. These individual timings do not predict latency for other inputs.
+
 ### Verify before inference
 
 After `make bench-prepare` with TWCS unset, run the following in the original release checkout. Dataset hashes cover the canonical ordered array of records. Hashing the raw JSONL file includes a different delimiter and will produce a different digest. The check compares local contents with the published manifest. It does not rerun Qwen.
