@@ -1,0 +1,4807 @@
+{
+  "chats": [
+    {
+      "id": "C01",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Баты ещё не пришли, заявка [ORDER_1]. Посмотрите, пожалуйста.",
+          "timestamp": "2026-12-15T10:00:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Добрый день! Пришлите, пожалуйста, номер заявки.",
+          "timestamp": "2026-12-15T10:00:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Я же указал выше, [ORDER_1].",
+          "timestamp": "2026-12-15T10:01:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Спасибо, вижу. Перевод ещё в обработке.",
+          "timestamp": "2026-12-15T10:01:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T10:01:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "goal_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Баты ещё не пришли, заявка [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 37,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "Посмотрите, пожалуйста.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 38,
+              "end": 61,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "acknowledge",
+              "object": "main",
+              "subject": "sub_1",
+              "quote": "Добрый день!",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 12,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Пришлите, пожалуйста, номер заявки.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 13,
+              "end": 48,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "confirm",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Я же указал выше, [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 28,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "acknowledge",
+              "object": "main",
+              "subject": "sub_2",
+              "quote": "Спасибо, вижу.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 14,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Перевод ещё в обработке.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 15,
+              "end": 39,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": []
+    },
+    {
+      "id": "C02",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Проверьте перевод [ORDER_1], уже полчаса жду.",
+          "timestamp": "2026-12-15T10:10:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "По [ORDER_1] вижу, что перевод отправлен. Деньги уже появились?",
+          "timestamp": "2026-12-15T10:10:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Да, как раз пришли, спасибо.",
+          "timestamp": "2026-12-15T10:11:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        }
+      ],
+      "as_of": "2026-12-15T10:11:00+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "transfer_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "resolved",
+          "messages": [
+            1,
+            2,
+            3
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Проверьте перевод [ORDER_1], уже полчаса жду.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 45,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "status",
+              "subject": "main",
+              "quote": "По [ORDER_1] вижу, что перевод отправлен.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 41,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "Деньги уже появились?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 42,
+              "end": 63,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "report_resolution",
+              "object": "status",
+              "subject": "main",
+              "quote": "Да, как раз пришли, спасибо.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 28,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            2,
+            3
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main"
+      ]
+    },
+    {
+      "id": "C03",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "У меня списались рубли, а на тайском счёте пусто.",
+          "timestamp": "2026-12-15T10:20:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Подскажите номер заявки.",
+          "timestamp": "2026-12-15T10:20:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "[ORDER_1]",
+          "timestamp": "2026-12-15T10:21:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Спасибо. Заявка в обработке, пока зачисления нет.",
+          "timestamp": "2026-12-15T10:21:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T10:21:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "transfer_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "У меня списались рубли, а на тайском счёте пусто.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 49,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Подскажите номер заявки.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "[ORDER_1]",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 9,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "acknowledge",
+              "object": "status",
+              "subject": "main",
+              "quote": "Спасибо.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 8,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Заявка в обработке, пока зачисления нет.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 9,
+              "end": 49,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main"
+      ]
+    },
+    {
+      "id": "C04",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "По заявке [ORDER_1] нет зачисления. Что с переводом?",
+          "timestamp": "2026-12-15T10:30:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Здравствуйте! Какой у вас номер операции?",
+          "timestamp": "2026-12-15T10:30:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "[ORDER_1], писал в первом сообщении.",
+          "timestamp": "2026-12-15T10:31:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Статус пока не обновился. Передаю вопрос специалисту.",
+          "timestamp": "2026-12-15T10:31:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T10:31:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "goal_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "По заявке [ORDER_1] нет зачисления.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 35,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "Что с переводом?",
+              "due_text": "",
+              "actor": "customer",
+              "start": 36,
+              "end": 52,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "acknowledge",
+              "object": "main",
+              "subject": "sub_1",
+              "quote": "Здравствуйте!",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 13,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Какой у вас номер операции?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 14,
+              "end": 41,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "[ORDER_1], писал в первом сообщении.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 36,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Статус пока не обновился.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 25,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "other",
+              "object": "handoff",
+              "subject": "main",
+              "quote": "Передаю вопрос специалисту.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 26,
+              "end": 53,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main"
+      ]
+    },
+    {
+      "id": "C05",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Где мой перевод? Заявка [ORDER_1].",
+          "timestamp": "2026-12-15T10:40:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Заявка ещё в работе. Написать вам, когда статус изменится?",
+          "timestamp": "2026-12-15T10:40:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Да, пожалуйста.",
+          "timestamp": "2026-12-15T10:41:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        }
+      ],
+      "as_of": "2026-12-15T10:41:00+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "transfer_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Где мой перевод?",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Заявка [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 17,
+              "end": 34,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "status",
+              "subject": "main",
+              "quote": "Заявка ещё в работе.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 20,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "promise_update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Написать вам, когда статус изменится?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 21,
+              "end": 58,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "acknowledge",
+              "object": "status",
+              "subject": "main",
+              "quote": "Да, пожалуйста.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 15,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            2,
+            3
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff"
+      ]
+    },
+    {
+      "id": "C06",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Здравствуйте, деньги не дошли.",
+          "timestamp": "2026-12-15T10:50:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Уточните, пожалуйста, номер заявки.",
+          "timestamp": "2026-12-15T10:50:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Это [ORDER_1].",
+          "timestamp": "2026-12-15T10:51:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Вижу статус «Отправлено». Передам специалисту, что зачисления нет.",
+          "timestamp": "2026-12-15T10:51:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T10:51:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "order_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "Здравствуйте, деньги не дошли.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 30,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Уточните, пожалуйста, номер заявки.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 35,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Это [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 14,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Вижу статус «Отправлено».",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 25,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "promise_update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Передам специалисту, что зачисления нет.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 26,
+              "end": 66,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff"
+      ]
+    },
+    {
+      "id": "C07",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Можно узнать, дошли ли деньги? ID перевода [ORDER_1].",
+          "timestamp": "2026-12-15T11:00:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Добрый день! Напишите, пожалуйста, ID перевода.",
+          "timestamp": "2026-12-15T11:00:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Повторю, [ORDER_1].",
+          "timestamp": "2026-12-15T11:01:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "По этой операции пока ждём подтверждения банка.",
+          "timestamp": "2026-12-15T11:01:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T11:01:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "transfer_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Можно узнать, дошли ли деньги?",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 30,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "ID перевода [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 31,
+              "end": 53,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "acknowledge",
+              "object": "main",
+              "subject": "sub_1",
+              "quote": "Добрый день!",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 12,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Напишите, пожалуйста, ID перевода.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 13,
+              "end": 47,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Повторю, [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 19,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "По этой операции пока ждём подтверждения банка.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 47,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff"
+      ]
+    },
+    {
+      "id": "C08",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Добрый день, проверьте [ORDER_1], пожалуйста. Не вижу денег.",
+          "timestamp": "2026-12-15T11:10:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "По заявке [ORDER_1] перевод ещё в обработке. Подскажите время списания.",
+          "timestamp": "2026-12-15T11:10:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Около 11 утра.",
+          "timestamp": "2026-12-15T11:11:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Спасибо, передаю на проверку.",
+          "timestamp": "2026-12-15T11:11:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T11:11:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "order_1",
+          "process": "transfer_status",
+          "goal": "Проверить статус перевода по заявке",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Добрый день, проверьте [ORDER_1], пожалуйста.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 45,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "Не вижу денег.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 46,
+              "end": 60,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "status",
+              "subject": "main",
+              "quote": "По заявке [ORDER_1] перевод ещё в обработке.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 44,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "time_of_debit",
+              "subject": "main",
+              "quote": "Подскажите время списания.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 45,
+              "end": 71,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "time_of_debit",
+              "subject": "main",
+              "quote": "Около 11 утра.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 14,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "acknowledge",
+              "object": "status",
+              "subject": "main",
+              "quote": "Спасибо, передаю на проверку.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 29,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff"
+      ]
+    },
+    {
+      "id": "C09",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Я в Бангкоке, тайской карты нет. Нужны наличные.",
+          "timestamp": "2026-12-15T11:20:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Сколько бат хотите получить?",
+          "timestamp": "2026-12-15T11:20:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Пять тысяч.",
+          "timestamp": "2026-12-15T11:21:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Могу подготовить заявку на получение через банкомат по QR. Подойдёт?",
+          "timestamp": "2026-12-15T11:21:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        },
+        {
+          "message_id": "m5",
+          "role": "customer",
+          "text": "Да, давайте.",
+          "timestamp": "2026-12-15T11:22:00+07:00",
+          "reply_to": null,
+          "source_order": 5,
+          "orders": [],
+          "m": 5
+        }
+      ],
+      "as_of": "2026-12-15T11:22:00+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "cash_1",
+          "process": "cash_service",
+          "goal": "получение_наличных",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "currency",
+              "subject": "main",
+              "quote": "Я в Бангкоке, тайской карты нет.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 32,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "service",
+              "subject": "main",
+              "quote": "Нужны наличные.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 33,
+              "end": 48,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "amount",
+              "subject": "main",
+              "quote": "Сколько бат хотите получить?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 28,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "amount",
+              "subject": "main",
+              "quote": "Пять тысяч.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 11,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "provide",
+              "object": "method",
+              "subject": "main",
+              "quote": "Могу подготовить заявку на получение через банкомат по QR.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 58,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "confirm",
+              "object": "method",
+              "subject": "main",
+              "quote": "Подойдёт?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 59,
+              "end": 68,
+              "ambiguous": false
+            },
+            {
+              "m": 5,
+              "act": "acknowledge",
+              "object": "method",
+              "subject": "main",
+              "quote": "Да, давайте.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 12,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff",
+        "time_of_debit"
+      ]
+    },
+    {
+      "id": "C10",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Нужны 12 тысяч бат наличными на Пхукете.",
+          "timestamp": "2026-12-15T11:30:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "В каком районе вам удобно их получить?",
+          "timestamp": "2026-12-15T11:30:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Ката.",
+          "timestamp": "2026-12-15T11:31:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Можно подойти в офис на Кате или выбрать банкомат.",
+          "timestamp": "2026-12-15T11:31:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        },
+        {
+          "message_id": "m5",
+          "role": "customer",
+          "text": "Мне удобнее офис.",
+          "timestamp": "2026-12-15T11:32:00+07:00",
+          "reply_to": null,
+          "source_order": 5,
+          "orders": [],
+          "m": 5
+        }
+      ],
+      "as_of": "2026-12-15T11:32:00+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "cash_1",
+          "process": "cash_service",
+          "goal": "запрос_наличных_на_пхукете",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "amount",
+              "subject": "main",
+              "quote": "Нужны 12 тысяч бат наличными на Пхукете.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 40,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "location",
+              "subject": "main",
+              "quote": "В каком районе вам удобно их получить?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 38,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "location",
+              "subject": "main",
+              "quote": "Ката.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 5,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "provide",
+              "object": "options",
+              "subject": "main",
+              "quote": "Можно подойти в офис на Кате или выбрать банкомат.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 50,
+              "ambiguous": false
+            },
+            {
+              "m": 5,
+              "act": "confirm",
+              "object": "location",
+              "subject": "main",
+              "quote": "Мне удобнее офис.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 17,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff",
+        "time_of_debit",
+        "cash_service",
+        "currency",
+        "service",
+        "amount",
+        "method"
+      ]
+    },
+    {
+      "id": "C11",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Надо оплатить аренду байка и оставить залог. Тайской карты у меня нет.",
+          "timestamp": "2026-12-15T11:40:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Уточните суммы и как прокат принимает залог.",
+          "timestamp": "2026-12-15T11:40:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Аренда 8000 бат по QR, ещё 5000 наличными.",
+          "timestamp": "2026-12-15T11:41:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Понял. Подготовлю две заявки, на оплату аренды и на получение наличных.",
+          "timestamp": "2026-12-15T11:41:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T11:41:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "rental_1",
+          "process": "rental",
+          "goal": "оплата_аренды_и_залог",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "payment",
+              "subject": "main",
+              "quote": "Надо оплатить аренду байка и оставить залог.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 44,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "payment_method",
+              "subject": "main",
+              "quote": "Тайской карты у меня нет.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 45,
+              "end": 70,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "payment_amount",
+              "subject": "main",
+              "quote": "Уточните суммы и как прокат принимает залог.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 44,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "payment_amount",
+              "subject": "main",
+              "quote": "Аренда 8000 бат по QR, ещё 5000 наличными.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 42,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "acknowledge",
+              "object": "payment_method",
+              "subject": "main",
+              "quote": "Понял.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 6,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Подготовлю две заявки, на оплату аренды и на получение наличных.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 7,
+              "end": 71,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff",
+        "time_of_debit",
+        "cash_service",
+        "currency",
+        "service",
+        "amount",
+        "method",
+        "location",
+        "options"
+      ]
+    },
+    {
+      "id": "C12",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Можно оплатить прокат скутера по QR? В счёте есть депозит.",
+          "timestamp": "2026-12-15T11:50:00+07:00",
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Залог тоже можно перевести или нужны наличные?",
+          "timestamp": "2026-12-15T11:50:30+07:00",
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Всё одним платежом на 11000 бат.",
+          "timestamp": "2026-12-15T11:51:00+07:00",
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Тогда подготовлю одну заявку. Уточните, до какого времени нужно оплатить счёт.",
+          "timestamp": "2026-12-15T11:51:30+07:00",
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": "2026-12-15T11:51:30+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "rental_1",
+          "process": "rental",
+          "goal": "оплата_проката_скутера",
+          "status": "open",
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "payment_method",
+              "subject": "main",
+              "quote": "Можно оплатить прокат скутера по QR?",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 36,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "confirm",
+              "object": "deposit",
+              "subject": "main",
+              "quote": "В счёте есть депозит.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 37,
+              "end": 58,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "payment_method",
+              "subject": "main",
+              "quote": "Залог тоже можно перевести или нужны наличные?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 46,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "payment_amount",
+              "subject": "main",
+              "quote": "Всё одним платежом на 11000 бат.",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 32,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "acknowledge",
+              "object": "service",
+              "subject": "main",
+              "quote": "Тогда подготовлю одну заявку.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 29,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "request",
+              "object": "time_of_debit",
+              "subject": "main",
+              "quote": "Уточните, до какого времени нужно оплатить счёт.",
+              "due_text": "",
+              "actor": "agent",
+              "start": 30,
+              "end": 78,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "transfer_status",
+        "order_id",
+        "status",
+        "main",
+        "handoff",
+        "time_of_debit",
+        "cash_service",
+        "currency",
+        "service",
+        "amount",
+        "method",
+        "location",
+        "options",
+        "rental",
+        "payment",
+        "payment_method",
+        "payment_amount"
+      ]
+    }
+  ],
+  "mining": {
+    "detector_version": "1.0.0",
+    "conversation_count": 12,
+    "message_count": 48,
+    "case_count": 12,
+    "membership_count": 48,
+    "unassigned_count": 0,
+    "episodes": [
+      {
+        "signal": "repeat",
+        "state": "repeated",
+        "conversation_id": "C01",
+        "case_id": "goal_1",
+        "process": "transfer_status",
+        "object": "order_id",
+        "subject": "main",
+        "positions": [
+          1,
+          2
+        ],
+        "evidence": [
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Баты ещё не пришли, заявка [ORDER_1].",
+            "due_text": "",
+            "actor": "customer",
+            "start": 0,
+            "end": 37,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Пришлите, пожалуйста, номер заявки.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 13,
+            "end": 48,
+            "ambiguous": false
+          }
+        ],
+        "as_of": "2026-12-15T10:01:30+07:00",
+        "due": null,
+        "due_utc": null,
+        "due_text": null,
+        "update": null,
+        "late_minutes": null,
+        "overdue_minutes": null,
+        "reminders": [],
+        "urgent": false,
+        "next_agent": null,
+        "reason": null
+      },
+      {
+        "signal": "repeat",
+        "state": "repeated",
+        "conversation_id": "C04",
+        "case_id": "goal_1",
+        "process": "transfer_status",
+        "object": "order_id",
+        "subject": "main",
+        "positions": [
+          1,
+          2
+        ],
+        "evidence": [
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "По заявке [ORDER_1] нет зачисления.",
+            "due_text": "",
+            "actor": "customer",
+            "start": 0,
+            "end": 35,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Какой у вас номер операции?",
+            "due_text": "",
+            "actor": "agent",
+            "start": 14,
+            "end": 41,
+            "ambiguous": false
+          }
+        ],
+        "as_of": "2026-12-15T10:31:30+07:00",
+        "due": null,
+        "due_utc": null,
+        "due_text": null,
+        "update": null,
+        "late_minutes": null,
+        "overdue_minutes": null,
+        "reminders": [],
+        "urgent": false,
+        "next_agent": null,
+        "reason": null
+      },
+      {
+        "signal": "repeat",
+        "state": "repeated",
+        "conversation_id": "C07",
+        "case_id": "transfer_1",
+        "process": "transfer_status",
+        "object": "order_id",
+        "subject": "main",
+        "positions": [
+          1,
+          2
+        ],
+        "evidence": [
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "ID перевода [ORDER_1].",
+            "due_text": "",
+            "actor": "customer",
+            "start": 31,
+            "end": 53,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Напишите, пожалуйста, ID перевода.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 13,
+            "end": 47,
+            "ambiguous": false
+          }
+        ],
+        "as_of": "2026-12-15T11:01:30+07:00",
+        "due": null,
+        "due_utc": null,
+        "due_text": null,
+        "update": null,
+        "late_minutes": null,
+        "overdue_minutes": null,
+        "reminders": [],
+        "urgent": false,
+        "next_agent": null,
+        "reason": null
+      }
+    ],
+    "commitments": [
+      {
+        "signal": "commitment",
+        "state": "review",
+        "conversation_id": "C05",
+        "case_id": "transfer_1",
+        "process": "transfer_status",
+        "object": "status",
+        "subject": "main",
+        "positions": [
+          2
+        ],
+        "evidence": [
+          {
+            "conversation_id": "C05",
+            "case_id": "transfer_1",
+            "m": 2,
+            "act": "promise_update",
+            "object": "status",
+            "subject": "main",
+            "quote": "Написать вам, когда статус изменится?",
+            "due_text": "",
+            "actor": "agent",
+            "start": 21,
+            "end": 58,
+            "ambiguous": false
+          }
+        ],
+        "as_of": "2026-12-15T10:41:00+07:00",
+        "due": null,
+        "due_utc": null,
+        "due_text": "",
+        "update": null,
+        "late_minutes": null,
+        "overdue_minutes": null,
+        "reminders": [],
+        "urgent": false,
+        "next_agent": null,
+        "reason": "unsupported_deadline"
+      },
+      {
+        "signal": "commitment",
+        "state": "review",
+        "conversation_id": "C06",
+        "case_id": "order_1",
+        "process": "transfer_status",
+        "object": "status",
+        "subject": "main",
+        "positions": [
+          4
+        ],
+        "evidence": [
+          {
+            "conversation_id": "C06",
+            "case_id": "order_1",
+            "m": 4,
+            "act": "promise_update",
+            "object": "status",
+            "subject": "main",
+            "quote": "Передам специалисту, что зачисления нет.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 26,
+            "end": 66,
+            "ambiguous": false
+          }
+        ],
+        "as_of": "2026-12-15T10:51:30+07:00",
+        "due": null,
+        "due_utc": null,
+        "due_text": "",
+        "update": null,
+        "late_minutes": null,
+        "overdue_minutes": null,
+        "reminders": [],
+        "urgent": false,
+        "next_agent": null,
+        "reason": "unsupported_deadline"
+      }
+    ],
+    "timeliness": {
+      "on_time": 0,
+      "late": 0,
+      "pending": 0,
+      "unobserved": 0,
+      "review": 2,
+      "rate": null,
+      "excluded_by_reason": {
+        "unsupported_deadline": 2
+      }
+    },
+    "denominators": [
+      {
+        "signal": "repeat",
+        "kind": "first_id",
+        "process": "transfer_status",
+        "object": "order_id",
+        "eligible_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C02\",\"transfer_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C05\",\"transfer_1\"]",
+          "[\"C07\",\"transfer_1\"]",
+          "[\"C08\",\"order_1\"]"
+        ],
+        "matched_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C07\",\"transfer_1\"]"
+        ],
+        "episode_count": 3,
+        "excluded_by_reason": {
+          "no_single_first_id": 2
+        },
+        "rate": 0.5
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "transfer_status",
+        "object": "order_id",
+        "eligible_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C02\",\"transfer_1\"]",
+          "[\"C03\",\"transfer_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C05\",\"transfer_1\"]",
+          "[\"C06\",\"order_1\"]",
+          "[\"C07\",\"transfer_1\"]",
+          "[\"C08\",\"order_1\"]"
+        ],
+        "matched_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C07\",\"transfer_1\"]"
+        ],
+        "episode_count": 3,
+        "excluded_by_reason": {},
+        "rate": 0.375
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "transfer_status",
+        "object": "order_id",
+        "eligible_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C02\",\"transfer_1\"]",
+          "[\"C03\",\"transfer_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C05\",\"transfer_1\"]",
+          "[\"C06\",\"order_1\"]",
+          "[\"C07\",\"transfer_1\"]",
+          "[\"C08\",\"order_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "transfer_status",
+        "object": "time_of_debit",
+        "eligible_ids": [],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {
+          "no_agent_reaction": 1
+        },
+        "rate": null
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "transfer_status",
+        "object": "time_of_debit",
+        "eligible_ids": [],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {
+          "no_agent_reaction": 1
+        },
+        "rate": null
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "cash_service",
+        "object": "amount",
+        "eligible_ids": [
+          "[\"C09\",\"cash_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "cash_service",
+        "object": "amount",
+        "eligible_ids": [
+          "[\"C09\",\"cash_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "cash_service",
+        "object": "location",
+        "eligible_ids": [
+          "[\"C10\",\"cash_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "cash_service",
+        "object": "location",
+        "eligible_ids": [
+          "[\"C10\",\"cash_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "rental",
+        "object": "payment_amount",
+        "eligible_ids": [
+          "[\"C11\",\"rental_1\"]",
+          "[\"C12\",\"rental_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "rental",
+        "object": "payment_amount",
+        "eligible_ids": [
+          "[\"C11\",\"rental_1\"]",
+          "[\"C12\",\"rental_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      }
+    ],
+    "unfinished": [],
+    "excluded_requests": [
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C02",
+          "case_id": "transfer_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "status",
+          "subject": "main",
+          "quote": "По [ORDER_1] вижу, что перевод отправлен.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 41,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C02",
+          "case_id": "transfer_1",
+          "m": 2,
+          "act": "request",
+          "object": "status",
+          "subject": "main",
+          "quote": "Деньги уже появились?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 42,
+          "end": 63,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C03",
+          "case_id": "transfer_1",
+          "m": 2,
+          "act": "request",
+          "object": "order_id",
+          "subject": "main",
+          "quote": "Подскажите номер заявки.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 24,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C05",
+          "case_id": "transfer_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "status",
+          "subject": "main",
+          "quote": "Заявка ещё в работе.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 20,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C06",
+          "case_id": "order_1",
+          "m": 2,
+          "act": "request",
+          "object": "order_id",
+          "subject": "main",
+          "quote": "Уточните, пожалуйста, номер заявки.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 35,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C08",
+          "case_id": "order_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "status",
+          "subject": "main",
+          "quote": "По заявке [ORDER_1] перевод ещё в обработке.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 44,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C08",
+          "case_id": "order_1",
+          "m": 2,
+          "act": "request",
+          "object": "time_of_debit",
+          "subject": "main",
+          "quote": "Подскажите время списания.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 45,
+          "end": 71,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C09",
+          "case_id": "cash_1",
+          "m": 2,
+          "act": "request",
+          "object": "amount",
+          "subject": "main",
+          "quote": "Сколько бат хотите получить?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 28,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C09",
+          "case_id": "cash_1",
+          "m": 4,
+          "act": "confirm",
+          "object": "method",
+          "subject": "main",
+          "quote": "Подойдёт?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 59,
+          "end": 68,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C10",
+          "case_id": "cash_1",
+          "m": 2,
+          "act": "request",
+          "object": "location",
+          "subject": "main",
+          "quote": "В каком районе вам удобно их получить?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 38,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C11",
+          "case_id": "rental_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "payment_amount",
+          "subject": "main",
+          "quote": "Уточните суммы и как прокат принимает залог.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 44,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C11",
+          "case_id": "rental_1",
+          "m": 4,
+          "act": "request",
+          "object": "order_id",
+          "subject": "main",
+          "quote": "Подготовлю две заявки, на оплату аренды и на получение наличных.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 7,
+          "end": 71,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "C12",
+          "case_id": "rental_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "payment_method",
+          "subject": "main",
+          "quote": "Залог тоже можно перевести или нужны наличные?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 46,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "C12",
+          "case_id": "rental_1",
+          "m": 4,
+          "act": "request",
+          "object": "time_of_debit",
+          "subject": "main",
+          "quote": "Уточните, до какого времени нужно оплатить счёт.",
+          "due_text": "",
+          "actor": "agent",
+          "start": 30,
+          "end": 78,
+          "ambiguous": false
+        }
+      }
+    ],
+    "cards": [
+      {
+        "signal": "repeat",
+        "state": "repeated",
+        "detector_version": "1.0.0",
+        "scope": {
+          "kind": "first_id",
+          "object": "order_id",
+          "process": "transfer_status"
+        },
+        "eligible_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C02\",\"transfer_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C05\",\"transfer_1\"]",
+          "[\"C07\",\"transfer_1\"]",
+          "[\"C08\",\"order_1\"]"
+        ],
+        "matched_ids": [
+          "[\"C01\",\"goal_1\"]",
+          "[\"C04\",\"goal_1\"]",
+          "[\"C07\",\"transfer_1\"]"
+        ],
+        "evidence_refs": [
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Баты ещё не пришли, заявка [ORDER_1].",
+            "due_text": "",
+            "actor": "customer",
+            "start": 0,
+            "end": 37,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Пришлите, пожалуйста, номер заявки.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 13,
+            "end": 48,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "По заявке [ORDER_1] нет зачисления.",
+            "due_text": "",
+            "actor": "customer",
+            "start": 0,
+            "end": 35,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Какой у вас номер операции?",
+            "due_text": "",
+            "actor": "agent",
+            "start": 14,
+            "end": 41,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "ID перевода [ORDER_1].",
+            "due_text": "",
+            "actor": "customer",
+            "start": 31,
+            "end": 53,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "m": 2,
+            "act": "request",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Напишите, пожалуйста, ID перевода.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 13,
+            "end": 47,
+            "ambiguous": false
+          }
+        ],
+        "counterexample": [
+          {
+            "conversation_id": "C02",
+            "case_id": "transfer_1",
+            "m": 1,
+            "act": "provide",
+            "object": "order_id",
+            "subject": "main",
+            "quote": "Проверьте перевод [ORDER_1], уже полчаса жду.",
+            "due_text": "",
+            "actor": "customer",
+            "start": 0,
+            "end": 45,
+            "ambiguous": false
+          },
+          {
+            "conversation_id": "C02",
+            "case_id": "transfer_1",
+            "m": 2,
+            "act": "confirm",
+            "object": "status",
+            "subject": "main",
+            "quote": "По [ORDER_1] вижу, что перевод отправлен.",
+            "due_text": "",
+            "actor": "agent",
+            "start": 0,
+            "end": 41,
+            "ambiguous": false
+          }
+        ],
+        "as_of": null,
+        "measurement": {
+          "n": 3,
+          "d": 6,
+          "episode_count": 3,
+          "small_sample": true,
+          "rate": 0.5
+        },
+        "excluded_by_reason": {
+          "no_single_first_id": 2
+        },
+        "episodes": [
+          {
+            "signal": "repeat",
+            "state": "repeated",
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "process": "transfer_status",
+            "object": "order_id",
+            "subject": "main",
+            "positions": [
+              1,
+              2
+            ],
+            "evidence": [
+              {
+                "conversation_id": "C01",
+                "case_id": "goal_1",
+                "m": 1,
+                "act": "provide",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "Баты ещё не пришли, заявка [ORDER_1].",
+                "due_text": "",
+                "actor": "customer",
+                "start": 0,
+                "end": 37,
+                "ambiguous": false
+              },
+              {
+                "conversation_id": "C01",
+                "case_id": "goal_1",
+                "m": 2,
+                "act": "request",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "Пришлите, пожалуйста, номер заявки.",
+                "due_text": "",
+                "actor": "agent",
+                "start": 13,
+                "end": 48,
+                "ambiguous": false
+              }
+            ],
+            "as_of": "2026-12-15T10:01:30+07:00",
+            "due": null,
+            "due_utc": null,
+            "due_text": null,
+            "update": null,
+            "late_minutes": null,
+            "overdue_minutes": null,
+            "reminders": [],
+            "urgent": false,
+            "next_agent": null,
+            "reason": null
+          },
+          {
+            "signal": "repeat",
+            "state": "repeated",
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "process": "transfer_status",
+            "object": "order_id",
+            "subject": "main",
+            "positions": [
+              1,
+              2
+            ],
+            "evidence": [
+              {
+                "conversation_id": "C04",
+                "case_id": "goal_1",
+                "m": 1,
+                "act": "provide",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "По заявке [ORDER_1] нет зачисления.",
+                "due_text": "",
+                "actor": "customer",
+                "start": 0,
+                "end": 35,
+                "ambiguous": false
+              },
+              {
+                "conversation_id": "C04",
+                "case_id": "goal_1",
+                "m": 2,
+                "act": "request",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "Какой у вас номер операции?",
+                "due_text": "",
+                "actor": "agent",
+                "start": 14,
+                "end": 41,
+                "ambiguous": false
+              }
+            ],
+            "as_of": "2026-12-15T10:31:30+07:00",
+            "due": null,
+            "due_utc": null,
+            "due_text": null,
+            "update": null,
+            "late_minutes": null,
+            "overdue_minutes": null,
+            "reminders": [],
+            "urgent": false,
+            "next_agent": null,
+            "reason": null
+          },
+          {
+            "signal": "repeat",
+            "state": "repeated",
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "process": "transfer_status",
+            "object": "order_id",
+            "subject": "main",
+            "positions": [
+              1,
+              2
+            ],
+            "evidence": [
+              {
+                "conversation_id": "C07",
+                "case_id": "transfer_1",
+                "m": 1,
+                "act": "provide",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "ID перевода [ORDER_1].",
+                "due_text": "",
+                "actor": "customer",
+                "start": 31,
+                "end": 53,
+                "ambiguous": false
+              },
+              {
+                "conversation_id": "C07",
+                "case_id": "transfer_1",
+                "m": 2,
+                "act": "request",
+                "object": "order_id",
+                "subject": "main",
+                "quote": "Напишите, пожалуйста, ID перевода.",
+                "due_text": "",
+                "actor": "agent",
+                "start": 13,
+                "end": 47,
+                "ambiguous": false
+              }
+            ],
+            "as_of": "2026-12-15T11:01:30+07:00",
+            "due": null,
+            "due_utc": null,
+            "due_text": null,
+            "update": null,
+            "late_minutes": null,
+            "overdue_minutes": null,
+            "reminders": [],
+            "urgent": false,
+            "next_agent": null,
+            "reason": null
+          }
+        ],
+        "caveat": "Повтор мог быть обязательной проверкой. Сверьте регламент и привязку к заявке.",
+        "title": "Номер заявки запросили повторно",
+        "summary": "При проверке статуса перевода оператор запросил номер, указанный в первом сообщении.",
+        "proposed_change": "Показать известное поле в карточке обращения и проверить обязательность подтверждения.",
+        "success_metric": "Сравнить число повторов на 100 подходящих обращений. Следить за ошибками привязки к чужой операции."
+      }
+    ],
+    "audit": {
+      "candidates": 1,
+      "rejected": 0,
+      "published": 1,
+      "published_errors": 0,
+      "reasons": {},
+      "candidate_error_rate": 0.0,
+      "published_error_rate": 0.0
+    },
+    "case_output": null,
+    "status_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "repeat_order_id": {
+      "eligible_ids": [
+        "C01",
+        "C02",
+        "C04",
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "matched_ids": [
+        "C01",
+        "C04",
+        "C07"
+      ],
+      "rate": 0.5,
+      "evidence": [
+        {
+          "conversation_id": "C01",
+          "provided": "m1",
+          "requested": "m2"
+        },
+        {
+          "conversation_id": "C04",
+          "provided": "m1",
+          "requested": "m2"
+        },
+        {
+          "conversation_id": "C07",
+          "provided": "m1",
+          "requested": "m2"
+        }
+      ]
+    },
+    "graph": [
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id+customer:request:status",
+        "target": "agent:acknowledge:main+agent:request:order_id",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:request:status",
+        "target": "agent:request:order_id",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "C03",
+            "case_id": "transfer_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "C06",
+            "case_id": "order_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:request:order_id",
+        "target": "customer:provide:order_id",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "C03",
+            "case_id": "transfer_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "C06",
+            "case_id": "order_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:acknowledge:main+agent:request:order_id",
+        "target": "customer:provide:order_id",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:acknowledge:main+agent:request:order_id",
+        "target": "customer:confirm:order_id",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:confirm:order_id",
+        "target": "agent:acknowledge:main+agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id",
+        "target": "agent:confirm:status+agent:request:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C02",
+            "case_id": "transfer_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:confirm:status+agent:request:status",
+        "target": "customer:report_resolution:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C02",
+            "case_id": "transfer_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id",
+        "target": "agent:acknowledge:status+agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C03",
+            "case_id": "transfer_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id",
+        "target": "agent:other:handoff+agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C04",
+            "case_id": "goal_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id+customer:request:order_id",
+        "target": "agent:confirm:status+agent:promise_update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C05",
+            "case_id": "transfer_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:confirm:status+agent:promise_update:status",
+        "target": "customer:acknowledge:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C05",
+            "case_id": "transfer_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id",
+        "target": "agent:promise_update:status+agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C06",
+            "case_id": "order_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id+customer:request:order_id",
+        "target": "agent:acknowledge:main+agent:request:order_id",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id",
+        "target": "agent:update:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C07",
+            "case_id": "transfer_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:order_id+customer:request:status",
+        "target": "agent:confirm:status+agent:request:time_of_debit",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C08",
+            "case_id": "order_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "agent:confirm:status+agent:request:time_of_debit",
+        "target": "customer:provide:time_of_debit",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C08",
+            "case_id": "order_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "transfer_status",
+        "source": "customer:provide:time_of_debit",
+        "target": "agent:acknowledge:status",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C08",
+            "case_id": "order_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "customer:request:currency+customer:request:service",
+        "target": "agent:request:amount",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C09",
+            "case_id": "cash_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "agent:request:amount",
+        "target": "customer:provide:amount",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C09",
+            "case_id": "cash_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "customer:provide:amount",
+        "target": "agent:confirm:method+agent:provide:method",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C09",
+            "case_id": "cash_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "agent:confirm:method+agent:provide:method",
+        "target": "customer:acknowledge:method",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C09",
+            "case_id": "cash_1",
+            "from_m": 4,
+            "to_m": 5
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "customer:request:amount",
+        "target": "agent:request:location",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C10",
+            "case_id": "cash_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "agent:request:location",
+        "target": "customer:provide:location",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C10",
+            "case_id": "cash_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "customer:provide:location",
+        "target": "agent:provide:options",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C10",
+            "case_id": "cash_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "cash_service",
+        "source": "agent:provide:options",
+        "target": "customer:confirm:location",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C10",
+            "case_id": "cash_1",
+            "from_m": 4,
+            "to_m": 5
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "customer:request:payment+customer:request:payment_method",
+        "target": "agent:confirm:payment_amount",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C11",
+            "case_id": "rental_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "agent:confirm:payment_amount",
+        "target": "customer:provide:payment_amount",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C11",
+            "case_id": "rental_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "customer:provide:payment_amount",
+        "target": "agent:acknowledge:payment_method+agent:request:order_id",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C11",
+            "case_id": "rental_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "customer:confirm:deposit+customer:request:payment_method",
+        "target": "agent:confirm:payment_method",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C12",
+            "case_id": "rental_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "agent:confirm:payment_method",
+        "target": "customer:provide:payment_amount",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C12",
+            "case_id": "rental_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "rental",
+        "source": "customer:provide:payment_amount",
+        "target": "agent:acknowledge:service+agent:request:time_of_debit",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "C12",
+            "case_id": "rental_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "primary": {
+      "C01/m1": "customer:provide:order_id+customer:request:status",
+      "C01/m2": "agent:acknowledge:main+agent:request:order_id",
+      "C01/m3": "customer:confirm:order_id",
+      "C01/m4": "agent:acknowledge:main+agent:update:status",
+      "C02/m1": "customer:provide:order_id",
+      "C02/m2": "agent:confirm:status+agent:request:status",
+      "C02/m3": "customer:report_resolution:status",
+      "C03/m1": "customer:request:status",
+      "C03/m2": "agent:request:order_id",
+      "C03/m3": "customer:provide:order_id",
+      "C03/m4": "agent:acknowledge:status+agent:update:status",
+      "C04/m1": "customer:provide:order_id+customer:request:status",
+      "C04/m2": "agent:acknowledge:main+agent:request:order_id",
+      "C04/m3": "customer:provide:order_id",
+      "C04/m4": "agent:other:handoff+agent:update:status",
+      "C05/m1": "customer:provide:order_id+customer:request:order_id",
+      "C05/m2": "agent:confirm:status+agent:promise_update:status",
+      "C05/m3": "customer:acknowledge:status",
+      "C06/m1": "customer:request:status",
+      "C06/m2": "agent:request:order_id",
+      "C06/m3": "customer:provide:order_id",
+      "C06/m4": "agent:promise_update:status+agent:update:status",
+      "C07/m1": "customer:provide:order_id+customer:request:order_id",
+      "C07/m2": "agent:acknowledge:main+agent:request:order_id",
+      "C07/m3": "customer:provide:order_id",
+      "C07/m4": "agent:update:status",
+      "C08/m1": "customer:provide:order_id+customer:request:status",
+      "C08/m2": "agent:confirm:status+agent:request:time_of_debit",
+      "C08/m3": "customer:provide:time_of_debit",
+      "C08/m4": "agent:acknowledge:status",
+      "C09/m1": "customer:request:currency+customer:request:service",
+      "C09/m2": "agent:request:amount",
+      "C09/m3": "customer:provide:amount",
+      "C09/m4": "agent:confirm:method+agent:provide:method",
+      "C09/m5": "customer:acknowledge:method",
+      "C10/m1": "customer:request:amount",
+      "C10/m2": "agent:request:location",
+      "C10/m3": "customer:provide:location",
+      "C10/m4": "agent:provide:options",
+      "C10/m5": "customer:confirm:location",
+      "C11/m1": "customer:request:payment+customer:request:payment_method",
+      "C11/m2": "agent:confirm:payment_amount",
+      "C11/m3": "customer:provide:payment_amount",
+      "C11/m4": "agent:acknowledge:payment_method+agent:request:order_id",
+      "C12/m1": "customer:confirm:deposit+customer:request:payment_method",
+      "C12/m2": "agent:confirm:payment_method",
+      "C12/m3": "customer:provide:payment_amount",
+      "C12/m4": "agent:acknowledge:service+agent:request:time_of_debit"
+    },
+    "observations": {
+      "waiting": [
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:status",
+          "target": "agent:acknowledge:main+agent:request:order_id",
+          "observed": {
+            "count": 2,
+            "samples": [
+              {
+                "conversation_id": "C01",
+                "case_id": "goal_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:00:00+07:00",
+                "minutes": 0.5
+              },
+              {
+                "conversation_id": "C04",
+                "case_id": "goal_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:30:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:confirm:order_id",
+          "target": "agent:acknowledge:main+agent:update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C01",
+                "case_id": "goal_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T10:01:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "target": "agent:confirm:status+agent:request:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C02",
+                "case_id": "transfer_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:10:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:request:status",
+          "target": "agent:request:order_id",
+          "observed": {
+            "count": 2,
+            "samples": [
+              {
+                "conversation_id": "C03",
+                "case_id": "transfer_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:20:00+07:00",
+                "minutes": 0.5
+              },
+              {
+                "conversation_id": "C06",
+                "case_id": "order_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:50:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "target": "agent:acknowledge:status+agent:update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C03",
+                "case_id": "transfer_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T10:21:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "target": "agent:other:handoff+agent:update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C04",
+                "case_id": "goal_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T10:31:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:order_id",
+          "target": "agent:confirm:status+agent:promise_update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C05",
+                "case_id": "transfer_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T10:40:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "target": "agent:promise_update:status+agent:update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C06",
+                "case_id": "order_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T10:51:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:order_id",
+          "target": "agent:acknowledge:main+agent:request:order_id",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C07",
+                "case_id": "transfer_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:00:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "target": "agent:update:status",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C07",
+                "case_id": "transfer_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T11:01:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:status",
+          "target": "agent:confirm:status+agent:request:time_of_debit",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C08",
+                "case_id": "order_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:10:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "cash_service",
+          "source": "customer:request:currency+customer:request:service",
+          "target": "agent:request:amount",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C09",
+                "case_id": "cash_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:20:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "cash_service",
+          "source": "customer:provide:amount",
+          "target": "agent:confirm:method+agent:provide:method",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C09",
+                "case_id": "cash_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T11:21:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "cash_service",
+          "source": "customer:request:amount",
+          "target": "agent:request:location",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C10",
+                "case_id": "cash_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:30:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "cash_service",
+          "source": "customer:provide:location",
+          "target": "agent:provide:options",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C10",
+                "case_id": "cash_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T11:31:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "rental",
+          "source": "customer:request:payment+customer:request:payment_method",
+          "target": "agent:confirm:payment_amount",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C11",
+                "case_id": "rental_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:40:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "rental",
+          "source": "customer:provide:payment_amount",
+          "target": "agent:acknowledge:payment_method+agent:request:order_id",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C11",
+                "case_id": "rental_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T11:41:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "rental",
+          "source": "customer:confirm:deposit+customer:request:payment_method",
+          "target": "agent:confirm:payment_method",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C12",
+                "case_id": "rental_1",
+                "from_m": 1,
+                "to_m": 2,
+                "start": "2026-12-15T11:50:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        },
+        {
+          "process": "rental",
+          "source": "customer:provide:payment_amount",
+          "target": "agent:acknowledge:service+agent:request:time_of_debit",
+          "observed": {
+            "count": 1,
+            "samples": [
+              {
+                "conversation_id": "C12",
+                "case_id": "rental_1",
+                "from_m": 3,
+                "to_m": 4,
+                "start": "2026-12-15T11:51:00+07:00",
+                "minutes": 0.5
+              }
+            ],
+            "median_minutes": 0.5,
+            "p90_minutes": 0.5
+          }
+        }
+      ],
+      "variants": [
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:status",
+          "known_objects": [
+            "order_id"
+          ],
+          "routes": [
+            {
+              "target": "agent:acknowledge:main+agent:request:order_id",
+              "outcomes": {
+                "open": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "C01",
+                  "case_id": "goal_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                },
+                {
+                  "conversation_id": "C04",
+                  "case_id": "goal_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:confirm:status+agent:request:time_of_debit",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C08",
+                  "case_id": "order_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "transfer_status",
+          "source": "agent:acknowledge:main+agent:request:order_id",
+          "known_objects": [
+            "order_id"
+          ],
+          "routes": [
+            {
+              "target": "customer:provide:order_id",
+              "outcomes": {
+                "open": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "C04",
+                  "case_id": "goal_1",
+                  "from_m": 2,
+                  "to_m": 3,
+                  "outcome": "open"
+                },
+                {
+                  "conversation_id": "C07",
+                  "case_id": "transfer_1",
+                  "from_m": 2,
+                  "to_m": 3,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "customer:confirm:order_id",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C01",
+                  "case_id": "goal_1",
+                  "from_m": 2,
+                  "to_m": 3,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id",
+          "known_objects": [
+            "order_id"
+          ],
+          "routes": [
+            {
+              "target": "agent:confirm:status+agent:request:status",
+              "outcomes": {
+                "resolved": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C02",
+                  "case_id": "transfer_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "resolved"
+                }
+              ]
+            },
+            {
+              "target": "agent:acknowledge:status+agent:update:status",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C03",
+                  "case_id": "transfer_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:other:handoff+agent:update:status",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C04",
+                  "case_id": "goal_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:promise_update:status+agent:update:status",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C06",
+                  "case_id": "order_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:update:status",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C07",
+                  "case_id": "transfer_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "transfer_status",
+          "source": "customer:provide:order_id+customer:request:order_id",
+          "known_objects": [
+            "order_id"
+          ],
+          "routes": [
+            {
+              "target": "agent:confirm:status+agent:promise_update:status",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C05",
+                  "case_id": "transfer_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:acknowledge:main+agent:request:order_id",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C07",
+                  "case_id": "transfer_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "rental",
+          "source": "customer:provide:payment_amount",
+          "known_objects": [
+            "payment_amount"
+          ],
+          "routes": [
+            {
+              "target": "agent:acknowledge:payment_method+agent:request:order_id",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C11",
+                  "case_id": "rental_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            },
+            {
+              "target": "agent:acknowledge:service+agent:request:time_of_debit",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "C12",
+                  "case_id": "rental_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "followup": {
+        "eligible": [],
+        "unanswered": [],
+        "excluded": {
+          "unconfirmed_window": 11
+        }
+      },
+      "handoffs": [],
+      "patterns": [
+        {
+          "process": "transfer_status",
+          "steps": [
+            "customer:provide:order_id+customer:request:status",
+            "agent:acknowledge:main+agent:request:order_id"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "C01",
+              "case_id": "goal_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "C04",
+              "case_id": "goal_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "C08",
+            "case_id": "order_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "transfer_status",
+          "steps": [
+            "customer:request:status",
+            "agent:request:order_id"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "C03",
+              "case_id": "transfer_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "C06",
+              "case_id": "order_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "transfer_status",
+          "steps": [
+            "agent:request:order_id",
+            "customer:provide:order_id"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "C03",
+              "case_id": "transfer_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "C06",
+              "case_id": "order_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "transfer_status",
+          "steps": [
+            "customer:request:status",
+            "agent:request:order_id",
+            "customer:provide:order_id"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "C03",
+              "case_id": "transfer_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "C06",
+              "case_id": "order_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "transfer_status",
+          "steps": [
+            "agent:acknowledge:main+agent:request:order_id",
+            "customer:provide:order_id"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "C04",
+              "case_id": "goal_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "C07",
+              "case_id": "transfer_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "C01",
+            "case_id": "goal_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "trace": [
+    {
+      "stage": "import",
+      "ms": 0.11945795267820358
+    },
+    {
+      "stage": "mask",
+      "ms": 0.4606660222634673
+    },
+    {
+      "stage": "mask",
+      "ms": 0.08712499402463436
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 3982,
+      "output_tokens": 564,
+      "retries": 1,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1958,
+          "output_tokens": 278,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1958,
+            "prompt_ms": 5380.329,
+            "prompt_per_token_ms": 2.7478697650663944,
+            "prompt_per_second": 363.91826596477654,
+            "predicted_n": 278,
+            "predicted_ms": 12705.621,
+            "predicted_per_token_ms": 45.8686678700361,
+            "predicted_per_second": 21.801374368084804
+          },
+          "rejection": "unknown_case at position 2"
+        },
+        {
+          "input_tokens": 2024,
+          "output_tokens": 286,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2024,
+            "prompt_ms": 4897.761,
+            "prompt_per_token_ms": 2.419842391304348,
+            "prompt_per_second": 413.250054463662,
+            "predicted_n": 286,
+            "predicted_ms": 10008.943,
+            "predicted_per_token_ms": 35.11909824561403,
+            "predicted_per_second": 28.47453522314994
+          }
+        }
+      ],
+      "ms": 33012.07079098094,
+      "input_hash": "1a65cbe578f51fd356633e255c56aebc6bdcae6f7bf7404a6043071327d36448",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2024,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.0237500062212348
+    },
+    {
+      "stage": "validate",
+      "ms": 0.5331250140443444
+    },
+    {
+      "stage": "mask",
+      "ms": 0.09145902004092932
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1914,
+      "output_tokens": 192,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1914,
+          "output_tokens": 192,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1914,
+            "prompt_ms": 4083.314,
+            "prompt_per_token_ms": 2.13339289446186,
+            "prompt_per_second": 468.73691320334416,
+            "predicted_n": 192,
+            "predicted_ms": 6710.974,
+            "predicted_per_token_ms": 35.13598952879581,
+            "predicted_per_second": 28.460846368947337
+          }
+        }
+      ],
+      "ms": 10803.009458002634,
+      "input_hash": "4e4baffed087dce09c27aa51105a7c0079f59c2df9e652684d0777aee08f3d36",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1914,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2581659937277436
+    },
+    {
+      "stage": "mask",
+      "ms": 0.05300005432218313
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1950,
+      "output_tokens": 220,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1950,
+          "output_tokens": 220,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1950,
+            "prompt_ms": 4232.845,
+            "prompt_per_token_ms": 2.170689743589744,
+            "prompt_per_second": 460.68306304624906,
+            "predicted_n": 220,
+            "predicted_ms": 7618.696,
+            "predicted_per_token_ms": 34.78856621004566,
+            "predicted_per_second": 28.74507658528441
+          }
+        }
+      ],
+      "ms": 11859.561333083548,
+      "input_hash": "b86aad63f54097a0d31d95e21b103799253565d5f876348a9c930e35bba5f172",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1950,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2566670300439
+    },
+    {
+      "stage": "mask",
+      "ms": 0.060542020946741104
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 3992,
+      "output_tokens": 548,
+      "retries": 1,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1963,
+          "output_tokens": 275,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1963,
+            "prompt_ms": 4366.291,
+            "prompt_per_token_ms": 2.2242949566989303,
+            "prompt_per_second": 449.5806623974444,
+            "predicted_n": 275,
+            "predicted_ms": 9599.692,
+            "predicted_per_token_ms": 35.03537226277372,
+            "predicted_per_second": 28.542582407852255
+          },
+          "rejection": "unknown_case at position 2"
+        },
+        {
+          "input_tokens": 2029,
+          "output_tokens": 273,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2029,
+            "prompt_ms": 4168.503,
+            "prompt_per_token_ms": 2.054461803844258,
+            "prompt_per_second": 486.7454815313795,
+            "predicted_n": 273,
+            "predicted_ms": 9131.045,
+            "predicted_per_token_ms": 33.57001838235294,
+            "predicted_per_second": 29.788485326706855
+          }
+        }
+      ],
+      "ms": 27292.3346250318,
+      "input_hash": "b41c70b9e59f8a2974290a8d98765bd703f529ba5c6a9abfb55a2fe74efcff02",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2029,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.03829097840934992
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2799580106511712
+    },
+    {
+      "stage": "mask",
+      "ms": 0.04154094494879246
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1912,
+      "output_tokens": 200,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1912,
+          "output_tokens": 200,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1912,
+            "prompt_ms": 4119.253,
+            "prompt_per_token_ms": 2.1544210251046025,
+            "prompt_per_second": 464.1618273992882,
+            "predicted_n": 200,
+            "predicted_ms": 6234.071,
+            "predicted_per_token_ms": 31.326989949748743,
+            "predicted_per_second": 31.921356044870198
+          }
+        }
+      ],
+      "ms": 10361.63504095748,
+      "input_hash": "f2ebc1e1334d7628011967cc84260aa10081d1c16a8fe59535ff52ee83cb1e75",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1912,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.23370899725705385
+    },
+    {
+      "stage": "mask",
+      "ms": 0.0475830165669322
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1962,
+      "output_tokens": 225,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1962,
+          "output_tokens": 225,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1962,
+            "prompt_ms": 3757.464,
+            "prompt_per_token_ms": 1.9151192660550458,
+            "prompt_per_second": 522.1606913599173,
+            "predicted_n": 225,
+            "predicted_ms": 7346.764,
+            "predicted_per_token_ms": 32.798053571428575,
+            "predicted_per_second": 30.489614202933424
+          }
+        }
+      ],
+      "ms": 11111.450999975204,
+      "input_hash": "2fb7687913698edf819ff3f728e1b62efa49639591893f7e2d9240d8121baee9",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1962,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.24187506642192602
+    },
+    {
+      "stage": "mask",
+      "ms": 0.059582991525530815
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1964,
+      "output_tokens": 242,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1964,
+          "output_tokens": 242,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1964,
+            "prompt_ms": 4643.641,
+            "prompt_per_token_ms": 2.36437932790224,
+            "prompt_per_second": 422.94397865812624,
+            "predicted_n": 242,
+            "predicted_ms": 8817.582,
+            "predicted_per_token_ms": 36.587477178423235,
+            "predicted_per_second": 27.331756030167906
+          }
+        }
+      ],
+      "ms": 13469.781292020343,
+      "input_hash": "c4a90c94a57766a762f0cc36252a5a34c4f5c1fdf3565456048299c5d0e2dbfa",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1964,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.25691697373986244
+    },
+    {
+      "stage": "mask",
+      "ms": 0.05849997978657484
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1967,
+      "output_tokens": 249,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1967,
+          "output_tokens": 249,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1967,
+            "prompt_ms": 4474.993,
+            "prompt_per_token_ms": 2.275034570411795,
+            "prompt_per_second": 439.553760195826,
+            "predicted_n": 249,
+            "predicted_ms": 8068.433,
+            "predicted_per_token_ms": 32.53400403225807,
+            "predicted_per_second": 30.737071250390255
+          }
+        }
+      ],
+      "ms": 12551.740624941885,
+      "input_hash": "b790324dc9d5cdb604f4b3d2db82add534940a5f7708da7ebc95f2843a051ddb",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1967,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2844170667231083
+    },
+    {
+      "stage": "mask",
+      "ms": 0.05716702435165644
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 2000,
+      "output_tokens": 252,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 2000,
+          "output_tokens": 252,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2000,
+            "prompt_ms": 3941.291,
+            "prompt_per_token_ms": 1.9706455,
+            "prompt_per_second": 507.4479402814965,
+            "predicted_n": 252,
+            "predicted_ms": 7772.235,
+            "predicted_per_token_ms": 30.9650796812749,
+            "predicted_per_second": 32.294442975540505
+          }
+        }
+      ],
+      "ms": 11721.471457974985,
+      "input_hash": "dde68e92750ec0c32e810c5e15826ca98494b8111ce6ca69c31564b5e69796b3",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2000,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.28195802588015795
+    },
+    {
+      "stage": "mask",
+      "ms": 0.051332986913621426
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 2009,
+      "output_tokens": 214,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 2009,
+          "output_tokens": 214,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2009,
+            "prompt_ms": 4041.066,
+            "prompt_per_token_ms": 2.0114813339970135,
+            "prompt_per_second": 497.1460500768857,
+            "predicted_n": 214,
+            "predicted_ms": 6648.625,
+            "predicted_per_token_ms": 31.214201877934272,
+            "predicted_per_second": 32.03669931752806
+          }
+        }
+      ],
+      "ms": 10697.685207938775,
+      "input_hash": "18c7f83a5c2b0bdc899aa49155a7b747b76c70ffb5576e1f24e482bc7eadd3a6",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2009,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2864999696612358
+    },
+    {
+      "stage": "mask",
+      "ms": 0.06633403245359659
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 2021,
+      "output_tokens": 286,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 2021,
+          "output_tokens": 286,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2021,
+            "prompt_ms": 4007.222,
+            "prompt_per_token_ms": 1.9827916872835232,
+            "prompt_per_second": 504.3394151858819,
+            "predicted_n": 286,
+            "predicted_ms": 8978.297,
+            "predicted_per_token_ms": 31.50279649122807,
+            "predicted_per_second": 31.743213662902885
+          }
+        }
+      ],
+      "ms": 12993.310375022702,
+      "input_hash": "78ef2f8cefc0061b571780939d3a2cc1d847749b4cdd74445e6bbdf4f3c284ba",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2021,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.2776249311864376
+    },
+    {
+      "stage": "mask",
+      "ms": 0.06608304101973772
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 2021,
+      "output_tokens": 270,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 2021,
+          "output_tokens": 270,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 2021,
+            "prompt_ms": 4532.17,
+            "prompt_per_token_ms": 2.2425383473527956,
+            "prompt_per_second": 445.9232553059572,
+            "predicted_n": 270,
+            "predicted_ms": 9548.262,
+            "predicted_per_token_ms": 35.49539776951673,
+            "predicted_per_second": 28.172666397298272
+          }
+        }
+      ],
+      "ms": 14091.6377089452,
+      "input_hash": "859c8db0ea5e88f0654e3a4fca0e6a5134ce617d76fab77d13f0f53006d4952d",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 2021,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 1.0600000387057662
+    },
+    {
+      "stage": "mine",
+      "ms": 5.153500009328127
+    },
+    {
+      "stage": "report",
+      "ms": 0.016291975043714046
+    }
+  ],
+  "model": "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL",
+  "model_sha256": "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd",
+  "created_at": "2026-12-30T00:48:37.956223+00:00",
+  "version": "v17-a3fe43664e",
+  "source_sha256": "a500bd8e456ac48f80505c99b785cdc8d8f18da46b25c336b600e896bc9401c8"
+}
