@@ -98,7 +98,9 @@
       controls.append(element("span", c.status));
       if (!full) controls.append(button("link", t("Весь чат", "Full chat"), () => transcript(i, positions, true, fragments)));
       const link = part("a","link",t("К чатам", "Go to chats"));
-      link.href = "?view=chat&chat=" + c.chat + "#m" + (positions[0] || c.positions[0]);
+      const prefix = byId("export").dataset.chats;
+      const chatURL = prefix ? prefix + c.chat + ".html" : "?view=chat&chat=" + c.chat;
+      link.href = chatURL + "#m" + (positions[0] || c.positions[0]);
       controls.append(link);
       content.append(controls);
       for (const [m,who,text,stamp] of chat) {
@@ -222,10 +224,12 @@
     drawer.addEventListener("close", () => {
       const url = new URL(location.href);
       url.searchParams.delete("activity");
+      if (byId("export").dataset.chats) url.pathname = url.pathname.replace(/-activity-\d+\.html$/, ".html");
       history.replaceState(null, "", url);
       for (const link of document.querySelectorAll(".language a")) {
         const dest = new URL(link.href);
         dest.searchParams.delete("activity");
+        if (byId("export").dataset.chats) dest.pathname = dest.pathname.replace(/-activity-\d+\.html$/, ".html");
         link.href = dest;
       }
     }, {once:true});

@@ -40,11 +40,17 @@
     <a href="{{ language_link(request, lang) }}" lang="{{ lang }}" {% if lang == t('ru','en') %}aria-current="true"{% endif %}>{{ lang|upper }}</a>
     {% endfor %}
   </nav>
-  {% if request.url.path not in ("/upload","/") %}
+  {% if not showcase and request.url.path not in ("/upload","/") %}
   <a class="btn lime" href="/upload">{{ icon("up") }}<span class="wide">{{ t("Загрузить чаты","Upload chats") }}</span><span class="narrow">{{ t("Загрузить","Upload") }}</span></a>
   {% endif %}
 </div></header>
-<main class="wrap">{% block main %}{% endblock %}</main>
+<main class="wrap">
+{% if showcase %}<div class="summary-row" style="margin:14px 0;justify-content:space-between">
+  <span>{{ t("Демо · Синтетические чаты разобраны локальной Qwen","Demo · Synthetic chats analysed by local Qwen") }}{% if result %} · {{ result.created_at[:10] }}{% endif %}</span>
+  <a class="link" href="/benchmarks">{{ t("Качество анализа","Benchmarks (RU)") }} ↗</a>
+  <a class="link" href="{{ showcase }}#quickstart">{{ t("Запустить локально","Run locally") }} ↗</a>
+</div>{% endif %}
+{% block main %}{% endblock %}</main>
 
 <dialog id="progress" aria-labelledby="progress-title">
   <div class="dialog-body">

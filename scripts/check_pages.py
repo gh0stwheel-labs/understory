@@ -1,0 +1,58 @@
+"""Exercise the deployed demo or a local preview at its project subpath."""
+
+import json
+import os
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+base = os.getenv("PAGES_URL", "http://127.0.0.1:18784/understory/").rstrip("/") + "/"
+with sync_playwright() as driver:
+    browser = driver.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+    for width in (360, 1440):
+        page = browser.new_page(viewport={"width": width, "height": 740 if width == 360 else 900})
+        page.set_default_timeout(15000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("response", lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
+        page.goto(base)
+        expect(page.locator(".sample-link")).to_have_count(3)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        Path(".local/pages").mkdir(exist_ok=True, parents=True)
+        page.screenshot(path=f".local/pages/home-{width}.png")
+        page.locator(".intro .primary").click()
+        page.locator(".language [lang=ru]").click()
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+        page.locator(".step").first.click()
+        page.locator(".case-row").first.click()
+        page.locator(".case-bar a").click()
+        expect(page.locator("article")).to_have_count(50)
+        expect(page.locator("#m7 .case-pill")).to_have_count(2)
+        page.locator("#m7 .case-pill").first.click()
+        assert 0 < page.locator("article").count() < 50
+        for name in ("mixed", "finance", "rental"):
+            page.goto(base + f"en-{name}-process-0.html")
+            expect(page.locator(".step").first).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            for fmt in ("json", "pdf"):
+                page.locator("#export summary").click()
+                with page.expect_download() as download:
+                    page.locator(f'[data-format="{fmt}"]').click()
+                data = download.value.path().read_bytes()
+                if fmt == "json":
+                    assert json.loads(data)["totals"]["cases"] > 0
+                else:
+                    assert data.startswith(b"%PDF")
+            page.locator(".mode a").nth(1).click()
+            expect(page.locator(".step").first).to_be_visible()
+        page.goto(base + "ru-ontology.html")
+        page.locator(".entity summary").first.click()
+        page.locator(".relation a").first.click()
+        expect(page.locator("#drawer")).to_be_visible()
+        page.keyboard.press("Escape")
+        page.locator('a[href$="benchmarks/index.html"]').click()
+        expect(page.locator("body")).to_contain_text("430")
+        assert not errors, errors
+        print(width, "OK", flush=True)
+        page.close()
+    browser.close()

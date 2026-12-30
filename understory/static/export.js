@@ -49,7 +49,7 @@
   async function collect(signal) {
     async function read(query) {
       const params = new URLSearchParams({part:"report", lang:language, ...query});
-      const response = await fetch(menu.dataset.base + "?" + params, {signal, cache:"no-store"});
+      const response = await fetch(menu.dataset.report || menu.dataset.base + "?" + params, {signal, cache:"no-store"});
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
     }

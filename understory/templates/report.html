@@ -27,7 +27,7 @@
         <small>{{ t('Все процессы набора без текста сообщений.', 'All processes in this dataset. Message text excluded.') }}</small>
       </div>
     </details>
-    {% if result.chats %}<button class="link" id="edit-open" aria-label="{{ t('Изменить чаты','Edit chats') }}">{{ icon("edit") }} {{ t('Изменить чаты','Edit chats') }}</button>{% endif %}
+    {% if result.chats and not showcase %}<button class="link" id="edit-open" aria-label="{{ t('Изменить чаты','Edit chats') }}">{{ icon("edit") }} {{ t('Изменить чаты','Edit chats') }}</button>{% endif %}
     {% if run %}<button class="plain danger" id="delete" data-id="{{ run.import_id }}" title="{{ t('Удалить данные','Delete data') }}" aria-label="{{ t('Удалить данные','Delete data') }}">{{ icon("trash") }}</button>{% endif %}
   </div>
 </section>
@@ -58,7 +58,7 @@
     <a class="btn primary" href="/upload">{{ t('Загрузить чаты','Upload chats') }}</a>
   </section>
 {% endif %}
-{% if result.chats %}
+{% if result.chats and not showcase %}
 <dialog id="editor" data-endpoint="/revise/{% if run %}private/{{ run.id }}{% else %}demo/{{ source }}{% endif %}" aria-labelledby="editor-title">
   <div class="dialog-body">
     <div class="heading"><h2 id="editor-title">{{ t('Изменить сообщения','Edit messages') }}</h2><button class="plain" data-close aria-label="{{ t('Закрыть','Close') }}">{{ icon("x") }}</button></div>
@@ -76,6 +76,8 @@
     </div>
   </div>
 </dialog>
+{% endif %}
+{% if result.chats %}
 <script type="application/json" id="edit-input">[
 {% for chat in result.chats %}[
 {% for msg in chat.messages %}{{ [msg.m,msg.role,msg.text,(msg.timestamp|date_time if msg.timestamp else "")]|tojson }}{{ "," if not loop.last }}{% endfor %}
