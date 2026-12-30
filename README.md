@@ -13,6 +13,8 @@ Open the demo in Chrome with WebGPU and select **Download and run**. The model r
 
 Try both roles. Ask to rent a car, then switch to the agent and request a photo of the driver's license. Add **Request a driver's license photo** as an action and see how the probabilities change for the same message.
 
+![Understory turns a CSV of print shop chats into a process map, highlights a repeated request and exports the report](docs/images/printing.gif)
+
 ## Why track requests separately?
 
 At 10:10 an agent promises a transfer update by **10:30**. Their next reply at 10:11 is about rent. The transfer update arrives at **10:47**. Counting the next reply would hide a 17-minute delay.
@@ -31,4 +33,4 @@ make up
 
 Open [Upload chats](http://127.0.0.1:8787/upload) and try the [sample CSV](fixtures/custom-printing.csv). Use de-identified data. Run `make down` to stop.
 
-[Watch the upload walkthrough](docs/images/printing.gif) · [Engineering guide](docs/engineering.md) · [Benchmark results and limitations](docs/results.md) · [Privacy](docs/engineering.md#privacy-and-operations)
+[Engineering guide](docs/engineering.md) · [Benchmark results and limitations](docs/results.md) · [Privacy](docs/engineering.md#privacy-and-operations)
