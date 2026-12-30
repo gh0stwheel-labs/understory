@@ -121,6 +121,30 @@ make report
 
 Use the same checkout and model configuration throughout the test. The quick profile is a subset of full. Matching predictions are reused by content and configuration hash. `make report` needs no inference. [Independent labeling and judging](docs/independent.md) are off by default. No private import can be selected for these tasks.
 
+### Measured results
+
+Use [the interactive report](http://127.0.0.1:8000/benchmarks) or inspect the machine-readable [full](reports/full-6ab7ec2e3627/metrics.json) and [quick](reports/quick-6ab7ec2e3627/metrics.json) tables. Both use configuration `6ab7ec2e3627` and Qwen prompt `v17-a3fe43664e`. Scores below are micro F1 rounded to three decimal places. Counts are exact. These numbers measure agreement with specified reference tasks. There is no independent expert evaluation of business outcomes in real customer traffic.
+
+**Bilingual synthetic test.** All 100 histories completed, including the 12 cached quick observations. The generator produced 50 Russian and 50 English scenarios. They include paired variants and translations, so the 100 histories are not statistically independent. Only 14 contained multiple goals. On those 14 histories Membership F1 was **0.974 versus 0.684** for one case per chat. The all-history comparison was 0.995 versus 0.938.
+
+| Product task | TP | FP | FN | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Exact case | 110 | 3 | 4 | 0.969 |
+| Events | 364 | 59 | 32 | 0.889 |
+| Events on shared turns only | 2 | 6 | 6 | 0.250 |
+| Commitment outcomes | 40 | 4 | 4 | 0.909 |
+| Unanswered overdue queue | 14 | 0 | 2 | 0.933 |
+| Redundant requests | 17 | 4 | 1 | 0.872 |
+| Document correction cycles | 18 | 0 | 0 | 1.000 |
+
+The shared-turn subset overlaps the event row. Its low score is a material limitation for interleaved histories. Russian and English event F1 were 0.883 and 0.894. Fixing memberships at the reference partition yielded event F1 of 0.901. With reference events, all three rule detectors reached F1 of 1.000. Replacing the update rule with the next agent reply reduced commitment F1 from 0.909 to 0.636. Merging already extracted cases added 20 cross-case transitions and did not change the episode counts in this sample. All 63 candidate cards passed the internal evidence gate. The gate checks consistency with extracted events, so it can pass incorrect interpretations.
+
+**Throughput.** Apple M3 Pro, 12 logical cores, 36 GiB, native llama.cpp with Metal. For 100 product calls across 388 synthetic turns, wall-clock p50 was 10.549 s and p95 was 15.549 s. The run consumed 192,247 input and 19,906 output tokens, with no retries or invalid JSON on this slice. Generation throughput was 29.793 tokens/s. Peak process physical footprint through these observations was 5,133,211,648 bytes, a lifetime kernel high-water mark that includes earlier warmup. It is distinct from RSS. The 32k server took 1.274 s from process launch to first successful health check with a warm file cache. The initial 16k launch took 16.551 s. The [mixed fixture](snapshots/mixed.json) used 4,098 input and 2,046 output tokens and took 111.008 s in the extraction stage.
+
+**Coverage.** No licensed TWCS copy was configured. The 100 random, 100 challenge and 300 mixed support inputs are unavailable. No other source fills those slots. The SGD mixtures and length stress tests are auxiliary. The [quick manifest](reports/quick-6ab7ec2e3627/manifest.json) records 81 of 82 tasks. Generation on the final 200-turn fixed-membership control was interrupted. Completed long observations remain in quick. The published full profile stops before the four 100- and 200-turn histories. To reproduce the bounded scope with these source revisions, see [the benchmark guide](bench/README.md). Both reports retain partial status.
+
+**Stability.** On the 12 synthetic quick examples, changing technical IDs, repeating the same input and comparing a prefix with an as-of cutoff yielded 36 successful pairs. No input hashes or normalized outcome signatures differed within a pair. All five [public interventions](experiments/verification/regression-counterfactuals.json) passed. Two of the [12 edge cases](experiments/verification/regression-edges.json) failed. Qwen assigned a turn that should have remained ambiguous between two orders. It also missed the intended announcement of a future check. Stability alone does not establish correctness.
+
 ### Regression and error analysis
 
 The [mixed snapshot](snapshots/mixed.json) passed every field of `check_cases.py`. The 50 unique messages have 51 memberships. The overdue case and the late case have different evidence. One was still unanswered in this channel at the cutoff. The other received a reply 17 minutes late.
