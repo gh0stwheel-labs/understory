@@ -28,6 +28,7 @@
     {% endif %}
     <a href="/ontology" {% if view == 'ontology' %}aria-current="page"{% endif %}>{{ t("Онтология","Ontology") }}</a>
     {% if showcase %}<a href="/benchmarks" {% if view == 'benchmarks' %}aria-current="page"{% endif %}>{{ t("Качество анализа","Benchmarks") }}</a>{% endif %}
+    <a href="/live" {% if view == 'live' %}aria-current="page"{% endif %}>{{ t("Живой чат","Live chat") }}</a>
   </nav>
   {% if sources and not showcase %}
   {% include "dataset_menu.html" %}

@@ -95,8 +95,14 @@ async def protect(request: Request, call_next):
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
+    scripts = "script-src 'self'; "
+    if request.url.path == "/live":
+        scripts = (
+            "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
+            "connect-src 'self' https://huggingface.co https://*.hf.co; "
+        )
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        f"default-src 'self'; {scripts}style-src 'self' 'unsafe-inline'; "
         "base-uri 'none'; object-src 'none'; form-action 'self'; "
         "frame-ancestors 'self'"
     )

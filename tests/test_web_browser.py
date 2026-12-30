@@ -59,6 +59,72 @@ def origin(monkeypatch):
 
 
 @pytest.mark.parametrize("width", [360, 1440])
+def test_live_chat_does_not_start_inference_or_upload_on_visit(origin, width):
+    from playwright.sync_api import expect, sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+        page = browser.new_page(viewport={"width": width, "height": 800})
+        requests, errors = [], []
+        page.on("request", lambda r: requests.append((r.method, r.url)))
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.add_init_script("Object.defineProperty(navigator, 'gpu', {value:undefined})")
+        page.goto(origin + "/?lang=ru")
+        page.locator(".intro a[href='/live']").click()
+        expect(page.locator("#load-state")).to_contain_text("нужен WebGPU")
+        expect(page.locator("#hf")).to_be_visible()
+        source = page.evaluate("async () => (await import('/static/live/model.js')).source")
+        assert source.startswith("https://huggingface.co/t-tech/T-Decision-1-0.8B-GGUF/resolve/")
+        assert page.locator("#hf").get_attribute("href") == source + "?download=true"
+        expect(page.locator(".response")).to_be_hidden()
+        expect(page.locator("#load")).to_be_hidden()
+        page.locator("#starter button").first.click()
+        expect(page.locator("#draft")).to_have_value("Хочу арендовать автомобиль.")
+        page.locator("[data-role=agent]").click()
+        expect(page.locator("[data-role=agent]")).to_have_attribute("aria-pressed", "true")
+        page.locator("#draft").fill("Тестовое сообщение")
+        page.locator("#draft").press("Enter")
+        expect(page.locator("#send")).to_be_disabled()
+        expect(page.locator("#turns")).to_be_empty()
+        expect(page.locator(".mode-bar")).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors
+        assert all(m == "GET" and url.startswith(origin + "/") for m, url in requests)
+        assert not any(".wasm" in url or ".gguf" in url for _, url in requests)
+        page.locator("header a[href='/upload']").click()
+        expect(page.locator("input[type=file]").first).to_be_attached()
+        browser.close()
+
+
+def test_live_probabilities_require_all_labels(origin):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+        page = browser.new_page()
+        page.goto(origin + "/live?lang=ru")
+        result = page.evaluate("""async () => {
+            const {distribution} = await import('/static/live/model.js');
+            const x = {id:1, logprob:Math.log(0.125)};
+            const y = {id:2, logprob:Math.log(0.375)};
+            const z = {id:3, logprob:Math.log(0.5)};
+            function rejected(rows, ids = [1, 2]) {
+                try { distribution(rows, ids); }
+                catch (e) { return e.message; }
+                return false;
+            }
+            return {
+                p:distribution([z, y, x], [1, 2]),
+                invalid:[rejected([x, z]), rejected([x, x, y]),
+                         rejected([x, {...y, logprob:NaN}]), rejected([x, y], [1, 1])]
+            };
+        }""")
+        assert result["p"] == pytest.approx([0.25, 0.75])
+        assert result["invalid"] == ["scores", "scores", "scores", "labels"]
+        browser.close()
+
+
+@pytest.mark.parametrize("width", [360, 1440])
 def test_browser(origin, width, monkeypatch, tmp_path):
     from playwright.sync_api import expect, sync_playwright
 
@@ -128,7 +194,7 @@ def test_browser(origin, width, monkeypatch, tmp_path):
         page.on("dialog", lambda dialog: dialog.accept())
         page.locator("#delete").click()
         page.wait_for_url(origin + "/")
-        page.locator(".intro .btn").click()
+        page.locator(".intro a[href='/upload']").click()
         check("upload")
         draft = "Клиент: Где мой заказ?\nОператор: Проверяю."
         page.locator("#transcript").fill(draft)

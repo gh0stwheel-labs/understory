@@ -1,0 +1,132 @@
+{
+  "action": "What does the CURRENT speaker do in this turn? Match the actor, intent and object. Select an existing definition only for the same action and object type.",
+  "actions": {
+    "agent": [
+      [
+        "agent.promise_update.status",
+        "promise update status — agent · promise update status"
+      ],
+      [
+        "agent.update.status",
+        "update status — agent · update status"
+      ],
+      [
+        "agent.provide.cost",
+        "provide cost — agent · provide cost"
+      ],
+      [
+        "agent.provide.fee",
+        "provide fee — agent · provide fee"
+      ],
+      [
+        "agent.request.order_id",
+        "request order id — agent · request order id"
+      ],
+      [
+        "agent.request.receipt",
+        "request receipt — agent · request receipt"
+      ],
+      [
+        "agent.reject.receipt",
+        "reject receipt — agent · reject receipt"
+      ],
+      [
+        "NONE",
+        "Meaningful action missing from the options, or a different object"
+      ],
+      [
+        "UNSURE",
+        "Intent or object unclear"
+      ],
+      [
+        "IGNORE",
+        "No business action, greeting or thanks only"
+      ],
+      [
+        "MULTIPLE",
+        "Several distinct business actions in the current message"
+      ]
+    ],
+    "customer": [
+      [
+        "customer.provide.order_id",
+        "provide order id — customer · provide order id"
+      ],
+      [
+        "customer.request.status",
+        "request status — customer · request status"
+      ],
+      [
+        "customer.reminder.status",
+        "reminder status — customer · reminder status"
+      ],
+      [
+        "customer.request.topic",
+        "request topic — customer · request topic"
+      ],
+      [
+        "customer.request.cost",
+        "request cost — customer · request cost"
+      ],
+      [
+        "customer.request.fee",
+        "request fee — customer · request fee"
+      ],
+      [
+        "customer.provide.receipt",
+        "provide receipt — customer · provide receipt"
+      ],
+      [
+        "NONE",
+        "Meaningful action missing from the options, or a different object"
+      ],
+      [
+        "UNSURE",
+        "Intent or object unclear"
+      ],
+      [
+        "IGNORE",
+        "No business action, greeting or thanks only"
+      ],
+      [
+        "MULTIPLE",
+        "Several distinct business actions in the current message"
+      ]
+    ]
+  },
+  "case": "Which customer goal does the CURRENT turn address? Follow replies, topic and order references. Resume an earlier goal after interruptions. A separate transaction is a new goal.",
+  "cases": [
+    [
+      "NEW_CASE",
+      "First mention of a new goal or separate transaction"
+    ],
+    [
+      "IGNORE",
+      "No business topic or unrelated small talk"
+    ],
+    [
+      "UNSURE",
+      "Ambiguous, insufficient information"
+    ],
+    [
+      "MULTIPLE",
+      "Addresses several independent goals at once"
+    ]
+  ],
+  "objects": {
+    "agent.promise_update.status": "status",
+    "agent.provide.cost": "cost",
+    "agent.provide.fee": "fee",
+    "agent.reject.receipt": "receipt",
+    "agent.request.order_id": "order_id",
+    "agent.request.receipt": "receipt",
+    "agent.update.status": "status",
+    "customer.provide.order_id": "order_id",
+    "customer.provide.receipt": "receipt",
+    "customer.reminder.status": "status",
+    "customer.request.cost": "cost",
+    "customer.request.fee": "fee",
+    "customer.request.status": "status",
+    "customer.request.topic": "topic"
+  }
+}

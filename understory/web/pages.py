@@ -1,5 +1,6 @@
 """HTML reports share a view model, with different access rules for snapshots and uploads."""
 
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -28,6 +29,17 @@ templates.env.filters.update(
     label=label,
     plural=plural,
 )
+
+
+@pages.get("/live")
+async def live(request: Request):
+    # Pairs preserve the option order used for assigning T-Decision token IDs.
+    config = json.loads(Path("configs/live.json").read_text())
+    return templates.TemplateResponse(
+        request=request,
+        name="live.html",
+        context=dict(title=t("Живой чат", "Live chat"), view="live", config=config),
+    )
 
 
 def _private_reports(request: Request) -> dict[str, dict]:

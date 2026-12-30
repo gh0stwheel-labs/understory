@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -78,6 +79,16 @@ with sync_playwright() as driver:
         page.wait_for_url("**/ru.html*v=*")
         page.locator('a[href*="benchmarks/index.html"]').click()
         expect(page.locator(".language [aria-current]")).to_have_text("RU")
+        page.locator('header .sections a[href*="ru-live.html"]').click()
+        expect(page.locator(".live-title h1")).to_have_text("T-Decision 0.8B")
+        expect(page.locator("#hf")).to_have_attribute("href", re.compile(r"\.gguf\?download=true$"))
+        expect(page.locator(".response")).to_be_hidden()
+        expect(page.locator("#turns")).to_be_empty()
+        page.locator("#starter button").first.click()
+        expect(page.locator("#draft")).to_have_value("Хочу арендовать автомобиль.")
+        expect(page.locator("#send")).to_be_disabled()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator('header a[href*="benchmarks/index.html"]').click()
         page.evaluate("document.fonts.ready")
         assert switcher.bounding_box() == position
         page.locator(".language [lang=en]").click()

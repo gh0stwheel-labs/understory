@@ -4,12 +4,18 @@
   <div class="intro">
     <h1>{{ t("Найдите процессы в чатах клиентов", "Discover processes in customer chats") }}</h1>
     <p>{{ t("Understory покажет, как решаются вопросы клиентов, где задерживаются ответы и какие данные запрашивают повторно.", "Understory maps how your team handles customer requests, where replies take longer and which details customers have to repeat.") }}</p>
+    <div class="buttons">
     {% if showcase %}
     <a class="btn primary" href="/demo/mixed">{{ t("Разобрать 50 сообщений","Explore 50 messages") }} {{ icon("arrow") }}</a>
-    <a class="btn" id="watch-upload" href="/static/printing.gif">{{ icon("play") }} {{ t("Как загрузить свои чаты","Watch a CSV upload") }}</a>
-    <small>{{ t("Готовые результаты. Для загрузки и повторного анализа запустите приложение локально.","Precomputed results. Run locally to upload or reanalyse chats.") }}</small>
     {% else %}
     <a class="btn primary" href="/upload">{{ t("Вставить текст или загрузить файл","Paste text or upload a file") }} {{ icon("arrow") }}</a>
+    {% endif %}
+    <a class="btn" href="/live">{{ icon("chat") }} {{ t("Живой чат","Live chat") }}</a>
+    </div>
+    {% if showcase %}
+    <a class="link" id="watch-upload" href="/static/printing.gif">{{ icon("play") }} {{ t("Как загрузить свои чаты","Watch a CSV upload") }}</a>
+    <small>{{ t("Примеры разобраны заранее. Живой чат работает в браузере. Для загрузки файлов запустите приложение локально.","Samples are precomputed. Live chat runs in your browser. Run locally to upload files.") }}</small>
+    {% else %}
     <small>{{ t("Используйте обезличенные чаты на русском или английском.","Use de-identified chats in English or Russian.") }}</small>
     {% endif %}
   </div>

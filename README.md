@@ -4,13 +4,15 @@
 
 An agent replied at 10:11, but the reply concerned rent. The promised transfer update was due at 10:30 and arrived at 10:47. [Inspect the 17-minute delay](https://gh0stwheel-labs.github.io/understory/en-mixed-process-0.html) in the process map and follow the finding to the chat. One message belongs to both requests.
 
-GitHub Pages serves three precomputed Qwen analyses of synthetic conversations. Explore branches, switch languages and download PDF or JSON directly in your browser. Uploads, edits and live inference run in the local application.
+**[Live chat](https://gh0stwheel-labs.github.io/understory/en-live.html) · [Живой чат](https://gh0stwheel-labs.github.io/understory/ru-live.html)** runs T-Decision 0.8B in your browser. Use Chrome with WebGPU and WebAssembly JSPI. Choose **Download and run** or open the [pinned GGUF](https://huggingface.co/t-tech/T-Decision-1-0.8B-GGUF/resolve/03bbed48a65b0df9afcba4e767935ca888fa46e3/T-Decision-1-0.8B-Q5_K_M.gguf?download=true) from disk. The browser verifies all 1,055,569,792 bytes by SHA-256 and caches the model when possible. Write both sides of a conversation to see probabilities over the available cases and actions. Messages stay in the tab.
+
+GitHub Pages also serves three precomputed Qwen analyses of synthetic conversations. Explore branches, switch languages and download PDF or JSON directly in your browser. File uploads and edits run in the local application.
 
 **Which support processes recur, where do their paths diverge and which steps need attention?**
 
 Understory audits exported Russian and English support histories. It follows parallel customer goals through interruptions, extracts a case-local event log and turns verified evidence into three operational checks. A missed update, a request for information the customer already supplied and a correction after an explicit defect each lead back to the source messages. Nothing is sent to customers.
 
-The interface opens in English by default. Switch to Russian in the header. The browser remembers your language choice. The bundled examples are synthetic. The application uses one local Qwen model. Python computes route groups, timings and recommendations. The browser builds a prefix tree and counts the cases at each step.
+The interface opens in English by default. Switch to Russian in the header. The browser remembers your language choice. The bundled examples are synthetic. File analysis uses one local Qwen model. Python computes route groups, timings and recommendations. The browser builds a prefix tree and counts the cases at each step.
 
 ## Try the product
 

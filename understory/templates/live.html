@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/live/chat.css">
+<script defer src="/static/live/sha256.js"></script>
+<script type="module" src="/static/live/chat.js"></script>
+{% endblock %}
+{% block main %}
+<script type="application/json" id="live-config">{{ config|tojson }}</script>
+<section class="live">
+  <div class="live-title">
+    <div>
+      <h1>T-Decision 0.8B</h1>
+      <a id="hf" class="link" href="https://huggingface.co/t-tech/T-Decision-1-0.8B-GGUF/resolve/03bbed48a65b0df9afcba4e767935ca888fa46e3/T-Decision-1-0.8B-Q5_K_M.gguf?download=true" target="_blank" rel="noopener noreferrer">
+        {{ icon("down") }} {{ t("Скачать GGUF с Hugging Face","Download GGUF from Hugging Face") }}
+      </a>
+    </div>
+    <div id="startup">
+      <button id="pick" class="btn" hidden>{{ t("Открыть GGUF","Open GGUF") }}</button>
+      <button id="load" class="btn primary" disabled>{{ t("Загрузить и запустить","Download and run") }}</button>
+      <button id="abort" class="btn" hidden>{{ t("Отменить","Cancel") }}</button>
+      <input id="weights" hidden type="file" accept=".gguf">
+    </div>
+    <span id="backend" hidden>WebGPU</span>
+  </div>
+  <p id="load-state" role="status">{{ t("Проверяем WebGPU…","Checking WebGPU…") }}</p>
+  <progress hidden id="load-progress" max="1055569792" aria-label="{{ t('Загрузка модели','Loading model') }}"></progress>
+  <div id="live-error" class="error" role="alert" hidden></div>
+  <div class="conversation sheet">
+    <section class="thread">
+      <div class="live-head">
+        <h2>{{ t("Переписка","Conversation") }}</h2>
+        <button class="link" id="clear" hidden>{{ icon("repeat") }} {{ t("Начать заново","Start over") }}</button>
+      </div>
+      <div id="messages">
+        <div id="starter" role="group" aria-label="{{ t('Примеры','Examples') }}">
+          <button>{{ t("Хочу арендовать автомобиль.","I’d like to rent a car.") }}</button>
+          <button>{{ t("Где мой перевод?","Where is my transfer?") }}</button>
+        </div>
+        <div id="turns" aria-label="{{ t('Реплики','Messages') }}"></div>
+      </div>
+      <form id="compose" autocomplete="off">
+        <div class="compose-tools">
+          <div id="roles" class="switch" role="group" aria-label="{{ t('Автор','Speaker') }}">
+            <button type="button" data-role="customer" aria-pressed="true">{{ icon("person") }} {{ t("Клиент","Customer") }}</button>
+            <button type="button" data-role="agent" aria-pressed="false">{{ icon("headset") }} {{ t("Оператор","Agent") }}</button>
+          </div>
+          <span id="activity" role="status" hidden></span>
+        </div>
+        <div class="entry">
+          <textarea id="draft" rows="2" required spellcheck="false" autocomplete="off" aria-label="{{ t('Сообщение','Message') }}" placeholder="{{ t('Введите сообщение…','Type a message…') }}"></textarea>
+          <button id="send" class="btn primary" aria-label="{{ t('Отправить','Send') }}" disabled>{{ icon("arrow") }}</button>
+        </div>
+      </form>
+    </section>
+    <section class="response" aria-labelledby="response-title">
+      <div class="live-head">
+        <h2 id="response-title">{{ t("Вероятности","Probabilities") }}</h2>
+        <span id="elapsed"></span>
+      </div>
+      <div id="results"></div>
+      <form id="add-action" hidden autocomplete="off">
+        <button type="button" id="add" class="link">{{ icon("plus") }} {{ t("Добавить действие","Add action") }}</button>
+        <div id="new-action" hidden>
+          <label for="definition" id="definition-label"></label>
+          <input id="definition" maxlength="120" required spellcheck="false" placeholder="{{ t('Например, запрос фото прав','E.g. request a driving licence photo') }}">
+          <div class="buttons">
+            <button class="btn primary">{{ t("Добавить и пересчитать","Add and rescore") }}</button>
+            <button class="link" type="button" id="dismiss">{{ t("Отменить","Cancel") }}</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+  <footer>
+    <button class="link" id="forget" hidden>{{ t("Удалить модель из кеша","Remove cached model") }}</button>
+  </footer>
+</section>
+{% endblock %}

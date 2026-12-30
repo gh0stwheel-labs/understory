@@ -29,6 +29,8 @@ def route(path, language, query):
         return "index.html" if language == "en" else "ru.html"
     if path == "/ontology":
         return f"{language}-ontology.html"
+    if path == "/live":
+        return f"{language}-live.html"
     if path == "/benchmarks":
         return "benchmarks/en.html" if language == "en" else "benchmarks/index.html"
     if path.startswith(("/benchmarks/", "/examples/", "/static/")):
@@ -76,6 +78,7 @@ def compile_site(client):
 
     for lang in ("en", "ru"):
         page("/")
+        page("/live")
         page("/ontology")
         for name in EXAMPLES:
             path = "/demo/" + name
@@ -108,6 +111,15 @@ def build():
         "app.js",
         "style.css",
         "dashboard.css",
+        "live/chat.css",
+        "live/chat.js",
+        "live/dialogue.js",
+        "live/sha256.js",
+        "live/model.js",
+        "live/labels.json",
+        "live/LICENSE.txt",
+        "live/wllama.js",
+        "live/td.wasm",
         "dashboard.js",
         "process-tree.js",
         "export.js",
@@ -171,6 +183,10 @@ def build():
             "static/dashboard.js",
             "static/dashboard.css",
             "static/style.css",
+            "static/live/chat.css",
+            "static/live/chat.js",
+            "static/live/model.js",
+            "static/live/sha256.js",
         )
     }
     # Pages caches each HTML URL independently. Keep navigation within a single build.
