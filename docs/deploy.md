@@ -38,6 +38,16 @@ To exercise local TLS only, set DOMAIN=localhost, BIND_ADDRESS=127.0.0.1, HTTP_P
 - Deleting all imports cancels outstanding upload reads and invalidates late previews. A total model outage marks the run failed. Owners can retry it from the progress dialog or with `/retry` in Telegram while the import remains active. A changed observation cutoff clears the previous completeness confirmation.
 - Use the same pinned model, context and build as the published report for comparisons. Run a separate benchmark checkout on the target hardware, away from live traffic. Record actual cold start, latency and memory. Do not infer CPU throughput from Apple Metal measurements.
 
+## CPU and privacy check
+
+With the containers healthy, run the following from the checkout. The probe uses a two-turn synthetic request and does not require Telegram. Run on a quiet installation. The elapsed time includes the one-second status polling interval.
+
+```sh
+docker compose exec -T app /app/.venv/bin/python - --live < scripts/verify_compose.py
+```
+
+The probe checks the image fixture allowlist, reaches the local model through FastAPI, verifies that another session cannot read the export and confirms that a unique test string is absent from both database rows and the owner's aggregate export. Finally it checks deletion. Inspect logs locally for the same sentinel before allowing private material.
+
 ## Upgrade and rollback
 
 Record the current Git hash, image IDs, model digest, environment and Caddy data volume. Verify that a rollback checkout has its own matching reports and snapshots. Use a maintenance window, stop new imports, finish or cancel active work and warn users that in-memory sessions expire on restart. Keep a protected backup of the dedicated PostgreSQL database and Caddy state according to retention policy. Rebuild and verify the candidate with a fresh local project name before replacing the deployment.
