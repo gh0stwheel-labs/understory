@@ -17,7 +17,7 @@ BROWSER_CHANNEL=chrome .venv/bin/python scripts/browser.py --live
 | Evidence | Message 7 had two case links. The full history restored all 50 messages. The late update was at 10:47. A 10:11 reply concerned another goal. |
 | Revision | Removing the initial reference reprocessed one conversation and reused eleven. Both the numerator and the eligible population changed, from 3/6 to 2/5. |
 | Upload | Previewed a four-turn TXT, ran Qwen, opened the original turns and deleted the session. The report was inaccessible after deletion. |
-| Failure inspection | The rental graph exposed the messages supporting a mislabeled passport request. See the [error analysis](../README.md#measured-results). |
+| Failure inspection | The rental graph exposed the messages supporting a mislabeled passport request. See the [error analysis](results.md#regression-and-error-analysis). |
 | Evaluation | The final desktop and mobile pass opened the bounded full report, inspected the development series and selected the token chart. |
 
 ## Reproduction

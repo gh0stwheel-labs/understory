@@ -87,7 +87,7 @@ Only synthetic stories support all four passes. The fixed and product calls each
 
 ## Artifacts
 
-`python -m bench report --profile quick` selects a specific run. Without an explicit profile the order is full, quick, dev, smoke. The static report and downloads are written to `reports/<profile>-<hash-prefix>/` and `reports/latest/`. Use `--no-latest` when archiving a separate comparison without changing the latest files. Open the generated index locally. See [Langfuse export](../README.md#langfuse) for optional telemetry.
+`python -m bench report --profile quick` selects a specific run. Without an explicit profile the order is full, quick, dev, smoke. The static report and downloads are written to `reports/<profile>-<hash-prefix>/` and `reports/latest/`. Use `--no-latest` when archiving a separate comparison without changing the latest files. Open the generated index locally. See [Langfuse export](../docs/engineering.md#langfuse) for optional telemetry.
 
 - `manifest.json` is an allowlisted reproduction record. It contains no file paths of private sources, API tokens or chat IDs.
 - `metrics.json` contains `slices.<source>.metrics.<mode>.<attempted|successful>.<stratum>`. Strata include all, single, multi, language, length and where applicable mixture type. The interchange counts, support, optional layer coverage, paired variants, error reasons and performance remain separate.
