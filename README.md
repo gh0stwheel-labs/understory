@@ -1,0 +1,146 @@
+# Understory
+
+**Which customer is still waiting, and what should support change first?**
+
+Understory audits exported Russian and English support histories. It follows parallel customer goals through interruptions, extracts a case-local event log and turns verified evidence into three operational checks. A missed update, a request for information the customer already supplied and a correction after an explicit defect each lead back to the source messages. Nothing is sent to customers.
+
+The interface is in Russian. The bundled examples are synthetic. The application uses one local Qwen model. All business arithmetic is Python.
+
+![Understory support audit](docs/images/overview.png)
+
+## Try the product
+
+Start with the [mixed conversation](http://127.0.0.1:8000/demo/mixed). Open the evidence, switch to the whole chat and inspect the two different actions in one shared message. Compare the next operator reply in the channel with the reply for the relevant case. Open [transfer audits](http://127.0.0.1:8000/demo/finance), change one customer message and rerun the changed conversation. [Car rental](http://127.0.0.1:8000/demo/rental) demonstrates process discovery in another domain. Use [your own de-identified example](http://127.0.0.1:8000/upload) or [inspect the evaluation](http://127.0.0.1:8000/benchmarks).
+
+The checked-in reports are timestamped model results. Reading them requires no GPU, registration, external inference or Telegram token. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
+
+<table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile decision and next step"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
+
+## Quickstart
+
+Use Python 3.12, uv, Make and curl. The artifact installer supports Apple Silicon and Linux x86-64/arm64 on compatible systems. macOS uses the command line developer tools for a kernel memory probe. Linux requires a compatible glibc, libcurl and OpenMP runtime. The [Compose deployment](docs/deploy.md) packages the CPU runtime separately.
+
+```sh
+make setup
+make test
+make bench-smoke
+make models
+make server
+```
+
+Keep the local server running. In another terminal, from the repository root, run the following.
+
+```sh
+make model-smoke
+make demo
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000). Run `make smoke` in a separate terminal to check liveness, model readiness, demos, the benchmark, preview ownership and deletion. The local launch binds to loopback. Use a modern browser on localhost or 127.0.0.1 so that Secure cookies work. For a remote machine use HTTPS. See [.env.example](.env.example) for optional settings. The local commands read exported environment variables. Compose reads its env file.
+
+### Input formats and CLI
+
+- UTF-8 CSV accepts comma or semicolon, an optional BOM, quoted multiline fields and string IDs. Required columns are conversation_id, role and text. Optional fields are message_id, timestamp, reply_to and participant_id. Supported aliases are ticket_id, sender_type, body and created_at.
+- TXT accepts customer, agent, Клиент, Менеджер and Оператор followed by a colon. Lines without a prefix continue the current message. A line containing three hyphens separates conversations.
+- Telegram Desktop JSON accepts one chat. Confirm participant roles in order of first appearance. Only plain text and text fragments are read. Media and service messages are counted and skipped.
+
+Public compatibility outputs are deliberately limited to bundled fixture bytes. General CLI exports contain counts and bounded outcome fields. The CLI uses the same importer, cutoffs, validator and mining code as the web process. Evaluation scripts read references separately.
+
+```sh
+source .venv/bin/activate
+python -m understory analyze fixtures/mixed-50.csv --as-of 2026-12-04T14:30:00+07:00 --cases-output /tmp/cases.json
+python check_cases.py /tmp/cases.json
+python -m understory analyze fixtures/understory-demo.csv --output /tmp/base.json
+python -m understory analyze fixtures/understory-edited.csv --output /tmp/edit.json
+python check_report.py /tmp/base.json /tmp/edit.json
+python -m understory analyze fixtures/rental.csv --primary-output /tmp/rental.json
+python check_discovery.py /tmp/rental.json
+python -m understory analyze fixtures/result.json --roles '{"p1":"customer","p2":"agent"}'
+```
+
+An exact checker can exit nonzero on a valid but inaccurate model response. Compare the checker breakdown with the independent deterministic tests. Rebuilding public reports with `make snapshots` makes new local model calls and replaces the corresponding synthetic snapshot files. Preserve the original Git revision when comparing runs.
+
+## Architecture and data flow
+
+```mermaid
+flowchart LR
+    Web[FastAPI + Jinja] --> Import
+    Bot[Optional aiogram] --> Import
+    CLI[Local CLI] --> Import
+    Import[Parse, validate roles, mask] --> Prefix[Whole history through cutoff]
+    Prefix --> Q[Local Qwen via llama.cpp]
+    Q --> V[Schema, coverage, exact evidence]
+    V -->|validated cases| M[DFG and three deterministic detectors]
+    V -->|invalid twice| E[Explicit exclusions]
+    M --> Gate[Recheck facts and arithmetic]
+    Gate --> Report[Owner report or public synthetic snapshot]
+    E --> Report
+    Web --> Meta[(SQLite or PostgreSQL counters)]
+    Bot --> Meta
+    V -. generic keys within this import .-> Prefix
+    subgraph Offline evaluation
+        Inputs[Masked public inputs] --> CLI
+        Refs[Separated labels] --> Score[Scoring]
+        Score --> Public[Allowlisted aggregates]
+    end
+    Report -. benchmark samples only .-> Score
+```
+
+One web worker owns expiring RAM state, a bounded in-process queue and a single active analysis. The model server is a separate local process with one slot. HTTP inference is asynchronous. The only persistent private service data are opaque keys, salted owners, lifecycle states, expiry and counters. Reports with quoted messages are owner-only and volatile. The application never loads the benchmark references.
+
+### Case discovery
+
+A conversation is a container. A case is a goal the customer can resolve or cancel independently. A message may belong to more than one goal. A new order may start another case in the same business process. Message references and entity markers are local to one chat. Unassignable messages stay visible. No timer splits the conversation.
+
+Qwen reads all rows in one request with an initially empty catalog. A bounded set of validated generic keys can carry forward within an import. The positional decoding grammar projects back to [the strict schema](configs/extraction.schema.json). The code checks membership, source speaker, exact quotes, offsets and status evidence. A failed generation has one full retry. Unusable chats are excluded explicitly. See [decoding experiments](docs/decoding.md).
+
+A directly-follows graph connects successive steps within each case and process. Simultaneous actions form a single step. Each node uses role, act and object type. Subjects distinguish instances locally. Edges retain transition frequencies, distinct supporting cases and both source positions. An unclear gap interrupts the path.
+
+### Business signals
+
+| Decision | Evidence and population | Proposed intervention and guardrail |
+| --- | --- | --- |
+| Who needs a reply? | A literal commitment, first substantive update about the same object and observation cutoff. Timeliness uses observed replies only. Pending, overdue without a visible answer and uncertain cases stay separate. | Check the operation and other channels before contacting anyone. Pilot reminders. Track on-time replies, repeat pings and observation coverage. |
+| Did we ask twice? | Valid supply followed by another request for the same object. Confirmations and explicit defects are excluded. A narrower transfer control asks whether one ID was present at first contact. | Surface known fields to the operator. Track repeats per 100 eligible cases and wrong-order links. |
+| Did a defect cause resubmission? | Provision, explicit rejection, request, new provision. An unfinished correction is separate. | Explain requirements at first request. Track resubmissions and unanswered initial requests. |
+
+Dates must have a reliable offset. The default cutoff is the last reliable timestamp in each chat. An earlier explicit cutoff removes future messages **before** inference. For the 24-hour nonresponse observation, `--complete-window` additionally requires an explicit cutoff. Customer waiting time does not measure staff labor. No revenue, savings or causal effect is inferred. [Measurement definitions](docs/mining.md) include the additional observational checks.
+
+## Evaluation
+
+See [Understory-Bench](bench/README.md) for pinned data preparation, task definitions, reproducibility, resume behavior and comparison commands. [Source cards](bench/DATA.md) describe licenses and permitted claims. The protocol separates case discovery, extraction at fixed boundaries, rules at known events and end-to-end inference. Discovery and end-to-end share one actual response. One-chat grouping, collapsing extracted cases and taking the next agent reply each change one decision. There is no combined quality percentage.
+
+```sh
+make bench-prepare
+make bench-dev
+make benchmark
+make bench-full
+make report
+```
+
+Use the same checkout and model configuration throughout the test. The quick profile is a subset of full. Matching predictions are reused by content and configuration hash. `make report` needs no inference. [Independent labeling and judging](docs/independent.md) are off by default. No private import can be selected for these tasks.
+
+### Development history
+
+Open [experiment history](http://127.0.0.1:8000/benchmarks/development) to compare nine measurements on the same eight development histories. Click a bar to see its underlying counts, prompt identifier, retry count, run ID and commit. The chart requires matching input, reference and weight hashes, server build, context and host configuration. It excludes partial synthetic cohorts. The model weights never change, so there is no training loss curve.
+
+The [first open-fixture response](experiments/baseline/mixed.json) used 2,721 input tokens and 1,291 output tokens in 48.427 s. It passed JSON Schema validation but grouped the first 20 messages into the transfer case, including unrelated rental turns. It also failed exact evidence checking. The [decoding notes](docs/decoding.md) describe how subsequent versions constrained evidence and case membership. Some changes improved one metric while hurting another. In particular, v15 recovered all eight synthetic partitions while missing both expected redundant requests. V16 recovered the requests but failed validation on one entire history. These are development outcomes.
+
+The [16k tokenizer probe](experiments/v8/context-16k.json) counted 10,639 input tokens for 200 repeated messages. With 8,192 tokens reserved this exceeded 16,384. A [32k probe](experiments/context-32k.json) on a later prompt counted 10,827 and allowed the reserve. These probes measure capacity only. Generation and scoring on the independent long histories are reported separately.
+
+## Privacy and operations
+
+Public demos and uploads are intended for synthetic or previously de-identified material. Format-based masking and local model redactions are incomplete. Names, atypical identifiers, or sensitive facts can remain visible in an owner session. The raw upload and reverse mapping are never written to persistent application storage. Default limits are 2 MiB, 200 conversations, 5,000 messages and 4,000 characters per message. Use “Удалить данные” or let the session expire after 60 minutes. On restart re-import the data.
+
+The web adapter enforces owner checks, Secure HttpOnly cookies, CSRF tokens, rate and queue limits, output escaping, and signed, fresh Telegram Mini App identity. Telegram handles any content sent there separately. No link or attachment from a conversation is fetched. Optional Langfuse receives numeric stage measurements through an isolated tracer. The same timings are available locally without credentials. [Deployment and rollback](docs/deploy.md) cover HTTPS, network isolation and operating limits.
+
+## Design decisions and trade-offs
+
+- **One local model.** [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) targets a small bilingual installation with constrained generation. The [Unsloth GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9) is UD-Q4_K_XL, Apache-2.0, SHA-256 `4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd`. The [server](https://github.com/ggml-org/llama.cpp/releases/tag/b13808) uses temperature 0, seed 42, one slot, disabled prompt caching and no context shifting. The measured setup uses 32,768 context tokens with 8,192 reserved for output. Different runtimes and hardware can still change predictions.
+- **Whole histories.** This preserves cross-topic replies and returns after a pause. Long inputs can exceed context or output capacity. There is no silent truncation, retrieval or remote fallback.
+- **Deterministic measurement.** A model proposes semantics. Code computes time, case populations and evidence. Inspectable arithmetic can still describe the wrong event if the model misunderstood it.
+- **No fine-tuning.** This iteration has no independent expert labels of business goals in real support traffic. Public regressions are visible during development. Tuning weights on these examples would make the demonstration less informative.
+- **Automatic labels have limits.** Human IRC links describe discussion structure. Mixed history origin is a construction fact. Synthetic event truth describes controlled scenarios. A reply graph is an indirect proxy. Agreement between two teachers is conditional on agreement and can inherit shared errors. A separate judge can review claims but cannot validate operational impact.
+
+## Future work
+
+Collect a permitted, unseen sample of real support histories. Freeze a double-annotation guide, adjudicate disputed units, report agreement and evaluate on untouched conversations. Measure the proposed reminder policy in a controlled pilot with a predeclared observation window, coverage and wrong-recipient guardrails. Revisit model capacity, long-context strategy or fine-tuning only with a documented failure analysis.
