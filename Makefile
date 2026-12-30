@@ -43,11 +43,11 @@ bench-smoke:
 	$(PY) -m bench smoke
 
 benchmark:
-	$(PY) -m bench quick
+	$(PY) -m bench quick $(if $(BENCH_LIMIT),--limit $(BENCH_LIMIT))
 	$(PY) -m bench.regression --counterfactuals
 
 bench-full:
-	$(PY) -m bench full
+	$(PY) -m bench full $(if $(BENCH_LIMIT),--limit $(BENCH_LIMIT))
 
 bench-label:
 	$(PY) -m bench.independent label

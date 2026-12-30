@@ -43,6 +43,8 @@ An independent pair of teachers and a separate judge are **optional**. The comma
 
 ## Evaluation populations
 
+For a bounded run, `make benchmark BENCH_LIMIT=42` or `make bench-full BENCH_LIMIT=226` passes a count of histories to the runner. These values select the prefix before the first 100-turn group **only in the published source configuration without TWCS**. Inspect the prepared lengths before choosing a limit for different sources. Completed observations are retained and the planned denominator stays unchanged. A partial result remains explicitly marked. Omit the limit to resume missing keys later.
+
 | Profile | Synthetic | Human IRC | TWCS random | TWCS challenge | TWCS mixtures | Extra SGD | Long regression |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | smoke · dev rules | 8 | — | — | — | — | — | — |
