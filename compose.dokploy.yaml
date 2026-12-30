@@ -1,0 +1,66 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      FORWARDED_ALLOW_IPS: "${TRUSTED_PROXY_IP:?Set the verified Traefik source address}"
+      LLAMA_URL: http://llama:8080
+      DATABASE_URL: postgresql://understory:${POSTGRES_PASSWORD:?Set a fresh URL-safe password}@db:5432/understory
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      PRIVATE_TTL_MINUTES: ${PRIVATE_TTL_MINUTES:-60}
+      QUEUE_LIMIT: ${QUEUE_LIMIT:-4}
+      UNDERSTORY_LANGFUSE: ${UNDERSTORY_LANGFUSE:-0}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on:
+      db:
+        condition: service_healthy
+      llama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [dokploy-network, internal]
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: understory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: understory
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "understory"]
+      interval: 5s
+      retries: 10
+    networks: [internal]
+  llama:
+    build:
+      context: .
+      dockerfile: deploy/llama.Dockerfile
+    command: ["-c", "${LLAMA_CTX:-32768}", "-ngl", "0"]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    volumes:
+      - ${MODEL_PATH:?Set the absolute host GGUF path}:/models/qwen.gguf:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+networks:
+  dokploy-network:
+    external: true
+  internal:
+    internal: true
+volumes:
+  pg_data:
