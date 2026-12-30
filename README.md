@@ -121,6 +121,16 @@ make report
 
 Use the same checkout and model configuration throughout the test. The quick profile is a subset of full. Matching predictions are reused by content and configuration hash. `make report` needs no inference. [Independent labeling and judging](docs/independent.md) are off by default. No private import can be selected for these tasks.
 
+### Regression and error analysis
+
+The [mixed snapshot](snapshots/mixed.json) passed every field of `check_cases.py`. The 50 unique messages have 51 memberships. The overdue case and the late case have different evidence. One was still unanswered in this channel at the cutoff. The other received a reply 17 minutes late.
+
+The [finance snapshot](snapshots/finance.json) has eight transfer status cases, six eligible first references and three repeats. Editing the first chat to remove its ID produced 2/5 on a live rerun with the other 11 results reused. Asking for the operation time instead produced 2/6. These are open regression cases. No observed difference represents measured financial savings.
+
+The [rental snapshot](snapshots/rental.json) illustrates an error missed by the citation checks. In R05 and R06, Qwen labels a passport request as a driving licence request. The graph exposes the source turns under each transition. Of 32 messages all received a primary action, yet action-pair F1 is 0.444 (18 TP, 20 FP, 25 FN) and transition-pair F1 is 0.500 (7 TP, 8 FP, 6 FN). Prior terminology from the same import may influence later classifications. Establishing that cause would require a separate catalog ablation.
+
+![The rental map with quotes behind the first transition](docs/images/rental.png)
+
 ### Development history
 
 ![Measured event F1 over development versions](docs/images/development.png)
@@ -132,6 +142,8 @@ The [first open-fixture response](experiments/baseline/mixed.json) used 2,721 in
 The [16k tokenizer probe](experiments/v8/context-16k.json) counted 10,639 input tokens for 200 repeated messages. With 8,192 tokens reserved this exceeded 16,384. A [32k probe](experiments/context-32k.json) on a later prompt counted 10,827 and allowed the reserve. These probes measure capacity only. Generation and scoring on the independent long histories are reported separately.
 
 ## Privacy and operations
+
+The [local Compose check](experiments/verification/compose.json) on an ARM Linux VM covered Caddy TLS with a local CA, PostgreSQL, an actual CPU generation, cross-session denial, log and export canaries and immediate deletion. One two-turn request took 45.432 s in the model stage with 1,793 input and 172 output tokens. The host was also processing native regression cases. This is a single functional check. Target VPS capacity remains unverified.
 
 Public demos and uploads are intended for synthetic or previously de-identified material. Format-based masking and local model redactions are incomplete. Names, atypical identifiers, or sensitive facts can remain visible in an owner session. The raw upload and reverse mapping are never written to persistent application storage. Default limits are 2 MiB, 200 conversations, 5,000 messages and 4,000 characters per message. Use “Удалить данные” or let the session expire after 60 minutes. On restart re-import the data.
 

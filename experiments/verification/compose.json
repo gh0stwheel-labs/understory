@@ -1,0 +1,34 @@
+{
+  "date_utc": "2026-12-30",
+  "revision": "9782ce2",
+  "model_version": "v17-a3fe43664e",
+  "server": "b13808",
+  "platform": "Docker Desktop on Apple M3 Pro, Linux aarch64",
+  "docker_logical_cpus": 12,
+  "docker_memory_bytes": 8322404352,
+  "gpu_layers": 0,
+  "context": 32768,
+  "source": "scripts/verify_compose.py --live",
+  "messages": 2,
+  "samples": 1,
+  "measurements": {
+    "seconds_to_observed_ready": 46.19196714700047,
+    "request_poll_interval_s": 1,
+    "model_ms": 45432.00427100055,
+    "input_tokens": 1793,
+    "output_tokens": 172,
+    "retries": 0,
+    "invalid_json": 0,
+    "llama_pid_1_VmHWM_kib": 7527748
+  },
+  "checks": {
+    "caddy_tls_with_local_ca": true,
+    "model_ready": true,
+    "owner_only": true,
+    "aggregate_export_no_sentinel": true,
+    "db_metadata_no_sentinel": true,
+    "service_logs_no_sentinel": true,
+    "immediate_deletion": true
+  },
+  "limitations": "One check while the host also ran native regression jobs. Not a measurement on an isolated VPS."
+}
