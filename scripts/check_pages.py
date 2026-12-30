@@ -24,12 +24,30 @@ with sync_playwright() as driver:
         )
         page.goto(base)
         expect(page.locator(".sample-link")).to_have_count(3)
-        expect(page.locator('header .sections a[href$="benchmarks/en.html"]')).to_be_visible()
+        expect(page.locator('header .sections a[href*="benchmarks/en.html"]')).to_be_visible()
         expect(page.locator("header .language + .quickstart")).to_be_visible()
         expect(page.locator("main > .summary-row")).to_have_count(0)
         page.evaluate("document.fonts.ready")
         switcher = page.locator("header .language")
         position = switcher.bounding_box()
+        # Simulate a stale, unversioned homepage cached before the shared header.
+        stale = base + "index.html"
+        page.route(
+            stale,
+            lambda route: route.fulfill(body="<header>Old home</header>", content_type="text/html"),
+        )
+        header = page.locator("header.top")
+        layout = """el => [...el.querySelectorAll('a')].map(a => {
+            const {x, y, width, height} = a.getBoundingClientRect();
+            return [a.textContent.trim(), x, y, width, height];
+        })"""
+        reference = header.evaluate(layout)
+        for index in (1, 0, 2, 1, 2, 0):
+            header.locator(".sections a").nth(index).click()
+            page.evaluate("document.fonts.ready")
+            assert header.evaluate(layout) == reference
+            expect(page.locator("main > .summary-row")).to_have_count(0)
+        page.unroute(stale)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         Path(".local/pages").mkdir(exist_ok=True, parents=True)
         page.screenshot(path=f".local/pages/home-{width}.png")
@@ -53,15 +71,15 @@ with sync_playwright() as driver:
         page.keyboard.press("Escape")
         page.goto(base)
         page.locator(".language [lang=ru]").click()
-        page.wait_for_url("**/ru.html")
+        page.wait_for_url("**/ru.html*v=*")
         page.goto(base)
-        page.wait_for_url("**/ru.html")
-        page.locator('a[href$="benchmarks/index.html"]').click()
+        page.wait_for_url("**/ru.html*v=*")
+        page.locator('a[href*="benchmarks/index.html"]').click()
         expect(page.locator(".language [aria-current]")).to_have_text("RU")
         page.evaluate("document.fonts.ready")
         assert switcher.bounding_box() == position
         page.locator(".language [lang=en]").click()
-        page.wait_for_url("**/benchmarks/en.html")
+        page.wait_for_url("**/benchmarks/en.html*v=*")
         page.locator(".logo").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
         page.locator(".intro .primary").click()
@@ -73,11 +91,11 @@ with sync_playwright() as driver:
         expect(page.locator("article")).to_have_count(50)
         expect(page.locator("#m7 .case-pill")).to_have_count(2)
         page.locator("#m7 .case-pill").first.click()
-        page.wait_for_url("**/ru-mixed-chat-0-case-*.html#m7")
+        page.wait_for_url("**/ru-mixed-chat-0-case-*.html*v=*#m7")
         expect(page.locator("#m7")).to_be_visible()
         assert 0 < page.locator("article").count() < 50
         page.locator(".language [lang=en]").click()
-        page.wait_for_url("**/en-mixed-chat-0-case-*.html#m7")
+        page.wait_for_url("**/en-mixed-chat-0-case-*.html*v=*#m7")
         page.evaluate("document.fonts.ready")
         assert switcher.evaluate("el => el.getBoundingClientRect().top + scrollY") == position["y"]
         assert switcher.bounding_box()["x"] == position["x"]
@@ -98,14 +116,14 @@ with sync_playwright() as driver:
                     assert data.startswith(b"%PDF")
             page.locator(".mode a").nth(1).click()
             expect(page.locator(".step").first).to_be_visible()
-        page.locator('a[href$="en-ontology.html"]').first.click()
+        page.locator('a[href*="en-ontology.html"]').first.click()
         page.locator(".language [lang=ru]").click()
-        page.wait_for_url("**/ru-ontology.html")
+        page.wait_for_url("**/ru-ontology.html*v=*")
         page.locator(".entity summary").first.click()
         page.locator(".relation a").first.click()
         expect(page.locator("#drawer")).to_be_visible()
         page.keyboard.press("Escape")
-        page.locator('a[href$="benchmarks/index.html"]').click()
+        page.locator('a[href*="benchmarks/index.html"]').click()
         expect(page.locator("main h2")).to_have_text(["Метрики", "Ошибки", "Производительность Qwen"])
         expect(page.locator("main dd")).to_have_count(7)
         expect(page.locator("main")).to_contain_text("430")
@@ -117,7 +135,7 @@ with sync_playwright() as driver:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator(".logo").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
-        page.locator('a[href$="benchmarks/en.html"]').click()
+        page.locator('a[href*="benchmarks/en.html"]').click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
         page.locator('nav a[lang="ru"]').click()
         page.locator(".logo").click()

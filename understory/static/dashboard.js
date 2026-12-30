@@ -98,8 +98,8 @@
       controls.append(element("span", c.status));
       if (!full) controls.append(button("link", t("Весь чат", "Full chat"), () => transcript(i, positions, true, fragments)));
       const link = part("a","link",t("К чатам", "Go to chats"));
-      const prefix = byId("export").dataset.chats;
-      const chatURL = prefix ? prefix + c.chat + ".html" : "?view=chat&chat=" + c.chat;
+      const {chats, revision} = byId("export").dataset;
+      const chatURL = chats ? chats + c.chat + ".html?v=" + revision : "?view=chat&chat=" + c.chat;
       link.href = chatURL + "#m" + (positions[0] || c.positions[0]);
       controls.append(link);
       content.append(controls);

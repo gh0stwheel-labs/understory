@@ -166,17 +166,32 @@ def build():
         compile_site(client)
     versions = {
         asset: hashlib.sha256((SITE / asset).read_bytes()).hexdigest()[:16]
-        for asset in ("static/app.js", "static/dashboard.css")
+        for asset in ("static/app.js", "static/dashboard.js", "static/dashboard.css", "static/style.css")
     }
-    for file in SITE.rglob("*.html"):
+    # Pages caches each HTML URL independently. Keep navigation within a single build.
+    pages = sorted(SITE.rglob("*.html"))
+    digest = hashlib.sha256(json.dumps(versions, sort_keys=True).encode())
+    for file in pages:
+        digest.update(file.read_bytes())
+    revision = digest.hexdigest()[:16]
+    for file in pages:
         body = file.read_text()
+        body = re.sub(
+            rf'((?:href|<option value)="{re.escape(ROOT)}[^"?#]+\.html)(?=["#])',
+            rf'\g<1>?v={revision}',
+            body,
+        )
+        body = body.replace('data-chats="', f'data-revision="{revision}" data-chats="')
         for asset, version in versions.items():
             body = body.replace(f'"{ROOT}{asset}"', f'"{ROOT}{asset}?v={version}"')
         file.write_text(body)
         assert 'id="editor"' not in body and "/upload" not in body, file
         for _, url in ATTR.findall(body):
             if url.startswith(ROOT):
+                if urlsplit(url).path.endswith(".html"):
+                    assert urlsplit(url).query == f"v={revision}", (file, url)
                 assert (SITE / urlsplit(url).path.removeprefix(ROOT)).is_file(), (file, url)
+    print("Pages revision", revision)
     print("Generated", len(list(SITE.rglob("*.html"))), "pages")
 
 
