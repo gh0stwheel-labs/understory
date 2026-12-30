@@ -1,6 +1,6 @@
 # Understory
 
-**[Open the interactive demo](https://gh0stwheel-labs.github.io/understory/)** · [Русская версия](https://gh0stwheel-labs.github.io/understory/ru.html) · [Watch a local run](#from-csv-to-report) · [Benchmark report](https://gh0stwheel-labs.github.io/understory/benchmarks/) · [Run locally](#quickstart)
+**[Open the interactive demo](https://gh0stwheel-labs.github.io/understory/)** · [Русская версия](https://gh0stwheel-labs.github.io/understory/ru.html) · [Watch a local run](#from-csv-to-report) · [Benchmark report](https://gh0stwheel-labs.github.io/understory/benchmarks/en.html) · [Run locally](#quickstart)
 
 An agent replied at 10:11, but the reply concerned rent. The promised transfer update was due at 10:30 and arrived at 10:47. [Inspect the 17-minute delay](https://gh0stwheel-labs.github.io/understory/en-mixed-process-0.html) in the process map and follow the finding to the chat. One message belongs to both requests.
 

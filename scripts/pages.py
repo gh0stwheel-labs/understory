@@ -29,7 +29,7 @@ def route(path, language, query):
     if path == "/ontology":
         return f"{language}-ontology.html"
     if path == "/benchmarks":
-        return "benchmarks/index.html"
+        return "benchmarks/en.html" if language == "en" else "benchmarks/index.html"
     if path.startswith(("/benchmarks/", "/examples/", "/static/")):
         return path[1:]
     name = path.removeprefix("/demo/")
@@ -145,7 +145,7 @@ def build():
     for file in ("metrics.json", "manifest.json", "errors.jsonl", "metrics.csv"):
         shutil.copyfile(Path("reports/latest") / file, folder / file)
     slices = json.loads((folder / "metrics.json").read_text())["slices"]
-    body = templates.env.get_template("benchmark_summary.html").render(
+    context = dict(
         manifest=json.loads((folder / "manifest.json").read_text()),
         slices=slices,
         scores={
@@ -154,7 +154,9 @@ def build():
             if data["attempted"]
         },
     )
-    (folder / "index.html").write_text(render_links(body, "/", "ru"))
+    for lang in ("en", "ru"):
+        body = templates.env.get_template("benchmark_summary.html").render(lang=lang, **context)
+        (SITE / route("/benchmarks", lang, {})).write_text(render_links(body, "/", lang))
     os.environ.update(DATABASE_URL="sqlite:///:memory:", BOT_TOKEN="", UNDERSTORY_LANGFUSE="0")
     templates.env.globals["showcase"] = REPO
     with TestClient(app) as client:

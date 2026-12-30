@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ lang }}">
+{% macro tr(ru, en) %}{{ en if lang == 'en' else ru }}{% endmacro %}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Качество анализа · Understory</title>
+<title>{{ tr('Качество анализа', 'Benchmarks') }} · Understory</title>
 <link rel="stylesheet" href="/static/style.css">
 <style>
 main, nav { width:min(820px, 92%); margin:auto }
@@ -38,50 +39,52 @@ dd { margin:0; text-align:right; color:#16624e; font-weight:750; white-space:now
 </style>
 </head>
 <body>
-<header><nav><a href="/"><img src="/static/leaf.svg" width="28" alt="">Understory</a></nav></header>
+<header><nav><a href="/"><img src="/static/leaf.svg" width="28" alt="">Understory</a><a style="margin-left:auto" href="/benchmarks?lang=ru" lang="ru">RU</a><a href="/benchmarks?lang=en" lang="en">EN</a></nav></header>
 <main>
-<h1>Качество анализа</h1>
-<p>Выполнено {{ manifest.completed }} из {{ manifest.planned }} задач. Бизнес-проверки оценены только на синтетических данных.</p>
-{% set rows = [('irc','Обращения · IRC'),('sgd','Обращения · SGD'),('long','Обращения · длинные чаты'),('synthetic','Обращения · синтетика')] %}
-{% set checks = [('event','События'),('commitment','Обещания'),('repeat','Повторные запросы'),('rework','Исправления')] %}
+<h1>{{ tr('Качество анализа', 'Benchmarks') }}</h1>
+<p>{% if lang == 'ru' %}Выполнено {{ manifest.completed }} из {{ manifest.planned }} задач. Бизнес-проверки оценены только на синтетических данных.{% else %}Completed {{ manifest.completed }} of {{ manifest.planned }} tasks. Business checks were evaluated on synthetic data only.{% endif %}</p>
+{% set rows = [('irc',tr('Обращения · IRC', 'Cases · IRC')),('sgd',tr('Обращения · SGD', 'Cases · SGD')),('long',tr('Обращения · длинные чаты', 'Cases · long chats')),('synthetic',tr('Обращения · синтетика', 'Cases · synthetic'))] %}
+{% set checks = [('event',tr('События', 'Events')),('commitment',tr('Обещания', 'Commitments')),('repeat',tr('Повторные запросы', 'Repeated requests')),('rework',tr('Исправления', 'Corrections'))] %}
 {% macro table(columns, fields) %}
 <table>
-<thead><tr><th scope="col">Задача</th>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+<thead><tr><th scope="col">{{ tr('Задача', 'Task') }}</th>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
 <tbody>
 {% for source, label in rows + checks %}
 {% set result = scores[source].case if source in scores else scores.synthetic[source] %}
 <tr><th scope="row">{{ label }}</th>
 {% for key in fields %}
-<td>{% if result[key] is none %}—{% elif key in ('fp','fn') %}{{ result[key] }}{% else %}{{ ('%.3f'|format(result[key])).replace('.',',') }}{% endif %}</td>
+<td>{% if result[key] is none %}—{% elif key in ('fp','fn') %}{{ result[key] }}{% else %}{{ ('%.3f'|format(result[key])).replace('.', tr(',', '.')) }}{% endif %}</td>
 {% endfor %}</tr>
 {% endfor %}
 </tbody></table>
 {% endmacro %}
 <section>
-<div class="row"><h2>Метрики</h2><a href="metrics.csv" download>Скачать CSV ↓</a></div>
-{{ table(['Точность','Полнота','F1'], ['precision','recall','f1']) }}
-<p>Обращение засчитывается при точном совпадении состава сообщений. IRC — ручная разметка ({{ slices.irc.attempted }}), SGD — смешанные диалоги ({{ slices.sgd.attempted }}), длинные чаты — синтетика ({{ slices.long.attempted }}). Остальные строки — синтетические сценарии ({{ slices.synthetic.attempted }}).</p>
+<div class="row"><h2>{{ tr('Метрики', 'Metrics') }}</h2><a href="metrics.csv" download>{{ tr('Скачать', 'Download') }} CSV ↓</a></div>
+{{ table([tr('Точность', 'Precision'),tr('Полнота', 'Recall'),'F1'], ['precision','recall','f1']) }}
+<p>{{ tr('Обращение засчитывается при точном совпадении состава сообщений.', 'A case matches only if it contains exactly the reference messages.') }}
+IRC — {{ tr('ручная разметка','human labels') }} ({{ slices.irc.attempted }}), SGD — {{ tr('смешанные диалоги','mixed dialogues') }} ({{ slices.sgd.attempted }}), {{ tr('длинные чаты — синтетика','long chats — synthetic') }} ({{ slices.long.attempted }}).
+{{ tr('Остальные строки — синтетические сценарии','Remaining rows — synthetic scenarios') }} ({{ slices.synthetic.attempted }}).</p>
 </section>
 <section>
-<div class="row"><h2>Ошибки</h2><a href="errors.jsonl" download>Скачать JSONL ↓</a></div>
-{{ table(['Лишние','Пропущенные'], ['fp','fn']) }}
-<p>Если границы обращения определены неверно, найденное обращение считается лишним, а эталонное — пропущенным.</p>
+<div class="row"><h2>{{ tr('Ошибки', 'Errors') }}</h2><a href="errors.jsonl" download>{{ tr('Скачать', 'Download') }} JSONL ↓</a></div>
+{{ table([tr('Лишние', 'False positives'),tr('Пропущенные', 'False negatives')], ['fp','fn']) }}
+<p>{{ tr('Если границы обращения определены неверно, найденное обращение считается лишним, а эталонное — пропущенным.', 'Incorrect case boundaries count as both a false positive for the predicted case and a false negative for the reference case.') }}</p>
 </section>
 {% set perf = slices.synthetic.performance.product %}
-{% macro decimal(value) %}{{ ('%.2f'|format(value)).replace('.',',') }}{% endmacro %}
+{% macro decimal(value) %}{{ ('%.2f'|format(value)).replace('.', tr(',', '.')) }}{% endmacro %}
 <section id="qwen">
-<div class="row"><h2>Производительность Qwen</h2></div>
-<p>{{ manifest.model.model }} · {{ manifest.machine.cpu }}<br>{{ perf.n }} синтетических чатов · {{ perf.messages }} сообщений</p>
+<div class="row"><h2>{{ tr('Производительность Qwen', 'Qwen performance') }}</h2></div>
+<p>{{ manifest.model.model }} · {{ manifest.machine.cpu }}<br>{{ perf.n }} {{ tr('синтетических чатов', 'synthetic chats') }} · {{ perf.messages }} {{ tr('сообщений', 'messages') }}</p>
 <dl>
-  <div><dt>Скорость генерации</dt><dd>{{ decimal(perf.decode_tokens_per_second) }} токена/с</dd></div>
-  <div><dt>Время на чат · медиана</dt><dd>{{ decimal(perf.p50_ms / 1000) }} с</dd></div>
-  <div><dt>Время на чат · p95</dt><dd>{{ decimal(perf.p95_ms / 1000) }} с</dd></div>
-  <div><dt>Токены · вход / выход</dt><dd>{{ "{:,}".format(perf.input_tokens).replace(",", " ") }} / {{ "{:,}".format(perf.output_tokens).replace(",", " ") }}</dd></div>
-  <div><dt>Пиковая память процесса</dt><dd>{{ decimal(perf.peak_physical_footprint_bytes / 1073741824) }} ГиБ</dd></div>
-  <div><dt>Повторные попытки</dt><dd>{{ perf.retries }}</dd></div>
-  <div><dt>Ошибки формата JSON</dt><dd>{{ perf.invalid_json }}</dd></div>
+  <div><dt>{{ tr('Скорость генерации', 'Generation speed') }}</dt><dd>{{ decimal(perf.decode_tokens_per_second) }} {{ tr('токена/с', 'tokens/s') }}</dd></div>
+  <div><dt>{{ tr('Время на чат · медиана', 'Time per chat · median') }}</dt><dd>{{ decimal(perf.p50_ms / 1000) }} {{ tr('с', 's') }}</dd></div>
+  <div><dt>{{ tr('Время на чат · p95', 'Time per chat · p95') }}</dt><dd>{{ decimal(perf.p95_ms / 1000) }} {{ tr('с', 's') }}</dd></div>
+  <div><dt>{{ tr('Токены · вход / выход', 'Tokens · input / output') }}</dt><dd>{{ "{:,}".format(perf.input_tokens).replace(",", " ") }} / {{ "{:,}".format(perf.output_tokens).replace(",", " ") }}</dd></div>
+  <div><dt>{{ tr('Пиковая память процесса', 'Peak process memory') }}</dt><dd>{{ decimal(perf.peak_physical_footprint_bytes / 1073741824) }} {{ tr('ГиБ', 'GiB') }}</dd></div>
+  <div><dt>{{ tr('Повторные попытки', 'Retries') }}</dt><dd>{{ perf.retries }}</dd></div>
+  <div><dt>{{ tr('Ошибки формата JSON', 'Invalid JSON') }}</dt><dd>{{ perf.invalid_json }}</dd></div>
 </dl>
-<p>Токены суммированы по всем чатам. Пик памяти учитывает прогрев модели.</p>
+<p>{{ tr('Токены суммированы по всем чатам. Пик памяти учитывает прогрев модели.', 'Token counts cover all chats. Peak memory includes model warmup.') }}</p>
 </section>
 </main>
 </body></html>
