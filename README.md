@@ -10,7 +10,7 @@ The interface is in Russian. The bundled examples are synthetic. The application
 
 ## Try the product
 
-Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure.
+Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure. The [release checks](docs/verification.md) document what was reproduced locally and what still needs a deployment target.
 
 Start with the [mixed conversation](http://127.0.0.1:8000/demo/mixed). Open the evidence, switch to the whole chat and inspect the two different actions in one shared message. Compare the next operator reply in the channel with the reply for the relevant case. Open [transfer audits](http://127.0.0.1:8000/demo/finance), change one customer message and rerun the changed conversation. [Car rental](http://127.0.0.1:8000/demo/rental) demonstrates process discovery in another domain. Use [your own de-identified example](http://127.0.0.1:8000/upload) or [inspect the evaluation](http://127.0.0.1:8000/benchmarks).
 
@@ -111,11 +111,14 @@ Dates must have a reliable offset. The default cutoff is the last reliable times
 
 See [Understory-Bench](bench/README.md) for pinned data preparation, task definitions, reproducibility, resume behavior and comparison commands. [Source cards](bench/DATA.md) describe licenses and permitted claims. The protocol separates case discovery, extraction at fixed boundaries, rules at known events and end-to-end inference. Discovery and end-to-end share one actual response. One-chat grouping, collapsing extracted cases and taking the next agent reply each change one decision. There is no combined quality percentage.
 
+The following bounded run covers the demo scope with the two pinned public sources and no TWCS file. The limits select histories by position in this specific preparation. A fresh run skips the 100- and 200-turn diagnostics. The saved quick report also retains measurements completed before the cutoff.
+
 ```sh
 make bench-prepare
 make bench-dev
-make benchmark
-make bench-full
+make benchmark BENCH_LIMIT=42
+.venv/bin/python -m bench report --profile quick
+make bench-full BENCH_LIMIT=226
 make report
 ```
 
