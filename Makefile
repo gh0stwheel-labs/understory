@@ -2,6 +2,16 @@ PY = .venv/bin/python
 export PYTHONUNBUFFERED=1
 SHELL=/bin/sh
 
+.PHONY: up down pages
+up:
+	sh scripts/local.sh up
+
+down:
+	sh scripts/local.sh down
+
+pages:
+	$(PY) -m scripts.pages
+
 .PHONY: setup models server model-smoke demo snapshots lint test smoke bench-smoke bench-prepare bench-dev benchmark bench-full bench-label bench-judge report regression
 
 setup:

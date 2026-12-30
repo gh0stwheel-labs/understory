@@ -1,0 +1,22 @@
+services:
+  app:
+    extends: {file: compose.dokploy.yaml, service: app}
+    ports: ["127.0.0.1:${LOCAL_PORT:-8787}:8000"]
+    environment:
+      PUBLIC_URL: http://127.0.0.1:${LOCAL_PORT:-8787}
+      FORWARDED_ALLOW_IPS: ""
+      BOT_TOKEN: ""
+      UNDERSTORY_LANGFUSE: "0"
+      LANGFUSE_BASE_URL: ""
+      LANGFUSE_PUBLIC_KEY: ""
+      LANGFUSE_SECRET_KEY: ""
+  db:
+    extends: {file: compose.dokploy.yaml, service: db}
+  llama:
+    extends: {file: compose.dokploy.yaml, service: llama}
+networks:
+  dokploy-network: {}
+  internal:
+    internal: true
+volumes:
+  pg_data:
