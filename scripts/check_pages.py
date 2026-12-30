@@ -29,6 +29,8 @@ with sync_playwright() as driver:
         expect(page.locator("article")).to_have_count(50)
         expect(page.locator("#m7 .case-pill")).to_have_count(2)
         page.locator("#m7 .case-pill").first.click()
+        page.wait_for_url("**/ru-mixed-chat-0-case-*.html#m7")
+        expect(page.locator("#m7")).to_be_visible()
         assert 0 < page.locator("article").count() < 50
         for name in ("mixed", "finance", "rental"):
             page.goto(base + f"en-{name}-process-0.html")
