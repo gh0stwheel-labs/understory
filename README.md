@@ -10,6 +10,8 @@ The interface is in Russian. The bundled examples are synthetic. The application
 
 ## Try the product
 
+Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure.
+
 Start with the [mixed conversation](http://127.0.0.1:8000/demo/mixed). Open the evidence, switch to the whole chat and inspect the two different actions in one shared message. Compare the next operator reply in the channel with the reply for the relevant case. Open [transfer audits](http://127.0.0.1:8000/demo/finance), change one customer message and rerun the changed conversation. [Car rental](http://127.0.0.1:8000/demo/rental) demonstrates process discovery in another domain. Use [your own de-identified example](http://127.0.0.1:8000/upload) or [inspect the evaluation](http://127.0.0.1:8000/benchmarks).
 
 The checked-in reports are timestamped model results. Reading them requires no GPU, registration, external inference or Telegram token. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
@@ -120,6 +122,8 @@ make report
 Use the same checkout and model configuration throughout the test. The quick profile is a subset of full. Matching predictions are reused by content and configuration hash. `make report` needs no inference. [Independent labeling and judging](docs/independent.md) are off by default. No private import can be selected for these tasks.
 
 ### Development history
+
+![Measured event F1 over development versions](docs/images/development.png)
 
 Open [experiment history](http://127.0.0.1:8000/benchmarks/development) to compare nine measurements on the same eight development histories. Click a bar to see its underlying counts, prompt identifier, retry count, run ID and commit. The chart requires matching input, reference and weight hashes, server build, context and host configuration. It excludes partial synthetic cohorts. The model weights never change, so there is no training loss curve.
 
