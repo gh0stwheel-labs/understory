@@ -1,5 +1,6 @@
 """Compile read-only snapshots with the product's actual templates, without inference."""
 
+import hashlib
 import html
 import json
 import os
@@ -62,6 +63,11 @@ def render_links(body, current, language):
 
 
 def compile_site(client):
+    versions = {
+        asset: hashlib.sha256((SITE / asset).read_bytes()).hexdigest()[:16]
+        for asset in ("static/app.js", "static/dashboard.css")
+    }
+
     def page(path, **query):
         body = client.get(path, params=dict(query, lang=lang)).raise_for_status().text
         if path.startswith("/demo/"):
@@ -70,7 +76,10 @@ def compile_site(client):
                 'id="export"', f'id="export" data-chats="{stem}-chat-" data-report="{stem}.json"'
             )
         target = SITE / route(path, lang, query)
-        target.write_text(render_links(body, path, lang))
+        body = render_links(body, path, lang)
+        for asset, version in versions.items():
+            body = body.replace(f'"{ROOT}{asset}"', f'"{ROOT}{asset}?v={version}"')
+        target.write_text(body)
 
     for lang in ("en", "ru"):
         page("/")
@@ -153,7 +162,7 @@ def build():
         assert 'id="editor"' not in body and "/upload" not in body, file
         for _, url in ATTR.findall(body):
             if url.startswith(ROOT):
-                assert (SITE / url.removeprefix(ROOT).split("#")[0]).is_file(), (file, url)
+                assert (SITE / urlsplit(url).path.removeprefix(ROOT)).is_file(), (file, url)
     print("Generated", len(list(SITE.rglob("*.html"))), "pages")
 
 

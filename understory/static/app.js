@@ -233,7 +233,7 @@ for (const button of document.querySelectorAll("[data-close]")) {
   button.onclick = () => button.closest("dialog").close();
 }
 const recording = byId("recording");
-if (recording) {
+if (recording && typeof recording.showModal === "function") {
   const template = recording.querySelector("template");
   function syncRecording() {
     if (location.hash !== "#walkthrough") return recording.close();
@@ -247,6 +247,14 @@ if (recording) {
     if (location.hash === "#walkthrough") history.replaceState(null, "", location.pathname + location.search);
   });
   window.addEventListener("hashchange", syncRecording);
+  const watch = byId("watch-upload");
+  watch.href = "#walkthrough";
+  watch.setAttribute("aria-haspopup", "dialog");
+  watch.addEventListener("click", event => {
+    if (location.hash !== "#walkthrough") return;
+    event.preventDefault();
+    syncRecording();
+  });
   syncRecording();
 }
 if (byId("select-chat")) byId("select-chat").onchange = event => location.assign(event.target.value);

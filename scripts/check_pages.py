@@ -9,6 +9,11 @@ from playwright.sync_api import expect, sync_playwright
 base = os.getenv("PAGES_URL", "http://127.0.0.1:18784/understory/").rstrip("/") + "/"
 with sync_playwright() as driver:
     browser = driver.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
+    plain = browser.new_page(java_script_enabled=False)
+    plain.goto(base + "ru.html")
+    plain.locator("#watch-upload").click()
+    expect(plain).to_have_url(base + "static/printing.gif")
+    plain.close()
     for width in (360, 1440):
         page = browser.new_page(viewport={"width": width, "height": 740 if width == 360 else 900})
         page.set_default_timeout(15000)
@@ -36,6 +41,10 @@ with sync_playwright() as driver:
         expect(recording.locator("img")).to_have_js_property("naturalWidth", 1160)
         page.screenshot(path=f".local/pages/recording-{width}.png")
         recording.locator("[data-close]").click()
+        expect(recording).not_to_be_visible()
+        page.locator("#watch-upload").click()
+        expect(recording.locator("img")).to_have_js_property("naturalWidth", 1160)
+        page.keyboard.press("Escape")
         page.goto(base)
         page.locator(".intro .primary").click()
         page.locator(".language [lang=ru]").click()
