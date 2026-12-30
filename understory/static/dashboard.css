@@ -223,9 +223,8 @@ main { padding-bottom: 55px; }
 .intro:has(#watch-upload) .btn { vertical-align:middle; margin:0 4px 8px 0; }
 #recording { width:min(1160px, calc(100% - 24px), max(540px, (96dvh - 168px) * 1.34)); margin:auto; }
 #recording img { display:block; width:100%; height:auto; cursor:zoom-in; }
-#recording p { margin:0 16px 12px; font-size:14px; }
 .recording-bar { display:flex; align-items:center; justify-content:space-between; padding:4px 16px; gap:8px; flex-wrap:wrap; }
-.recording-bar h2 { font-size:18px; }
+.recording-bar [data-close] { margin-left:auto; }
 .samples { padding:30px 32px 12px; border-radius:23px; }
 .samples h2, .recent h2 { margin-bottom:18px; }
 .sample-row, .sample-link, .download, .mode, .filters, .maps, .relations a, .relation .actor { display:flex; align-items:center; }

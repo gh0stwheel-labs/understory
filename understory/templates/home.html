@@ -32,12 +32,10 @@
   </section>
 </section>
 {% if showcase %}
-<dialog id="recording" aria-labelledby="recording-title">
+<dialog id="recording" aria-labelledby="watch-upload">
   <div class="recording-bar">
-    <h2 id="recording-title">{{ t("От CSV до отчёта","From CSV to report") }}</h2>
     <button class="link" data-close>{{ t("Закрыть","Close") }} ×</button>
   </div>
-  <p>{{ t("Локальный анализ четырёх чатов типографии. Ожидание ответа Qwen сокращено.","A local analysis of four print shop chats. The wait for Qwen is shortened.") }}</p>
   <template><a href="/static/printing.gif" target="_blank" rel="noopener"><img src="/static/printing.gif" width="1160" height="864" alt="{{ t('Загрузка CSV, проверка ролей, карта процесса и экспорт PDF и JSON. Открыть в полном размере.','CSV upload, role check, process map and PDF and JSON export. Open full size.') }}"></a></template>
   <div class="recording-bar">
     <a class="link" href="/examples/custom-printing.csv" download>{{ icon("down") }} {{ t("Пример CSV","Sample CSV") }}</a>
