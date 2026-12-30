@@ -97,6 +97,21 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <p class="note">Если считать любой следующий ответ, задержка исчезнет из отчёта.</p>
 <p class="nav"><a href="/demo/mixed">Открыть анализ 50 сообщений ↗</a></p>
 </article></div>
+{% set stress=slices.get('long',{}).get('metrics',{}) %}
+{% set fifty=stress.get('product',{}).get('attempted',{}).get('length.50-99') %}
+{% set isolated=stress.get('fixed',{}).get('attempted',{}).get('length.50-99') %}
+{% if fifty and isolated and fifty.get('commitment',{}).get('support') and fifty.commitment.support==isolated.get('commitment',{}).get('support') %}
+<section>
+<h2>Как меняется вывод при известных границах</h2>
+<article>
+<p>Отдельная синтетическая проверка · по 50 реплик, историй {{ fifty.counts.chats }}. В каждой 46 сообщений посвящены расчёту цены, четыре — другому запросу с обещанным сроком.</p>
+<p>F1 по парам сообщений — <b>{{ fifty.pair.f1|num }}</b>. Целиком совпало обращений — <b>{{ fifty.case.tp }} из {{ fifty.case.support }}</b>. Длинная ветка даёт большинство пар, поэтому важно отдельно проверить короткую.</p>
+<div class="time"><time>{{ fifty.commitment.tp }} / {{ fifty.commitment.support }}</time><span>Совпавшие исходы обещаний при самостоятельном разделении чата</span></div>
+<div class="time"><time>{{ isolated.commitment.tp }} / {{ isolated.commitment.support }}</time><span>Совпавшие исходы при заданных границах обращений</span></div>
+<p class="note">Во втором прогоне модель получает номера реплик каждого обращения. Сведения о действиях, обещаниях и ответах она извлекает сама. Показаны результаты на малом контрольном срезе.</p>
+</article>
+</section>
+{% endif %}
 <div class="limit"><b>Границы вывода.</b> Экспертной разметки бизнес-проблем на живых чатах нет. IRC проверяет разделение обсуждений, а смеси — восстановление исходных историй. Реальный эффект рекомендации можно измерить только в пилоте.</div>
 <section><h2>Охват проверки</h2>
 <div class="block"><table class="summary"><thead><tr><th>Источник и эталон</th><th>Статус</th><th>План</th><th>Отобрано</th><th>Успешно / запущено</th><th>Реплик</th><th>Задача</th></tr></thead>

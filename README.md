@@ -131,6 +131,8 @@ The [rental snapshot](snapshots/rental.json) illustrates an error missed by the 
 
 ![The rental map with quotes behind the first transition](docs/images/rental.png)
 
+**Why a high pair score can hide the wrong decision.** In both separate 50-turn stress histories, 46 positions belong to the pricing conversation and four to the other goal. The product merged them. Pairwise F1 was 0.919, exactly the one-chat baseline. Zero of four cases matched exactly. Zero of two expected commitment outcomes matched end to end, versus two of two with the supplied case memberships. The task also exposes a scoring limitation. Qwen repeatedly used `detail_cost` and `part_cost` where the frozen label was `price`. The object map had no such entries. Those differences count as errors even if a reviewer might accept the interpretation. The map was kept frozen.
+
 ### Development history
 
 ![Measured event F1 over development versions](docs/images/development.png)
