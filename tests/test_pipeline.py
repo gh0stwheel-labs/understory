@@ -9,7 +9,15 @@ from understory.importer import parse
 from understory.pipeline import analyze
 from understory.telemetry import record
 from understory.validation import Invalid, validate
-from understory.wire import unpack, unpack_threads
+from understory.wire import status_positions, unpack, unpack_threads
+
+
+def test_selector_can_cite_one_occurrence_or_the_whole_set():
+    events = [dict(m=3, act="update"), dict(m=7, act="update")]
+    assert status_positions(["update"], events) == [3, 7]
+    assert status_positions([["update", 7]], events) == [7]
+    with pytest.raises(Invalid, match="status_outside_case"):
+        status_positions([["update", 6]], events)
 
 
 async def test_irc_uses_distinct_positional_labels_without_business_events(monkeypatch):
@@ -243,3 +251,24 @@ def test_control_flag_consistency_and_joint_turn():
     ]
     result = validate(unpack(data, 1), [dict(m=1, role="agent", text="cropped, resend")])
     assert [e["act"] for e in result["cases"][0]["events"]] == ["reject", "request"]
+
+
+def test_outcome_selector_only_projects_actions_in_its_own_case():
+    raw = wire()
+    case = raw["cases"][0]
+    del case["status_evidence"]
+    case["evidence_acts"] = ["report_resolution"]
+    raw["cases"].append(dict(case, id="C"))
+    raw["turns"].append([2, [["Done", "C", "report_resolution", "status", "main", ""]]])
+    a, b = validate(
+        unpack(raw, 2),
+        [dict(m=1, role="customer", text="A sensitive phrase"), dict(m=2, role="agent", text="Done")],
+    )["cases"]
+    assert a["status"] == "unknown" and a["status_evidence"] == []
+    assert b["status"] == "resolved" and b["status_evidence"] == [2]
+    for invalid in (["no_such_act"], ["request", "request"], "update"):
+        bad = wire()
+        del bad["cases"][0]["status_evidence"]
+        bad["cases"][0]["evidence_acts"] = invalid
+        with pytest.raises(Invalid, match="invalid_status_selector"):
+            unpack(bad, 1)

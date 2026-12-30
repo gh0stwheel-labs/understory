@@ -20,6 +20,10 @@ On invalid extraction the model receives a bounded technical reason and retries 
 
 After an undeclared case ID, the retry uses numbered local names to avoid spelling inconsistencies. No number of goals or memberships is supplied. The separate IRC experiment uses a constrained array of position and thread-number pairs with explicit null abstentions. IRC has no support roles or business detectors.
 
+### Case-local status evidence
+
+In [v15 development](../reports/dev-31c273a244d6/metrics.json), three of eight SGD mixtures failed twice with a final `status_outside_case` error. The model was reproducing position lists in its case summaries after already assigning the messages. Two more mixtures failed on an undeclared case. Starting at v16 the decoder asks the model to cite supporting act types within the case. A bare type selects **all** matching events in that case. A pair of act and position selects one specific occurrence, which must exist. The projection deduplicates the positions and outputs `status_evidence` to the same validator. An absent act type supplies no evidence. A resolution or cancellation with no corresponding act is still downgraded. A wrong event label or membership can still support a wrong status. The decoder retains validation of explicit position lists for replay of earlier responses.
+
 ## Boundaries
 
 Literal evidence proves where a string came from. It cannot establish that the assigned act, object or goal is correct. In particular, a greeting can be mislabeled as a request, a correction as an update, and two references as the same instance. Splitting permissible evidence at sentence punctuation can over-segment abbreviations and does not cover every syntactic construction. Clauses over 300 characters require the model to quote a short exact substring. Rejected chats are included as empty predictions on the full eligible population. The public fixtures are used for development and regression, never as a blind test.

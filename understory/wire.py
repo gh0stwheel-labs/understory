@@ -1,4 +1,4 @@
-"""Lossless, position-major serialization of the supplied extraction contract.
+"""Position-major serialization of the extraction contract.
 
 The grammar forces exactly one row per input turn. Every assignment is made by
 the model, including overlap and abstention. No post-hoc case repair is allowed.
@@ -81,8 +81,8 @@ def grammar(
         + " string "
         + literal(',"status":')
         + " status "
-        + literal(',"status_evidence":[')
-        + ' (num ("," num)*)? '
+        + literal(',"evidence_acts":[')
+        + ' (selector ("," selector)*)? '
         + literal("]}"),
         "redaction ::= "
         + literal('{"m":')
@@ -104,6 +104,8 @@ def grammar(
         + literal('"'),
         "num ::= [1-9] [0-9]{0,4}",
         "status ::= " + choice(CASE["status"]["enum"]),
+        "basis ::= " + choice(ACTS),
+        'selector ::= basis | "[" basis "," num "]"',
         "agent ::= "
         + choice([a for a in ACTS if a not in ("promise_update", "reminder", "correct", "reject")]),
         "customer ::= " + choice([a for a in ACTS if a not in ("promise_update", "announce_handoff")]),
@@ -178,6 +180,31 @@ def grammar(
     return "\n".join(rules) + "\n"
 
 
+def status_positions(selectors: list, events: list[dict]) -> list[int]:
+    """A selector names a local act class or one exact message with that act."""
+    check(type(selectors) is list, "invalid_status_selector")
+    positions = set()
+    seen = set()
+    for item in selectors:
+        if isinstance(item, str):
+            act, position = item, None
+        else:
+            check(
+                type(item) is list and len(item) == 2 and type(item[1]) is int,
+                "invalid_status_selector",
+            )
+            act, position = item
+        check(act in ACTS and (act, position) not in seen, "invalid_status_selector")
+        seen.add((act, position))
+        occurrences = {e["m"] for e in events if e["act"] == act}
+        if position is not None:
+            check(position in occurrences, "status_outside_case")
+            positions.add(position)
+        else:
+            positions.update(occurrences)
+    return sorted(positions)
+
+
 def unpack(payload: dict, size: int) -> dict:
     try:
         check(len(payload["turns"]) == size, "wire_length")
@@ -226,6 +253,12 @@ def unpack(payload: dict, size: int) -> dict:
                 case["events"].append(
                     dict(m=m, act=act, object=obj, subject=subject, quote=quote, due_text=due)
                 )
+        for case in cases:
+            if "evidence_acts" in case:
+                # An act selector denotes every cited occurrence in THIS case.
+                # Never look up positions across the enclosing conversation.
+                check("status_evidence" not in case, "invalid_status_selector")
+                case["status_evidence"] = status_positions(case.pop("evidence_acts"), case["events"])
         return {"cases": cases, "unassigned": unassigned, "redactions": payload["redactions"]}
     except Invalid:
         raise
