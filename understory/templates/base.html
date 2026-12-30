@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/dashboard.css">
   <script defer src="/static/app.js"></script>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
 <header class="top"><div class="wrap bar">
@@ -37,15 +38,16 @@
   {% endif %}
   <nav class="language" aria-label="{{ t('Язык','Language') }}">
     {% for lang in ('ru', 'en') %}
-    <a href="{{ language_link(request, lang) }}" lang="{{ lang }}" {% if lang == t('ru','en') %}aria-current="true"{% endif %}>{{ lang|upper }}</a>
+    <a href="{{ '/benchmarks?lang=' ~ lang if view == 'benchmarks' else language_link(request, lang) }}" lang="{{ lang }}" {% if lang == t('ru','en') %}aria-current="true"{% endif %}>{{ lang|upper }}</a>
     {% endfor %}
   </nav>
   {% if not showcase and request.url.path not in ("/upload","/") %}
   <a class="btn lime" href="/upload">{{ icon("up") }}<span class="wide">{{ t("Загрузить чаты","Upload chats") }}</span><span class="narrow">{{ t("Загрузить","Upload") }}</span></a>
   {% endif %}
 </div></header>
+{% if showcase %}{% include "pages_language.html" %}{% endif %}
 <main class="wrap">
-{% if showcase %}<div class="summary-row" style="margin:14px 0;justify-content:space-between">
+{% if showcase and view != 'benchmarks' %}<div class="summary-row" style="margin:14px 0;justify-content:space-between">
   <a class="link" href="/benchmarks">{{ t("Качество анализа","Benchmarks") }} ↗</a>
   <a class="link" href="{{ showcase }}#quickstart">{{ t("Запустить локально","Run locally") }} ↗</a>
 </div>{% endif %}

@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from understory.web import app
 from understory.web.api import EXAMPLES, snapshot
 from understory.web.dashboard import ProcessIndex
+from understory.web.i18n import LANG, t
 from understory.web.pages import templates
 
 SITE = Path("build/understory")
@@ -63,11 +64,6 @@ def render_links(body, current, language):
 
 
 def compile_site(client):
-    versions = {
-        asset: hashlib.sha256((SITE / asset).read_bytes()).hexdigest()[:16]
-        for asset in ("static/app.js", "static/dashboard.css")
-    }
-
     def page(path, **query):
         body = client.get(path, params=dict(query, lang=lang)).raise_for_status().text
         if path.startswith("/demo/"):
@@ -76,10 +72,7 @@ def compile_site(client):
                 'id="export"', f'id="export" data-chats="{stem}-chat-" data-report="{stem}.json"'
             )
         target = SITE / route(path, lang, query)
-        body = render_links(body, path, lang)
-        for asset, version in versions.items():
-            body = body.replace(f'"{ROOT}{asset}"', f'"{ROOT}{asset}?v={version}"')
-        target.write_text(body)
+        target.write_text(render_links(body, path, lang))
 
     for lang in ("en", "ru"):
         page("/")
@@ -155,14 +148,31 @@ def build():
         },
     )
     for lang in ("en", "ru"):
-        body = templates.env.get_template("benchmark_summary.html").render(lang=lang, **context)
-        (SITE / route("/benchmarks", lang, {})).write_text(render_links(body, "/", lang))
+        token = LANG.set(lang)
+        try:
+            body = templates.env.get_template("benchmark_summary.html").render(
+                lang=lang,
+                view="benchmarks",
+                showcase=REPO,
+                title=t("Качество анализа", "Benchmarks"),
+                **context,
+            )
+        finally:
+            LANG.reset(token)
+        (SITE / route("/benchmarks", lang, {})).write_text(render_links(body, "/benchmarks", lang))
     os.environ.update(DATABASE_URL="sqlite:///:memory:", BOT_TOKEN="", UNDERSTORY_LANGFUSE="0")
     templates.env.globals["showcase"] = REPO
     with TestClient(app) as client:
         compile_site(client)
+    versions = {
+        asset: hashlib.sha256((SITE / asset).read_bytes()).hexdigest()[:16]
+        for asset in ("static/app.js", "static/dashboard.css")
+    }
     for file in SITE.rglob("*.html"):
         body = file.read_text()
+        for asset, version in versions.items():
+            body = body.replace(f'"{ROOT}{asset}"', f'"{ROOT}{asset}?v={version}"')
+        file.write_text(body)
         assert 'id="editor"' not in body and "/upload" not in body, file
         for _, url in ATTR.findall(body):
             if url.startswith(ROOT):

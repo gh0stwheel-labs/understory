@@ -1,16 +1,8 @@
-<!doctype html>
-<html lang="{{ lang }}">
+{% extends "base.html" %}
 {% macro tr(ru, en) %}{{ en if lang == 'en' else ru }}{% endmacro %}
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ tr('Качество анализа', 'Benchmarks') }} · Understory</title>
-<link rel="stylesheet" href="/static/style.css">
+{% block extra_head %}
 <style>
-main, nav { width:min(820px, 92%); margin:auto }
-header { background:#102f29 }
-nav { display:flex; align-items:center; gap:9px; height:60px }
-nav a { color:white; font-weight:700; display:flex; align-items:center; gap:8px }
+main.wrap { max-width:820px }
 main { padding:34px 0 60px; font-variant-numeric:tabular-nums }
 main h1 { font-size:clamp(28px,5vw,42px); letter-spacing:-.04em }
 h2 { font-size:22px }
@@ -37,10 +29,8 @@ dd { margin:0; text-align:right; color:#16624e; font-weight:750; white-space:now
   td:last-child, th:last-child { padding-right:9px }
 }
 </style>
-</head>
-<body>
-<header><nav><a href="/"><img src="/static/leaf.svg" width="28" alt="">Understory</a><a style="margin-left:auto" href="/benchmarks?lang=ru" lang="ru">RU</a><a href="/benchmarks?lang=en" lang="en">EN</a></nav></header>
-<main>
+{% endblock %}
+{% block main %}
 <h1>{{ tr('Качество анализа', 'Benchmarks') }}</h1>
 <p>{% if lang == 'ru' %}Выполнено {{ manifest.completed }} из {{ manifest.planned }} задач. Бизнес-проверки оценены только на синтетических данных.{% else %}Completed {{ manifest.completed }} of {{ manifest.planned }} tasks. Business checks were evaluated on synthetic data only.{% endif %}</p>
 {% set rows = [('irc',tr('Обращения · IRC', 'Cases · IRC')),('sgd',tr('Обращения · SGD', 'Cases · SGD')),('long',tr('Обращения · длинные чаты', 'Cases · long chats')),('synthetic',tr('Обращения · синтетика', 'Cases · synthetic'))] %}
@@ -86,5 +76,4 @@ IRC — {{ tr('ручная разметка','human labels') }} ({{ slices.irc.
 </dl>
 <p>{{ tr('Токены суммированы по всем чатам. Пик памяти учитывает прогрев модели.', 'Token counts cover all chats. Peak memory includes model warmup.') }}</p>
 </section>
-</main>
-</body></html>
+{% endblock %}

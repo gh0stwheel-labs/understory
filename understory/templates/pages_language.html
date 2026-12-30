@@ -1,0 +1,24 @@
+<script>
+(() => {
+  const key = "understory.pages.language";
+  const menu = document.querySelector(".language");
+  function restoreLanguage() {
+    let saved;
+    try { saved = localStorage.getItem(key); } catch { return; }
+    if (!["ru", "en"].includes(saved) || saved === document.documentElement.lang) return;
+    const target = new URL(menu.querySelector('[lang="' + saved + '"]').href);
+    target.hash = location.hash;
+    location.replace(target);
+  }
+  menu.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // The static links still work when browser storage is disabled.
+    try { localStorage.setItem(key, link.lang); } catch {}
+  });
+  restoreLanguage();
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) restoreLanguage();
+  });
+})();
+</script>
