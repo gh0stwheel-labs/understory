@@ -44,8 +44,10 @@ with sync_playwright() as driver:
         reference = header.evaluate(layout)
         for index in (1, 0, 2, 1, 2, 0):
             header.locator(".sections a").nth(index).click()
+            page.wait_for_load_state("load")
             page.evaluate("document.fonts.ready")
-            assert header.evaluate(layout) == reference
+            current = header.evaluate(layout)
+            assert current == reference, (page.url, reference, current)
             expect(page.locator("main > .summary-row")).to_have_count(0)
         page.unroute(stale)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

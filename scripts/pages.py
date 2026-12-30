@@ -166,7 +166,12 @@ def build():
         compile_site(client)
     versions = {
         asset: hashlib.sha256((SITE / asset).read_bytes()).hexdigest()[:16]
-        for asset in ("static/app.js", "static/dashboard.js", "static/dashboard.css", "static/style.css")
+        for asset in (
+            "static/app.js",
+            "static/dashboard.js",
+            "static/dashboard.css",
+            "static/style.css",
+        )
     }
     # Pages caches each HTML URL independently. Keep navigation within a single build.
     pages = sorted(SITE.rglob("*.html"))
@@ -178,7 +183,7 @@ def build():
         body = file.read_text()
         body = re.sub(
             rf'((?:href|<option value)="{re.escape(ROOT)}[^"?#]+\.html)(?=["#])',
-            rf'\g<1>?v={revision}',
+            rf"\g<1>?v={revision}",
             body,
         )
         body = body.replace('data-chats="', f'data-revision="{revision}" data-chats="')
