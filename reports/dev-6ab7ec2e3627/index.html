@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Качество анализа · Understory-Bench</title>
+<style>
+@font-face{font-family:Manrope;src:url(/static/manrope.ttf) format('truetype');font-display:swap}
+:root{--ink:#102f29;--green:#246851;--pale:#e7f3e4;--dim:#526760;--line:#d6e0d8;--paper:#f6f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Manrope,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:4px}
+.wrap{width:min(1104px,92%);margin:auto}
+header{background:var(--ink)}header a{color:white;text-decoration:none;font-weight:650}
+header .wrap,.head,.hero,.row,.resources{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header .wrap{min-height:68px}.brand{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.7px}
+header a:last-child{color:#c0f397}main{padding:42px 0 80px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.6vw,54px);letter-spacing:-.046em;line-height:1.15;margin:6px 0 14px}
+h2{font-size:clamp(21px,3vw,28px);letter-spacing:-.03em;line-height:1.25;margin:0 0 12px}h3{font-size:18px;line-height:1.45}
+.hero{align-items:end;flex-wrap:wrap;margin:0 0 28px}
+.eyebrow{color:var(--green);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+small,.note,th{font-size:13px;color:var(--dim)}.note{margin-top:10px}.hero p{max-width:780px;color:var(--dim)}
+section{margin:36px 0}.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}
+article,details, .block{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0;overflow-wrap:anywhere}
+.metric{margin:18px 0 6px}b{font-weight:780}.rail{height:12px;border-radius:4px;background:#e7ede6;overflow:hidden}.bar{height:100%;background:#297252}.bar.base{background:#8ca49a}
+.row b{font-size:22px}.time{display:grid;grid-template-columns:65px 1fr;gap:8px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+time{font-weight:800}.time:last-of-type{border:none}.warn{color:#9e420e}
+.limit{margin-top:18px;background:var(--pale);border-radius:12px;padding:16px 22px}
+.tag{display:inline-block;border-radius:6px;font:600 12px/1.6 ui-monospace,monospace;padding:2px 7px;background:#edf0ef;color:#44514d}
+.ok{background:#e2f3df;color:#155433}.partial,.failed{background:#ffebd8;color:#874310}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}tr{border-bottom:1px solid var(--line)}tr:last-child{border:0}
+th,td{padding:11px 8px}th,td:first-child, .labels{text-align:left}th:not(:first-child){text-align:right}
+td:first-child{font-weight:700}th{vertical-align:bottom;font-weight:650}td small{display:block;font-weight:500}
+.block{padding:10px 16px}summary{cursor:pointer;font-weight:750}details{padding:17px 22px;margin:9px 0;border-radius:12px}
+details h3,details p{margin:16px 0 6px}details .table{margin:12px 0}code{font:13px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+.resources{flex-wrap:wrap;justify-content:flex-start;margin:16px 0;font-weight:700}
+.nav{padding:6px 0;font-weight:650}.mini{font-size:13px}
+@media(max-width:720px){
+.grid{grid-template-columns:1fr}.wrap{width:92%}header .wrap{min-height:58px}.brand{font-size:18px}.brand img{width:26px}
+header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding:16px}section{margin:26px 0}.limit{padding:14px}
+.block{padding:0 12px}.summary thead{display:none}.summary tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;padding:10px 0;gap:6px}
+.summary td{text-align:left;padding:3px 0;font-size:14px}.summary td:first-child{grid-column:1/3}.summary td:nth-child(2){text-align:right}
+.summary td:last-child{grid-column:1/-1}.summary td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores thead{display:none}.scores tr{display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:4px 10px;padding:10px 0}
+.scores td{text-align:left;white-space:nowrap;padding:2px 0}.scores td:first-child{grid-column:1/-1;font-size:15px}
+.scores td[data-title]::before{display:block;content:attr(data-title);font-size:11px;color:var(--dim)}
+.scores td:last-child{color:var(--green);font-weight:800}.summary td:nth-child(7){grid-column:2/-1}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="brand"><img src="/static/leaf.svg" width="32" height="32" alt="">Understory</a><a href="/demo/mixed">Вернуться к разбору ↗</a></div></header>
+<main class="wrap">
+<div class="hero"><div>
+<div class="eyebrow">Understory-Bench · dev · partial</div>
+<h1>Качество анализа</h1>
+<a href="/benchmarks/development">Графики по версиям на выборке для разработки ↗</a>
+<p>Выборка для разработки. Эти истории использовались для настройки, независимой оценкой они не являются.</p>
+</div></div>
+<div class="grid"><article>
+<h2>Разделение обращений</h2>
+<p>Синтетические сценарии с несколькими целями · в расчёте 2</p>
+<div class="row metric"><span>Qwen</span><b>0,833</b></div>
+<div class="rail"><div class="bar " style="width:83.33333333333334%"></div></div>
+<div class="row metric"><span>Один чат</span><b>0,667</b></div>
+<div class="rail"><div class="bar base" style="width:66.66666666666666%"></div></div>
+<p class="note">Membership F1 учитывает каждую принадлежность реплики к обращению. Чем ближе к 1, тем точнее совпадение с эталоном. Отказы учтены как пустые ответы.</p>
+</article>
+<article><h2>Как можно пропустить задержку</h2>
+<p class="note">Синтетический пример · контрольные события</p>
+<div class="time"><time>10:11</time><span>Оператор ответил по аренде.</span></div>
+<div class="time"><time>10:30</time><span>Истёк срок ответа по переводу.</span></div>
+<div class="time warn"><time>10:47</time><span><b>Ответ по переводу задержался на 17 минут.</b></span></div>
+<p class="note">Если считать любой следующий ответ, задержка исчезнет из отчёта.</p>
+<p class="nav"><a href="/demo/mixed">Открыть анализ 50 сообщений ↗</a></p>
+</article></div>
+<div class="limit"><b>Границы вывода.</b> Экспертной разметки бизнес-проблем на живых чатах нет. IRC проверяет разделение обсуждений, а смеси — восстановление исходных историй. Реальный эффект рекомендации можно измерить только в пилоте.</div>
+<section><h2>Охват проверки</h2>
+<div class="block"><table class="summary"><thead><tr><th>Источник и эталон</th><th>Статус</th><th>План</th><th>Отобрано</th><th>Успешно / запущено</th><th>Реплик</th><th>Задача</th></tr></thead>
+<tbody><tr><td>Сценарии RU / EN<small>synthetic_truth</small></td><td><span class="tag ok">ok</span></td>
+<td data-title="План">8</td><td data-title="Отобрано">8</td><td data-title="Готово / всего">8 / 8</td>
+<td data-title="Реплик">34</td><td data-title="Задача">Группы, события, правила, выводы</td></tr><tr><td>Ubuntu IRC<small>human_thread</small></td><td><span class="tag not_run">not_run</span></td>
+<td data-title="План">2</td><td data-title="Отобрано">2</td><td data-title="Готово / всего">0 / 0</td>
+<td data-title="Реплик">100</td><td data-title="Задача">Ветки дискуссий</td></tr><tr><td>Смеси SGD<small>mix_origin</small></td><td><span class="tag not_run">not_run</span></td>
+<td data-title="План">8</td><td data-title="Отобрано">8</td><td data-title="Готово / всего">0 / 0</td>
+<td data-title="Реплик">256</td><td data-title="Задача">Исходные диалоги</td></tr></tbody></table></div>
+<p class="note">Основная единица — история. Длинные сценарии и SGD идут отдельно от основной матрицы. Быстрый тест входит в полный и повторно не суммируется.</p>
+<p class="note">Проверка продолжается или была прервана. Готово 24 из 34 заданий с учётом всех режимов. Для продолжения используйте <code>.venv/bin/python -m bench dev</code>.</p><p class="note">Для IRC используется отдельная инструкция по разделению дискуссий. Системные сообщения сохранены. Пересечений ветки с границей окна — 7. Бизнес-детекторы отключены.</p></section>
+<section><h2>Где система ошиблась</h2>
+<article><h3>Пример · RU · реплик 6</h3>
+<p>По сценарию обращений 2. Qwen выделила 2.</p>
+<p class="note">event_fp · event_fn</p></article><p class="note">Случаи отказа и ошибки на каждом этапе доступны в <a href="/benchmarks/errors.jsonl" download>журнале без переписок</a>. Один пример может иметь несколько ошибок.</p></section><section><h2>От разбиения до вывода</h2>
+<p>Для каждого среза сравнивайте результаты на одной группе историй. У пустой выборки и неопределённой доли стоит прочерк.</p>
+<details><summary>Сценарии RU / EN · 8 из 8</summary>
+<p class="mini">Эталонных групп 10 · размеченных позиций 34 · событий 34</p>
+<h3>Весь пайплайн</h3>
+<p class="note">Успешных историй 8 из 8</p><div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>Пары сообщений</td><td data-title="TP">48</td><td data-title="FP">0</td><td data-title="FN">4</td><td data-title="Точность">1,000</td><td data-title="Полнота">0,923</td><td data-title="F1"><b>0,960</b></td></tr><tr><td>Принадлежность</td><td data-title="TP">32</td><td data-title="FP">2</td><td data-title="FN">2</td><td data-title="Точность">0,941</td><td data-title="Полнота">0,941</td><td data-title="F1"><b>0,941</b></td></tr><tr><td>Целые обращения</td><td data-title="TP">9</td><td data-title="FP">2</td><td data-title="FN">1</td><td data-title="Точность">0,818</td><td data-title="Полнота">0,900</td><td data-title="F1"><b>0,857</b></td></tr><tr><td>События</td><td data-title="TP">28</td><td data-title="FP">15</td><td data-title="FN">6</td><td data-title="Точность">0,651</td><td data-title="Полнота">0,824</td><td data-title="F1"><b>0,727</b></td></tr><tr><td>Общие реплики</td><td data-title="TP">0</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">—</td><td data-title="Полнота">—</td><td data-title="F1"><b>—</b></td></tr><tr><td>Фраза о сроке</td><td data-title="TP">4</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Обещания</td><td data-title="TP">3</td><td data-title="FP">1</td><td data-title="FN">1</td><td data-title="Точность">0,750</td><td data-title="Полнота">0,750</td><td data-title="F1"><b>0,750</b></td></tr><tr><td>Очередь ответа</td><td data-title="TP">2</td><td data-title="FP">1</td><td data-title="FN">0</td><td data-title="Точность">0,667</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>0,800</b></td></tr><tr><td>Повторы</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Исправления</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr></tbody></table></div>
+<p class="note">Доля историй со слиянием 0,000, с дроблением или пропуском 0,125. Средняя абсолютная ошибка числа групп 0,125.</p><p class="note">Проверка карточек · до фильтра ошибок 0 из 8, после 0 из 8.</p><p class="note">Подтверждены цитатой 43 из 43 событий. Буквальных сроков 4 из 4 извлечённых.</p><p class="note">В контрольной группе с номером перевода в первой реплике средняя абсолютная ошибка числителя 0,000, знаменателя 0,000, доли 0,00 п. п.</p><p class="note">Средняя абсолютная ошибка задержки 0,00 мин. Число сопоставимых ответов 1.</p><h3>Известны обращения</h3>
+<p class="note">Успешных историй 8 из 8</p><div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>События</td><td data-title="TP">28</td><td data-title="FP">15</td><td data-title="FN">6</td><td data-title="Точность">0,651</td><td data-title="Полнота">0,824</td><td data-title="F1"><b>0,727</b></td></tr><tr><td>Общие реплики</td><td data-title="TP">0</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">—</td><td data-title="Полнота">—</td><td data-title="F1"><b>—</b></td></tr><tr><td>Фраза о сроке</td><td data-title="TP">4</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Обещания</td><td data-title="TP">4</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Очередь ответа</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Повторы</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Исправления</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr></tbody></table></div>
+<p class="note">Подтверждены цитатой 43 из 43 событий. Буквальных сроков 4 из 4 извлечённых.</p><p class="note">В контрольной группе с номером перевода в первой реплике средняя абсолютная ошибка числителя 0,000, знаменателя 0,000, доли 0,00 п. п.</p><p class="note">Средняя абсолютная ошибка задержки 0,00 мин. Число сопоставимых ответов 2.</p><h3>Известны события</h3>
+<p class="note">Успешных историй 8 из 8</p><div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>Обещания</td><td data-title="TP">4</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Очередь ответа</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Повторы</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr><tr><td>Исправления</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr></tbody></table></div>
+<p class="note">Проверка карточек · до фильтра ошибок 0 из 8, после 0 из 8.</p><p class="note">В контрольной группе с номером перевода в первой реплике средняя абсолютная ошибка числителя 0,000, знаменателя 0,000, доли 0,00 п. п.</p><p class="note">Средняя абсолютная ошибка задержки 0,00 мин. Число сопоставимых ответов 2.</p><h3>Один чат = одно обращение</h3>
+<div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>Пары сообщений</td><td data-title="TP">52</td><td data-title="FP">16</td><td data-title="FN">0</td><td data-title="Точность">0,765</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>0,867</b></td></tr><tr><td>Принадлежность</td><td data-title="TP">30</td><td data-title="FP">4</td><td data-title="FN">4</td><td data-title="Точность">0,882</td><td data-title="Полнота">0,882</td><td data-title="F1"><b>0,882</b></td></tr><tr><td>Целые обращения</td><td data-title="TP">6</td><td data-title="FP">2</td><td data-title="FN">4</td><td data-title="Точность">0,750</td><td data-title="Полнота">0,600</td><td data-title="F1"><b>0,667</b></td></tr></tbody></table></div>
+<p class="note">Доля историй со слиянием 0,250, с дроблением или пропуском 0,000. Средняя абсолютная ошибка числа групп 0,250.</p><h3>Следующий ответ</h3>
+<div class="table"><table class="scores"><thead><tr><th>Метрика</th><th>TP</th><th>FP</th><th>FN</th><th>Точность</th><th>Полнота</th><th>F1</th></tr></thead><tbody>
+<tr><td>Обещания</td><td data-title="TP">2</td><td data-title="FP">2</td><td data-title="FN">2</td><td data-title="Точность">0,500</td><td data-title="Полнота">0,500</td><td data-title="F1"><b>0,500</b></td></tr><tr><td>Очередь ответа</td><td data-title="TP">2</td><td data-title="FP">0</td><td data-title="FN">0</td><td data-title="Точность">1,000</td><td data-title="Полнота">1,000</td><td data-title="F1"><b>1,000</b></td></tr></tbody></table></div>
+<p class="note">Средняя абсолютная ошибка задержки 10,00 мин. Число сопоставимых ответов 2.</p><p>Исход обещания изменился в 2 из 4 сравнений.</p><p>После объединения журнала событий добавлено эпизодов 1, исчезло 1. Добавлено переходов 4, исчезло 1.</p><p class="note">Коды ошибок по всем этапам</p>
+<code>event_fp × 16</code> <code>event_fn × 6</code> <code>split_or_omission × 1</code> <code>case_fp × 1</code> <code>case_fn × 1</code> <code>commitment_fp × 1</code> <code>commitment_fn × 1</code> <code>urgent_fp × 1</code> </details><p class="note">Каждый отказ в основном подсчёте даёт пустой прогноз. Отдельные расчёты на успешных историях, языки, длины и число целей доступны в CSV и JSON. Объединение событий и следующий ответ сравниваются только при наличии валидного журнала.</p>
+</section>
+<section><h2>Независимые проверки</h2>
+<p>Согласие с автоматической разметкой на согласованной части · <span class="tag">blocked</span></p>
+<p>Отдельная модель для оценки рекомендаций · <span class="tag">not_run</span></p>
+<p class="note">Совпадение ответов моделей не подтверждает экспертную точность. Спорные единицы исключены. Без двух разрешённых разметчиков этот слой недоступен.</p>
+</section>
+<section><h2>Время и ресурсы</h2>
+<h3>Весь пайплайн · 8 историй</h3>
+<p>Медиана 12,33 с · p95 15,61 с · 2875,1 мс на сообщение</p>
+<p class="note">Только вычисления сервера, включая повторные попытки · медиана 12,31 с и p95 15,58 с по 8 историям. Полное время выше включает и ожидание свободного слота.</p><p class="note">Токены на входе 15513, на выходе 1846. Повторов 0, ошибок JSON 0. Скорость генерации 28,58 токенов/с.</p>
+<p class="note">Пик физической памяти процесса сервера с момента запуска 4,76 ГиБ.</p><h3>Известны обращения · 8 историй</h3>
+<p>Медиана 12,33 с · p95 15,30 с · 2809,5 мс на сообщение</p>
+<p class="note">Только вычисления сервера, включая повторные попытки · медиана 12,30 с и p95 15,28 с по 8 историям. Полное время выше включает и ожидание свободного слота.</p><p class="note">Токены на входе 15825, на выходе 1786. Повторов 0, ошибок JSON 0. Скорость генерации 29,02 токенов/с.</p>
+<p class="note">Пик физической памяти процесса сервера с момента запуска 4,76 ГиБ.</p><p class="note">Apple M3 Pro · 12 потоков · 36,0 ГиБ ОЗУ · холодный запуск 1,27 с</p></section><section><h2>Воспроизвести проверку</h2>
+<p>Запуск <code>dev-6ab7ec2e3627</code> · 2026-12-30T00:53:14.232109+00:00</p>
+<p class="note">Qwen3-4B-Instruct-2507 · UD-Q4_K_XL · v17-a3fe43664e · llama.cpp b13808-3e9bf4a13 · контекст 32768</p><p class="note"><code>make bench-smoke</code> · <code>make benchmark</code> · <code>make bench-full</code> · <code>make report</code></p>
+<div class="resources"><a download href="/benchmarks/manifest.json">Манифест ↓</a><a download href="/benchmarks/metrics.json">Метрики JSON ↓</a><a download href="/benchmarks/metrics.csv">Таблица CSV ↓</a><a download href="/benchmarks/errors.jsonl">Ошибки ↓</a></div>
+</section>
+</main></body></html>

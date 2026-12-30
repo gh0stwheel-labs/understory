@@ -1,0 +1,16 @@
+{"codes":["event_fp","event_fn"],"expected_groups":2,"language":"ru","length":6,"mode":"product","predicted_groups":2,"slice":"synthetic"}
+{"codes":["event_fp","event_fn"],"expected_groups":2,"language":"ru","length":6,"mode":"fixed","predicted_groups":2,"slice":"synthetic"}
+{"codes":["split_or_omission","case_fp","case_fn","event_fp","event_fn","commitment_fp","commitment_fn","urgent_fp"],"commitment":{"fn":1,"fp":1},"expected_groups":2,"language":"en","length":6,"mode":"product","predicted_groups":3,"slice":"synthetic"}
+{"codes":["event_fp","event_fn"],"expected_groups":2,"language":"en","length":6,"mode":"fixed","predicted_groups":2,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":2,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":2,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"en","length":2,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"en","length":2,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":6,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":6,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"en","length":6,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"en","length":6,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":3,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp"],"expected_groups":1,"language":"ru","length":3,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp","event_fn"],"expected_groups":1,"language":"en","length":3,"mode":"product","predicted_groups":1,"slice":"synthetic"}
+{"codes":["event_fp","event_fn"],"expected_groups":1,"language":"en","length":3,"mode":"fixed","predicted_groups":1,"slice":"synthetic"}
