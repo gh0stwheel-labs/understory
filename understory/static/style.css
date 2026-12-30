@@ -243,6 +243,11 @@ mark.overlap { border-bottom: 2px double var(--tone); }
 .connector svg { display: block; width: 100%; margin: auto; max-width: 88px; }
 .edge-count { display: flex; align-items: center; justify-content: end; gap: 6px; font-size: 13px; }
 .edge-text { font-size: 14px; margin-bottom: 14px; }
+.edge-sources { display:grid; grid-template-columns:70px 1fr 1fr; gap:14px; padding:14px 0; border-top:1px solid var(--rule); }
+.edge-sources small { display:block; color:var(--muted); padding-bottom:3px; }
+.edge-text .edge-sources a { text-decoration:none; }
+.edge-sources a:hover { text-decoration:underline; }
+@media (max-width:640px) { .edge-sources { grid-template-columns:1fr; gap:9px; } }
 .edge-text a, .extra a, .filter p a, .warning a { text-decoration: underline; text-underline-offset: .17em; color: var(--green); }
 .extra { border-top: 1px solid var(--rule); font-size: 14px; padding: 17px 0; }
 .extra > summary { justify-content: space-between; font-size: 15px; }

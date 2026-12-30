@@ -66,6 +66,10 @@ def exercise(browser, width: int):
         return
     page.goto(BASE + "/demo/rental?view=flow")
     shot("rental")
+    page.locator(".edges summary").first.click()
+    expect(page.locator(".edge-sources").first).to_be_visible()
+    page.locator(".edge-sources").first.scroll_into_view_if_needed()
+    shot("rental-expanded")
     page.goto(BASE + "/demo/finance")
     shot("finance")
     page.locator("#edit-open").click()

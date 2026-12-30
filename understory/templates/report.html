@@ -49,7 +49,7 @@
   {% include "issues.html" %}
 {% endif %}
 <div class="provenance">
-  <a href="{{ base }}?view=method">{{ icon("clock") }} {% if run %}Анализ{% else %}Готовый расчёт{% endif %} · {{ result.created_at|date_time }}</a>
+  <a href="{{ base }}?view=method">{{ icon("clock") }} {% if run %}Анализ{% else %}Готовый расчёт{% endif %} · {{ result.created_at|run_time }}</a>
   <span>{{ result.model }} · {{ result.version }}</span>
 </div>
 {% if result.chats %}

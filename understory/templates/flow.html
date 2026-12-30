@@ -16,7 +16,7 @@
 {% endmacro %}
 <section class="sheet panel">
   <div class="heading"><h2>Какие шаги идут друг за другом</h2><a class="link" href="{{ base }}?view=chat">К сообщениям {{ icon("arrow") }}</a></div>
-  <p>Каждое действие задают автор, тип и предмет. Просьба прислать документ отличается от проверки его наличия. Переходы считаются только внутри одного обращения.</p>
+  <p>Каждое действие задают автор, тип и предмет. Переходы считаются только внутри одного обращения. Раскройте переход и сверьте реплики. Модель может спутать разные документы или принять проверку наличия за просьбу прислать копию.</p>
   {% if processes %}
   <nav class="pills">
     {% for process in processes %}
@@ -36,8 +36,17 @@
         <span class="edge-count">{{ edge.case_count }} {{ edge.case_count|plural("обращение","обращения","обращений") }} {{ icon("chevron") }}</span>
       </summary>
       <div class="edge-text">
-        <p>{{ edge.source }} → {{ edge.target }} · переходов {{ edge.count }} · обращений {{ edge.case_count }}.</p>
-        <div class="buttons">{% for ref in edge.evidence %}{{ pair(ref) }}{% endfor %}</div>
+        <p class="fine">{{ edge.source }} → {{ edge.target }} · переходов {{ edge.count }} · обращений {{ edge.case_count }}.</p>
+        {% for ref in edge.evidence %}
+        {% set idx = by_chat[ref.conversation_id] %}
+        <div class="edge-sources">
+          <strong>Чат {{ idx + 1 }}</strong>
+          {% for m in [ref.from_m,ref.to_m] %}
+          {% set message = result.chats[idx].messages[m - 1] %}
+          <a href="{{ base }}?view=chat&amp;chat={{ idx }}#m{{ m }}"><small>{{ message.role|label }} · №{{ m }}</small>{{ message.text }}</a>
+          {% endfor %}
+        </div>
+        {% endfor %}
       </div>
     </details>
     {% endfor %}
@@ -60,9 +69,9 @@
   <details class="extra">
     <summary>Разные маршруты после одного шага · {{ data.variants|length }} {{ icon("chevron") }}</summary>
     {% for row in data.variants %}
-      <p>{{ row.process|label }} · {{ row.source }}. Известны данные — {{ row.known_objects|join(', ') or 'нет' }}.</p>
+      <p>{{ row.process|label }} · {{ row.source|step_label }}. Известны данные — {{ row.known_objects|map('label')|join(', ') or 'нет' }}.</p>
       {% for path in row.routes %}
-        <div class="fine">{{ path.target }} · переходов {{ path.count }} · {% for status,count in path.outcomes.items() %}{{ status|label }} {{ count }} {% endfor %} · {{ pair(path.evidence[0]) }}</div>
+        <div class="fine">{{ path.target|step_label }} · переходов {{ path.count }} · {% for status,count in path.outcomes.items() %}{{ status|label }} {{ count }} {% endfor %} · {{ pair(path.evidence[0]) }}</div>
       {% endfor %}
     {% else %}<p>Не обнаружены.</p>{% endfor %}
   </details>
@@ -70,7 +79,7 @@
     <summary>Паузы до ответа · {{ data.waiting|length }} {{ icon("chevron") }}</summary>
     <p>От последнего сообщения клиента до содержательного ответа. Время работы сотрудника неизвестно.</p>
     {% for row in data.waiting %}
-      <p>{{ row.process|label }} · {{ row.source }} → {{ row.target }}</p>
+      <p>{{ row.process|label }} · {{ row.source|step_label }} → {{ row.target|step_label }}</p>
       {% for field,name in [('observed','Весь период'), ('previous','Прошлый период'), ('current','Текущий период')] %}
         {% if field in row %}
           {% set stats = row[field] %}
@@ -102,7 +111,7 @@
   <details class="extra">
     <summary>Повторяющиеся последовательности · {{ data.patterns|length }} {{ icon("chevron") }}</summary>
     {% for row in data.patterns %}
-    <p>{{ row.process|label }} · {{ row.steps|join(' → ') }} · обращений {{ row.case_count }}</p>
+    <p>{{ row.process|label }} · {{ row.steps|map('step_label')|join(' → ') }} · обращений {{ row.case_count }}</p>
     <div class="fine">{{ row.proposed_change }} {{ pair(row.evidence[0]) }}{% if row.exception %} · Исключение {{ pair(row.exception) }}{% endif %}</div>
     {% else %}<p>Повторения в разных обращениях не обнаружены.</p>{% endfor %}
   </details>
