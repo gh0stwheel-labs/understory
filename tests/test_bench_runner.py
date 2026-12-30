@@ -10,10 +10,16 @@ from types import SimpleNamespace
 import pytest
 
 from bench import report, runner
-from bench.aggregate import score, timings
+from bench.aggregate import known_error, score, timings
 from bench.common import checksum, digest, encode, read_lines, save, write_lines
 from bench.prepare import lock_sources, targets
 from bench.synthetic import generate
+
+
+def test_model_rejections_are_bounded():
+    assert known_error("invalid_status_selector") == "invalid_status_selector"
+    assert known_error("deadline_outside_evidence") == "deadline_outside_evidence"
+    assert known_error("sensitive user detail") == "other_failure"
 
 
 def mini_corpus(root: Path, profile: str, count: int) -> None:

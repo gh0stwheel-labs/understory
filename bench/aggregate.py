@@ -17,6 +17,7 @@ position_out_of_range duplicate_positions schema duplicate_case_id status_outsid
 empty_quote assigned_and_unassigned uncovered fixed_membership_changed changed_membership context_limit
 output_limit model_unavailable invalid_json missing_time empty_prefix missing_chat
 wire_length wire_position unknown_case wire_format
+deadline_outside_evidence invalid_status_selector invalid_defect process_conflict invalid_thread
 """.split()
 )
 LANGUAGES = {"ru", "en", "und"}
