@@ -61,7 +61,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <h1>Качество анализа</h1>
 {% if manifest.profile in ['quick','full'] and manifest.get('remaining') and manifest.get('planned') %}
 <div class="runprogress">
-  <b>Промежуточный результат · {{ manifest.completed }} из {{ manifest.planned }} заданий</b>
+  <b>Неполный прогон · {{ manifest.completed }} из {{ manifest.planned }} заданий</b>
   <progress value="{{ manifest.completed }}" max="{{ manifest.planned }}" aria-label="Завершённые задания"></progress>
   <small>Включены отдельные проверки правил и модели. Завершённые отказы учтены. Данные на {{ manifest.updated_at[:19]|replace('T',' ') }} UTC.</small>
 </div>
@@ -121,7 +121,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <td data-title="Реплик">{{s.messages}}</td><td data-title="Задача">{{tasks[s.label]}}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">Основная единица — история. Длинные сценарии и SGD идут отдельно от основной матрицы. Быстрый тест входит в полный и повторно не суммируется.</p>
 {% if slices.get('support_random',{}).get('status')=='blocked' %}<p class="note">TWCS недоступен либо нет подходящих историй. Тесты живой поддержки и смеси из неё пропущены. SGD использует смоделированные диалоги.</p>{% endif %}
-{% if manifest.get('remaining') %}<p class="note">Проверка продолжается или была прервана. Готово {{manifest.completed}} из {{manifest.planned}} заданий с учётом всех режимов. Для продолжения используйте <code>.venv/bin/python -m bench {{manifest.profile}}</code>.</p>{% endif %}
+{% if manifest.get('remaining') %}<p class="note">Выполнено {{manifest.completed}} из {{manifest.planned}} заданий с учётом всех режимов. В работе или отложено — {{ manifest.remaining }}. Для продолжения используйте <code>.venv/bin/python -m bench {{manifest.profile}}</code>.</p>{% endif %}
 {% if manifest.reason %}<p class="note">Расчёт недоступен · {{manifest.reason}}</p>{% endif %}
 {% if 'irc' in slices %}<p class="note">Для IRC используется отдельная инструкция по разделению дискуссий. Системные сообщения сохранены. Пересечений ветки с границей окна — {{slices.irc.cut_threads}}. Бизнес-детекторы отключены.</p>{% endif %}
 </section>

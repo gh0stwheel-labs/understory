@@ -139,7 +139,18 @@ Use [the interactive report](http://127.0.0.1:8000/benchmarks) or inspect the ma
 
 The shared-turn subset overlaps the event row. Its low score is a material limitation for interleaved histories. Russian and English event F1 were 0.883 and 0.894. Fixing memberships at the reference partition yielded event F1 of 0.901. With reference events, all three rule detectors reached F1 of 1.000. Replacing the update rule with the next agent reply reduced commitment F1 from 0.909 to 0.636. Merging already extracted cases added 20 cross-case transitions and did not change the episode counts in this sample. All 63 candidate cards passed the internal evidence gate. The gate checks consistency with extracted events, so it can pass incorrect interpretations.
 
-**Throughput.** Apple M3 Pro, 12 logical cores, 36 GiB, native llama.cpp with Metal. For 100 product calls across 388 synthetic turns, wall-clock p50 was 10.549 s and p95 was 15.549 s. The run consumed 192,247 input and 19,906 output tokens, with no retries or invalid JSON on this slice. Generation throughput was 29.793 tokens/s. Peak process physical footprint through these observations was 5,133,211,648 bytes, a lifetime kernel high-water mark that includes earlier warmup. It is distinct from RSS. The 32k server took 1.274 s from process launch to first successful health check with a warm file cache. The initial 16k launch took 16.551 s. The [mixed fixture](snapshots/mixed.json) used 4,098 input and 2,046 output tokens and took 111.008 s in the extraction stage.
+**Case discovery by source.** Full covered 226 histories in 430 tasks. These include the reusable quick observations. In the table, both baseline columns assign the whole history to one case.
+
+| Source and label type | Histories | Pairwise F1 | Baseline | Membership F1 | Baseline | Product p50 / p95, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Controlled scenarios, generated truth | 100 | 0.997 | 0.938 | 0.995 | 0.938 | 10.549 / 15.549 |
+| Ubuntu IRC, human discussion links | 100 | 0.658 | 0.399 | 0.674 | 0.402 | 11.489 / 12.447 |
+| SGD, simulated dialogue origin | 24 | 0.822 | 0.669 | 0.868 | 0.590 | 41.166 / 79.477 |
+| 50-turn stress, generated truth | 2 | 0.919 | 0.919 | 0.920 | 0.920 | 67.655 / 71.384 |
+
+On the 100 IRC windows, Exact Case F1 is only 0.261. At least one incorrect merge occurred in 93 windows and at least one split or omission in 97. IRC tests discussion structure in a multi-party channel. It cannot validate business alerts.
+
+**Throughput.** Apple M3 Pro, 12 logical cores, 36 GiB, native llama.cpp with Metal. The 100 product calls across 388 synthetic turns consumed 192,247 input and 19,906 output tokens, with no retries or invalid JSON on this slice. Generation throughput was 29.793 tokens/s. Peak process physical footprint through these observations was 5,133,211,648 bytes, a lifetime kernel high-water mark that includes earlier warmup. It is distinct from RSS. The 32k server took 1.274 s from process launch to first successful health check with a warm file cache. The initial 16k launch took 16.551 s. The [mixed fixture](snapshots/mixed.json) used 4,098 input and 2,046 output tokens and took 111.008 s in the extraction stage.
 
 **Coverage.** No licensed TWCS copy was configured. The 100 random, 100 challenge and 300 mixed support inputs are unavailable. No other source fills those slots. The SGD mixtures and length stress tests are auxiliary. The [quick manifest](reports/quick-6ab7ec2e3627/manifest.json) records 81 of 82 tasks. Generation on the final 200-turn fixed-membership control was interrupted. Completed long observations remain in quick. The published full profile stops before the four 100- and 200-turn histories. To reproduce the bounded scope with these source revisions, see [the benchmark guide](bench/README.md). Both reports retain partial status.
 
