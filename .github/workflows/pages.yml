@@ -26,6 +26,7 @@ jobs:
         with:
           path: build/understory
   deploy:
+    if: github.event.repository.private == false
     needs: build
     runs-on: ubuntu-latest
     permissions:
