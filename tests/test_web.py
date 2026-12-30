@@ -35,6 +35,16 @@ def client():
         yield c
 
 
+def test_development_history_has_no_holdout_or_partial_inputs(client):
+    response = client.get("/benchmarks/development?metric=repeat")
+    assert response.status_code == 200
+    assert "F1 повторных запросов" in response.text
+    assert "v15-6fb025f97e" in response.text and "v4-10dda33caf" not in response.text
+    assert "v16-9bceba8c94" in response.text
+    assert "F1 событий" in client.get("/benchmarks/development?metric=untrusted").text
+    assert "Токены" in client.get("/benchmarks/development?metric=tokens").text
+
+
 def login(client):
     response = client.get("/session")
     cookie = response.headers["set-cookie"].lower()

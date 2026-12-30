@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.templating import Jinja2Templates
 
 from .api import ROOT, snapshot
+from .development import history
 from .presentation import build_view, clock, date_time, label, percent, plural, run_time, step_label
 
 pages = APIRouter()
@@ -60,6 +61,13 @@ async def miniapp(request: Request, key: str):
 @pages.get("/upload")
 async def upload(request: Request):
     return templates.TemplateResponse(request=request, name="upload.html")
+
+
+@pages.get("/benchmarks/development")
+def development(request: Request, metric: str = "event"):
+    return templates.TemplateResponse(
+        request=request, name="development.html", context=history(ROOT / "reports", metric)
+    )
 
 
 @pages.get("/benchmarks")

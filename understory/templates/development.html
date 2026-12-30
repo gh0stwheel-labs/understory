@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="intro">
+  <div>
+    <a class="link" href="/benchmarks">← Бенчмарки</a>
+    <h1>История экспериментов</h1>
+  </div>
+  <div class="eyebrow">Разработка · 8 синтетических чатов · RU и EN</div>
+</section>
+{% if rows %}
+<div class="versions">
+  <section class="panel sheet">
+    <nav class="pills" aria-label="Метрика">
+      {% for key, option in metrics.items() %}
+      <a href="?metric={{ key }}" {% if key==metric %}aria-current="page"{% endif %}>{{ option[0] }}</a>
+      {% endfor %}
+    </nav>
+    <h2>{{ metrics[metric][1] }}</h2>
+    <p class="quiet">{{ metrics[metric][2] }}</p>
+    <div class="columns" aria-label="Значения по версиям">
+    {% for row in rows %}
+      <a href="#{{ row.run }}" class="series" title="Показать измерения {{ row.prompt }}">
+        <span class="bararea">
+          {% if row.height is not none %}
+          <span class="valuebar" style="height:{{ row.height }}%"><b>{{ row.display }}</b></span>
+          {% else %}<span>—</span>{% endif %}
+        </span>
+        <strong>{{ row.version }}</strong>
+      </a>
+    {% endfor %}
+    </div>
+    <p class="fine">Нажмите на столбец, чтобы увидеть измерения. Учитываются все восемь чатов, включая отказы. Прочерк означает, что значение не определено.</p>
+  </section>
+  <aside class="panel sheet">
+    <h2>Что менялось</h2>
+    <p>Веса Qwen заморожены. Менялись инструкции модели, формат ответа и проверки. Функцию потерь при обучении не измеряли.</p>
+    <p>Каждый столбец — отдельный прогон одной выборки на одном компьютере. Версии могли меняться сразу в нескольких местах. По графику нельзя приписать эффект одной правке.</p>
+    <p class="fine">На этих примерах выбирали настройки. Независимый результат смотрите в отчётах quick и full.</p>
+    <a class="link" href="/benchmarks">Открыть отчёт {{ icon("arrow") }}</a>
+  </aside>
+</div>
+<h2 class="version-heading">Измерения по версиям</h2>
+<div class="sheet version-ledger">
+{% for row in rows|reverse %}
+  <article id="{{ row.run }}">
+    <div><h3>{{ row.prompt }}</h3><small>{{ row.date|run_time }}</small></div>
+    {% if metric in row.scores %}
+    {% set score = row.scores[metric] %}
+    <div><strong>{{ row.display }}</strong><small>{{ metrics[metric][1] }}</small></div>
+    <div><strong>{{ score.tp }} / {{ score.fp }} / {{ score.fn }}</strong><small>Верно / лишние / пропуски</small></div>
+    {% else %}
+    <div><strong>{{ row.input }} / {{ row.output }}</strong><small>Вход / выход в токенах</small></div>
+    <div><strong>{{ "%.3f"|format(row["values"].p50_ms)|replace(".",",") }} / {{ "%.3f"|format(row.p95)|replace(".",",") }}</strong><small>p50 / p95, с</small></div>
+    {% endif %}
+    <div><strong>{{ row["values"].valid }} из 8</strong><small>Принятые чаты</small></div>
+    <div><strong>{{ row.retries }}</strong><small>Повторные вызовы</small></div>
+    <div class="source-id"><code>{{ row.run }}</code><small>Коммит {{ row.commit[:8] if row.commit else "не записан" }}</small></div>
+  </article>
+{% endfor %}
+</div>
+<p class="fine">Источники — публичные manifest.json и metrics.json в папках reports. Частичные прогоны с меньшим числом синтетических историй и другие версии выборки исключены из сравнения. F1 — гармоническое среднее точности и полноты.</p>
+{% else %}
+<p>Пока нет сопоставимых измерений. Для графика нужен полный срез из восьми историй разработки.</p>
+{% endif %}
+{% endblock %}

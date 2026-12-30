@@ -58,6 +58,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <div class="hero"><div>
 <div class="eyebrow">Understory-Bench · {{manifest.profile}} · {{manifest.status}}</div>
 <h1>Качество анализа</h1>
+<a href="/benchmarks/development">Графики по версиям на выборке для разработки ↗</a>
 {% if smoke %}<p>Проверка правил на заданных событиях. Запросов к Qwen в режиме smoke нет.</p>
 {% elif manifest.profile=='dev' %}<p>Выборка для разработки. Эти истории использовались для настройки, независимой оценкой они не являются.</p>
 {% else %}<p>Сравниваем разбор по обращениям с простым правилом «один чат — одно обращение». У каждого источника своя задача и свой эталон.</p>{% endif %}

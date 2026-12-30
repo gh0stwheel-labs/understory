@@ -12,6 +12,9 @@
 !reports/
 !reports/latest/
 !reports/latest/*
+!reports/dev-*/
+!reports/dev-*/manifest.json
+!reports/dev-*/metrics.json
 !fixtures/
 fixtures/*
 !fixtures/mixed-50.csv

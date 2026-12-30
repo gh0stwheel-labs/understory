@@ -426,3 +426,38 @@ progress { width: 100%; height: 9px; accent-color: var(--green); }
   .timeband { margin-bottom: 10px; }
   .finding-copy > .buttons { padding-top: 11px; }
 }
+
+/* Versioned development measurements */
+.versions { display:grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap:22px; }
+.versions .sheet { margin:0; }
+.versions .pills { margin:0 0 26px; flex-wrap:wrap; }
+.versions aside { background:var(--soft); }
+.versions p { margin:14px 0; }
+.versions .columns { display:flex; height:256px; margin:60px 0 24px; gap:12px; }
+.series { flex:1; min-width:0; display:flex; flex-direction:column; text-align:center; gap:10px; }
+.bararea { height:220px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--rule);
+background:repeating-linear-gradient(to top, transparent 0,transparent 54px,var(--rule) 54px,var(--rule) 55px); }
+.valuebar { width:min(68%,84px); position:relative; background:var(--green); border-radius:8px 8px 0 0; }
+.series:last-child .valuebar { background:#83c96c; }
+.valuebar b { position:absolute; bottom:calc(100% + 5px); left:50%; transform:translateX(-50%); white-space:nowrap; }
+.series:hover .valuebar,.series:focus-visible .valuebar { background:#217975; }
+.version-heading { margin:36px 0 16px; }
+.version-ledger article { display:grid; grid-template-columns:1.25fr 1fr 1.3fr 1fr 1fr 1.3fr; gap:15px; padding:23px; scroll-margin-top:30px; }
+.version-ledger article + article { border-top:1px solid var(--rule); }
+.version-ledger article:target { background:var(--mint); }
+.version-ledger small { display:block; color:var(--muted); }
+.version-ledger code { font-size:13px; }
+@media (max-width:1020px) {
+  .versions { display:block; }
+  .versions aside { margin-top:18px; }
+  .version-ledger article { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:620px) {
+  .versions .columns { gap:5px; margin:42px 0 16px; }
+  .versions .pills { gap:6px; }
+  .versions .pills a { padding:6px 9px; font-size:12px; }
+  .valuebar b { font-size:12px; }
+  .version-ledger article { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px; font-size:13px; }
+  .version-ledger h3 { font-size:14px; }
+  .version-ledger code { font-size:11px; }
+}

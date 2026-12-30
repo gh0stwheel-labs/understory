@@ -93,9 +93,18 @@ def exercise(browser, width: int):
         remove()
     else:
         page.locator("#discard").click()
+        expect(page.locator("#confirm")).to_be_hidden()
     page.goto(BASE + "/benchmarks")
     expect(page.locator("body")).to_contain_text("Understory")
     shot("benchmarks")
+    page.locator('a[href="/benchmarks/development"]').click()
+    expect(page.locator(".series").first).to_be_visible()
+    shot("development")
+    page.locator(".pills").get_by_text("Токены").click()
+    expect(page.locator("h2").first).to_contain_text("Сумма токенов")
+    page.locator(".series").last.click()
+    expect(page.locator(".version-ledger article").first).to_be_in_viewport()
+    shot("cost")
     assert not errors, errors
     page.close()
 

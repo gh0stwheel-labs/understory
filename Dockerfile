@@ -9,7 +9,7 @@ COPY configs ./configs
 COPY prompts ./prompts
 COPY snapshots ./snapshots
 COPY fixtures/mixed-50.csv fixtures/understory-demo.csv fixtures/rental.csv ./fixtures/
-COPY --chown=audit:audit reports/latest ./reports/latest
+COPY --chown=audit:audit reports ./reports
 USER audit
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 CMD ["/app/.venv/bin/uvicorn","understory.web:app","--host","0.0.0.0","--port","8000","--workers","1","--no-access-log"]
