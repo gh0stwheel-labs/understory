@@ -1,5 +1,11 @@
 # Understory
 
+**[Open the interactive demo](https://gh0stwheel-labs.github.io/understory/)** · [Русская версия](https://gh0stwheel-labs.github.io/understory/ru.html) · [Benchmark report](https://gh0stwheel-labs.github.io/understory/benchmarks/) · [Run locally](#quickstart)
+
+An agent replied at 10:11, but the reply concerned rent. The promised transfer update was due at 10:30 and arrived at 10:47. [Inspect the 17-minute delay](https://gh0stwheel-labs.github.io/understory/en-mixed-process-0.html) in the process map and follow the finding to the chat. One message belongs to both requests.
+
+GitHub Pages serves three precomputed Qwen analyses of synthetic conversations. Explore branches, switch languages and download PDF or JSON directly in your browser. Uploads, edits and live inference run in the local application.
+
 **Which support processes recur, where do their paths diverge and which steps need attention?**
 
 Understory audits exported Russian and English support histories. It follows parallel customer goals through interruptions, extracts a case-local event log and turns verified evidence into three operational checks. A missed update, a request for information the customer already supplied and a correction after an explicit defect each lead back to the source messages. Nothing is sent to customers.
@@ -12,9 +18,9 @@ The interface opens in English by default. Switch to Russian in the header. The 
 
 Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure. The [release checks](docs/verification.md) document what was reproduced locally and what still needs a deployment target.
 
-Start at [Home](http://127.0.0.1:8000/) to paste text, upload a file or download a sample CSV. Open the [financial services dashboard](http://127.0.0.1:8000/demo/finance) and choose a process. Select any step or branch to see the relevant cases. “Весь чат” restores the surrounding chat. “Маршруты” lists every distinct sequence. “Все пути” expands a paged map. The numbers on steps cover the entire process even when only some branches are visible.
+Start at [Home](http://127.0.0.1:8787/) to paste text, upload a file or download a sample CSV. Open the [financial services dashboard](http://127.0.0.1:8787/demo/finance) and choose a process. Select any step or branch to see the relevant cases. “Весь чат” restores the surrounding chat. “Маршруты” lists every distinct sequence. “Все пути” expands a paged map. The numbers on steps cover the entire process even when only some branches are visible.
 
-Switch datasets in the header to explore [interleaved requests](http://127.0.0.1:8000/demo/mixed) or [car rentals](http://127.0.0.1:8000/demo/rental). [Upload de-identified chats](http://127.0.0.1:8000/upload) or choose “Изменить чаты” to rerun a report. Completed uploads remain in the same session’s dataset menu until deleted, expired or the server restarts. Benchmark results are in [Evaluation](#measured-results).
+Switch datasets in the header to explore [interleaved requests](http://127.0.0.1:8787/demo/mixed) or [car rentals](http://127.0.0.1:8787/demo/rental). [Upload de-identified chats](http://127.0.0.1:8787/upload) or choose “Изменить чаты” to rerun a report. Completed uploads remain in the same session’s dataset menu until deleted, expired or the server restarts. Benchmark results are in [Evaluation](#measured-results).
 
 ### Download an analysis
 
@@ -31,9 +37,9 @@ The PDF writer loads the bundled [jsPDF 4.2.1](understory/static/pdf/jsPDF-LICEN
 
 The [dashboard adapter](understory/web/dashboard.py) reads the same validated reports for uploads and bundled snapshots. It groups cases by the extracted process key. Within a case, each message contributes one step containing the set of actor, act and object triples. Only identical sequences share a route. Only identical prefixes share a map node. An early end is a separate branch. Cases with missing actions or intervening unassigned messages remain accessible outside the complete routes.
 
-Use [Across processes](http://127.0.0.1:8000/demo/finance?view=actions) (“Общая схема”) to compare different services in one dataset. Each step uses the exact set of role and action pairs. The projection drops process and object keys only for grouping. Open a case for the original action objects and messages. A repeated action type can concern different objects.
+Use [Across processes](http://127.0.0.1:8787/demo/finance?view=actions) (“Общая схема”) to compare different services in one dataset. Each step uses the exact set of role and action pairs. The projection drops process and object keys only for grouping. Open a case for the original action objects and messages. A repeated action type can concern different objects.
 
-The [process ontology](http://127.0.0.1:8000/ontology) indexes every observed process and its role, action and object combinations. Search labels or keys and filter by dataset. Each link opens the matching cases in one report. A case contributes once per combination even if it repeats. A new analysis is a separate dataset. The index is rebuilt from the public reports and the current owner’s available uploads on each visit. Deleted and expired uploads leave no permanent vocabulary.
+The [process ontology](http://127.0.0.1:8787/ontology) indexes every observed process and its role, action and object combinations. Search labels or keys and filter by dataset. Each link opens the matching cases in one report. A case contributes once per combination even if it repeats. A new analysis is a separate dataset. The index is rebuilt from the public reports and the current owner’s available uploads on each visit. Deleted and expired uploads leave no permanent vocabulary.
 
 The [display vocabulary](understory/web/terms.json) gives noun phrases in both languages. Model-generated process and object keys are open-ended. Untranslated keys keep their original words with spaces in place of underscores. Chat text and case goals remain in their original language. Labels never define identity. Different model terms for equivalent actions can split detailed routes.
 
@@ -44,6 +50,20 @@ The checked-in reports are timestamped model results. Reading them requires no G
 <table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile process map"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
 
 ## Quickstart
+
+Install Docker with Compose v2, Git, Make, curl and OpenSSL. On macOS start Docker Desktop first. From a terminal on macOS or Linux run
+
+```sh
+git clone https://github.com/gh0stwheel-labs/understory.git
+cd understory
+make up
+```
+
+Open **[http://127.0.0.1:8787](http://127.0.0.1:8787)** once the readiness check succeeds. Try [an editable financial example](http://127.0.0.1:8787/demo/finance) or [upload a de-identified conversation](http://127.0.0.1:8787/upload). The walkthrough below also uses port 8000 for the optional native installation.
+
+The first run downloads the pinned GGUF from Hugging Face, verifies its SHA-256, builds the CPU runtime and app, creates a random local database password and starts PostgreSQL. Only the web port is published, on loopback. Telegram and remote telemetry are disabled in this profile. No API key or host Python installation is required. Use `make up LOCAL_PORT=8788` to change the port. Stop with `make down`. The model, database volume and corresponding password in `.local/local-db-password` persist. In-memory uploads and sessions expire on restart.
+
+### Native development and Metal
 
 Use Python 3.12, uv, Make and curl. The artifact installer supports Apple Silicon and Linux x86-64/arm64 on compatible systems. macOS uses the command line developer tools for a kernel memory probe. Linux requires a compatible glibc, libcurl and OpenMP runtime. The [Compose deployment](docs/deploy.md) packages the CPU runtime separately.
 
@@ -85,6 +105,27 @@ python -m understory analyze fixtures/result.json --roles '{"p1":"customer","p2"
 ```
 
 An exact checker can exit nonzero on a valid but inaccurate model response. Compare the checker breakdown with the independent deterministic tests. Rebuilding public reports with `make snapshots` makes new local model calls and replaces the corresponding synthetic snapshot files. Preserve the original Git revision when comparing runs.
+
+## Deployment
+
+The public demo uses GitHub Pages. [The build](scripts/pages.py) renders the same Jinja templates for both languages, every sample chat, case, process and ontology link. It exports only bundled examples, browser assets and public benchmark artifacts. The [workflow](.github/workflows/pages.yml) deploys that directory on pushes to main. To preview after `make setup`, run `make pages` then `.venv/bin/python -m http.server 18784 --bind 127.0.0.1 --directory build`. Open [the project subpath](http://127.0.0.1:18784/understory/). Run `BROWSER_CHANNEL=chrome .venv/bin/python scripts/check_pages.py` with Chrome installed.
+
+For a private live deployment, the following is a **proposed single-host topology**. The CPU Compose stack was exercised locally. No Hetzner instance was provisioned and no Dokploy production deployment or SLA is claimed.
+
+```mermaid
+flowchart LR
+    Git[GitHub main] -->|source| Dokploy
+    Browser -->|HTTPS| Traefik
+    subgraph VPS[Hetzner VPS]
+        Dokploy -->|Compose| App[FastAPI · one worker]
+        Traefik -->|8000| App
+        App -->|private| DB[(PostgreSQL 17)]
+        App -->|private| Llama[llama.cpp · one CPU slot]
+        Llama --> Model[Read-only GGUF]
+    end
+```
+
+An 8 vCPU, 16 GiB Linux machine is a candidate for load testing. Measure cold start, p95 and peak memory on that host before committing to a plan. Keep model storage outside the checkout. Use [Dokploy with Traefik](docs/dokploy.md) or [standalone Compose with Caddy](docs/deploy.md) for HTTPS, network isolation, secrets, health checks and rollback. Keep database and model ports private.
 
 ## Architecture and data flow
 
