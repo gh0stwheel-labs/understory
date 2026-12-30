@@ -2,7 +2,7 @@
 
 Understory-Bench tests four distinct operations. Can a model separate concurrent goals? Can it identify events when grouping is known? Do the rules work given correct events? Are the resulting alerts supported by evidence? There is no single aggregate "quality percentage".
 
-The package is offline by default. The application never imports it. Only dedicated source adapters supply data. Neither web sessions nor Telegram uploads enter the benchmark.
+The package is offline by default. The application never imports it. Only dedicated source adapters supply data. User uploads never enter the benchmark.
 
 ## Run it
 

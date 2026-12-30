@@ -1,4 +1,4 @@
-"""Shared, single-process import and execution boundary for web and Telegram."""
+"""Single-process import and execution boundary for the web application."""
 
 import asyncio
 import logging
@@ -124,7 +124,7 @@ class Store:
     async def upload(
         self, owner: str, data: bytes | Callable[[], Awaitable[tuple[bytes, str]]], kind: str = ""
     ) -> dict:
-        """Reserve the slot before the HTTP body or Telegram file is read."""
+        """Reserve the slot before the HTTP body is read."""
         if owner in self.reading or len(self.reading) >= self.queue_limit + 1:
             raise HTTPException(429, "Уже обрабатывается загрузка. Попробуйте позже.")
 

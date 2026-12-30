@@ -76,4 +76,4 @@ PY
 
 ## Scope
 
-There is no public deployment or remote CI run. The target VPS, Telegram delivery and a connected Langfuse instance still require a deployment environment. TWCS, independent teachers and the judge were unavailable. The [source cards](../bench/DATA.md) define the remaining populations. The full profile excludes the four 100- and 200-turn histories. Existing quick observations remain visible. No claim about production savings or expert agreement follows from these tests.
+The target VPS and a connected Langfuse instance still require a deployment environment. TWCS, independent teachers and the judge were unavailable. The [source cards](../bench/DATA.md) define the remaining populations. The full profile excludes the four 100- and 200-turn histories. Existing quick observations remain visible. No claim about production savings or expert agreement follows from these tests.

@@ -1,13 +1,10 @@
 """Exercise the private boundary without loading weights or using external services."""
 
 import asyncio
-import hashlib
-import hmac
 import json
 import sqlite3
 import time
 from pathlib import Path
-from urllib.parse import urlencode
 
 import pytest
 from fastapi import HTTPException
@@ -16,16 +13,14 @@ from fastapi.testclient import TestClient
 from understory import pipeline
 from understory.mining import mine
 from understory.web import app, pages
-from understory.web.security import telegram_owner
 from understory.web.service import Store
 
 TEXT = "Клиент: <script>private-sentinel</script> user@example.org\nОператор: Здравствуйте!"
-OWNER = "tg:1001"
+OWNER = "test-owner"
 
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.delenv("BOT_TOKEN", raising=False)
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/metadata.sqlite")
 
 
@@ -313,25 +308,6 @@ def test_report_links_shared_messages_and_boundary(client, monkeypatch):
     assert 'id="m7"' in chat.text and 'id="m8"' not in chat.text
     assert 'id="m18"' in chat.text
     assert 'class="t0"' in chat.text and 'class="t1"' in chat.text
-
-
-def test_telegram_validity_and_freshness(monkeypatch):
-    token = "12345:local-test-key"
-    monkeypatch.setenv("BOT_TOKEN", token)
-
-    def signed(timestamp):
-        body = {"user": json.dumps({"id": 1001, "first_name": "test"}), "auth_date": str(timestamp)}
-        content = "\n".join(f"{key}={body[key]}" for key in sorted(body))
-        secret = hmac.digest(b"WebAppData", token.encode(), "sha256")
-        body["hash"] = hmac.new(secret, content.encode(), hashlib.sha256).hexdigest()
-        return urlencode(body)
-
-    now = int(time.time())
-    data = signed(now)
-    assert telegram_owner(data) == OWNER
-    for malformed in (data + "&user=foo", data + "x", signed(now - 301), signed(now + 60), "bogus"):
-        with pytest.raises(HTTPException):
-            telegram_owner(malformed)
 
 
 def test_large_file_stays_in_memory(client, monkeypatch):

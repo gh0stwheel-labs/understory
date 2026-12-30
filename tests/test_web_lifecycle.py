@@ -1,4 +1,4 @@
-"""Synthetic service boundaries. No network, inference or live Telegram sessions."""
+"""Synthetic service boundaries. No network or inference."""
 
 import asyncio
 import json
@@ -6,14 +6,13 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException, Request
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from understory import pipeline, telemetry
-from understory.bot import Adapter
 from understory.web import api
 from understory.web.security import Sessions
 from understory.web.service import Store
@@ -55,39 +54,6 @@ async def test_delete_during_http_body_read_prevents_late_preview(store, monkeyp
     assert store.meta.db.execute("SELECT COUNT(*) FROM imports").fetchone() == (1,)
 
 
-def message(text=""):
-    return SimpleNamespace(
-        text=text,
-        from_user=SimpleNamespace(id=4),
-        chat=SimpleNamespace(type="private"),
-        answer=AsyncMock(),
-        document=None,
-    )
-
-
-async def test_delete_cancels_telegram_download_before_parsing(store):
-    began = asyncio.Event()
-    cancelled = asyncio.Event()
-
-    async def download(_doc, *, destination):
-        began.set()
-        try:
-            await asyncio.Event().wait()
-        finally:
-            cancelled.set()
-
-    adapter = Adapter(store)
-    source = message()
-    source.document = SimpleNamespace(file_size=42, file_name="sample.csv")
-    source.bot = SimpleNamespace(download=download)
-    operation = asyncio.create_task(adapter.receive(source))
-    await began.wait()
-    await adapter.receive(message("Удалить данные"))
-    await operation
-    assert cancelled.is_set()
-    assert not adapter.pending and not store.imports and not store.reading
-
-
 async def test_transport_outage_is_retryable_but_a_validation_refusal_remains_partial(
     store, monkeypatch
 ):
@@ -115,23 +81,6 @@ async def test_transport_outage_is_retryable_but_a_validation_refusal_remains_pa
     await store.runs[key].task
     assert store.status("a", key)["state"] == "partial"
     assert store.report("a", key)["errors"] == [{"code": "context_limit"}]
-
-
-async def test_telegram_retry_is_bound_to_the_failed_run(monkeypatch):
-    monkeypatch.delenv("PUBLIC_URL", raising=False)
-    service = Mock()
-    service.retry.return_value = {"id": "run", "state": "ready"}
-    service.report.return_value = {
-        "mining": {"case_count": 1, "message_count": 1, "cards": []},
-        "errors": [],
-    }
-    adapter = Adapter(service)
-    failed = message()
-    await adapter._follow(failed, "tg:4", {"id": "run", "state": "failed", "expires_at": 9999999999})
-    assert "/retry" in failed.answer.call_args.args[0]
-    await adapter.receive(message("/retry"))
-    service.retry.assert_called_once_with("tg:4", "run")
-    assert not adapter.retryable
 
 
 @pytest.mark.parametrize(

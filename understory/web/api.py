@@ -12,7 +12,6 @@ from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartParser
 
 from .i18n import english, message
-from .security import telegram_owner
 from .service import MAX_UPLOAD, Store
 
 api = APIRouter()
@@ -27,10 +26,6 @@ class Input(BaseModel):
 class Text(Input):
     text: str
     kind: Literal["csv", "txt", "json"] = "txt"
-
-
-class Auth(Input):
-    init_data: str = Field(max_length=16384)
 
 
 class Options(Input):
@@ -127,13 +122,6 @@ async def session(request: Request, response: Response) -> dict:
     sessions = request.app.state.sessions
     sessions.limit(request)
     return {"csrf": sessions.issue(request, response).csrf}
-
-
-@api.post("/session/telegram")
-async def telegram(request: Request, response: Response) -> dict:
-    data = await _read(request, Auth)
-    session = request.app.state.sessions.issue(request, response, telegram_owner(data.init_data))
-    return {"csrf": session.csrf}
 
 
 @api.post("/imports")

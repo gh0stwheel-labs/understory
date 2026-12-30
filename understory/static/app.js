@@ -265,14 +265,6 @@ action("delete", async () => {
     location.replace("/");
   }
 });
-const mini = byId("mini");
-if (mini) {
-  const init_data = new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "";
-  history.replaceState(null, "", location.pathname);
-  request("/session/telegram", "POST", {init_data})
-    .then(() => location.replace("/r/" + encodeURIComponent(mini.dataset.run)))
-    .catch(error => { mini.querySelector("p").textContent = error.message; });
-}
 document.addEventListener("click", event => {
   const menu = byId("examples");
   if (menu && !menu.contains(event.target)) menu.open = false;

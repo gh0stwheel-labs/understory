@@ -5,7 +5,6 @@
   "Сессия истекла. Загрузите чаты заново.": "Session expired. Upload the chats again.",
   "Не удалось подтвердить запрос. Обновите страницу.": "Could not verify the request. Refresh the page.",
   "Слишком много запросов. Подождите минуту.": "Too many requests. Wait a minute.",
-  "Откройте отчёт снова из личного чата с ботом.": "Reopen this report in a private chat with the bot.",
   "Слишком большой запрос. Лимит файла — 2 МиБ.": "Request too large. Maximum file size is 2 MiB.",
   "Проверьте формат и размер переданных полей.": "Check the format and size of the fields.",
   "Не удалось прочитать файл.": "Could not read the file.",

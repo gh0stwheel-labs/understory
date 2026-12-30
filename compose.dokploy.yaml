@@ -3,11 +3,9 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      PUBLIC_URL: https://${DOMAIN}
       FORWARDED_ALLOW_IPS: "${TRUSTED_PROXY_IP:?Set the verified Traefik source address}"
       LLAMA_URL: http://llama:8080
       DATABASE_URL: postgresql://understory:${POSTGRES_PASSWORD:?Set a fresh URL-safe password}@db:5432/understory
-      BOT_TOKEN: ${BOT_TOKEN:-}
       PRIVATE_TTL_MINUTES: ${PRIVATE_TTL_MINUTES:-60}
       QUEUE_LIMIT: ${QUEUE_LIMIT:-4}
       UNDERSTORY_LANGFUSE: ${UNDERSTORY_LANGFUSE:-0}

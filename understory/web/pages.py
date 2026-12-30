@@ -139,11 +139,6 @@ async def private(request: Request, key: str):
     return _render(request, store.report(owner, key), "private", store.status(owner, key))
 
 
-@pages.get("/telegram/{key}")
-async def miniapp(request: Request, key: str):
-    return templates.TemplateResponse(request=request, name="telegram.html", context={"key": key})
-
-
 @pages.get("/upload")
 async def upload(request: Request):
     return templates.TemplateResponse(

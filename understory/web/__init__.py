@@ -1,8 +1,7 @@
-"""HTTP and Mini App entry point. Run as a single ASGI worker."""
+"""HTTP entry point. Run as a single ASGI worker."""
 
 import asyncio
 import logging
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -31,17 +30,12 @@ async def _janitor(sessions: Sessions, store: Store) -> None:
 async def lifespan(app: FastAPI):
     store = app.state.store = Store()
     sessions = app.state.sessions = Sessions(store.ttl)
-    tasks = [asyncio.create_task(_janitor(sessions, store))]
-    if os.getenv("BOT_TOKEN"):
-        from understory.bot import poll
-
-        tasks.append(asyncio.create_task(poll(store)))
+    janitor = asyncio.create_task(_janitor(sessions, store))
     try:
         yield
     finally:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        janitor.cancel()
+        await asyncio.gather(janitor, return_exceptions=True)
         await store.close()
 
 
@@ -99,6 +93,6 @@ async def protect(request: Request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "base-uri 'none'; object-src 'none'; form-action 'self'; "
-        "frame-ancestors 'self' https://web.telegram.org"
+        "frame-ancestors 'self'"
     )
     return response

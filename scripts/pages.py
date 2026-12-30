@@ -160,7 +160,7 @@ def build():
         finally:
             LANG.reset(token)
         (SITE / route("/benchmarks", lang, {})).write_text(render_links(body, "/benchmarks", lang))
-    os.environ.update(DATABASE_URL="sqlite:///:memory:", BOT_TOKEN="", UNDERSTORY_LANGFUSE="0")
+    os.environ.update(DATABASE_URL="sqlite:///:memory:", UNDERSTORY_LANGFUSE="0")
     templates.env.globals["showcase"] = REPO
     with TestClient(app) as client:
         compile_site(client)

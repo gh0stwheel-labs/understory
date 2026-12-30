@@ -1,10 +1,8 @@
 """Per-process, expiring owner sessions and synchronizer tokens."""
 
-import os
 import secrets
 from dataclasses import dataclass, field
 from time import time
-from urllib.parse import parse_qsl
 
 from fastapi import HTTPException, Request, Response
 
@@ -29,17 +27,16 @@ class Sessions:
         self.active = {k: v for k, v in self.active.items() if v.expires_at > now}
         self.rates = {k: v for k, v in self.rates.items() if v[0] > now}
 
-    def issue(self, request: Request, response: Response, owner: str | None = None) -> Session:
+    def issue(self, request: Request, response: Response) -> Session:
         self.cleanup()
         key = request.cookies.get(COOKIE, "")
-        if owner is None and key in self.active:
+        if key in self.active:
             session = self.active[key]
         else:
             if len(self.active) >= 4096:
                 raise HTTPException(429, "Слишком много активных сессий. Повторите позже.")
-            self.active.pop(key, None)
             key = secrets.token_urlsafe(32)
-            session = Session(owner or secrets.token_urlsafe(32), time() + self.ttl)
+            session = Session(secrets.token_urlsafe(32), time() + self.ttl)
             self.active[key] = session
         session.expires_at = time() + self.ttl
         response.set_cookie(COOKIE, key, secure=True, httponly=True, samesite="lax", max_age=self.ttl)
@@ -64,22 +61,3 @@ class Sessions:
         if count >= 60:
             raise HTTPException(429, "Слишком много запросов. Подождите минуту.")
         self.rates[key] = (until, count + 1)
-
-
-def telegram_owner(init_data: str) -> str:
-    from aiogram.utils.web_app import safe_parse_webapp_init_data
-
-    token = os.getenv("BOT_TOKEN")
-    failure = HTTPException(401, "Откройте отчёт снова из личного чата с ботом.")
-    if not token:
-        raise failure
-    try:
-        fields = [key for key, _ in parse_qsl(init_data, keep_blank_values=True, strict_parsing=True)]
-        if len(set(fields)) != len(fields):
-            raise failure
-        identity = safe_parse_webapp_init_data(token=token, init_data=init_data)
-        if not identity.user or not 0 <= time() - identity.auth_date.timestamp() <= 300:
-            raise failure
-        return f"tg:{identity.user.id}"
-    except (ValueError, TypeError, KeyError, OverflowError):
-        raise failure from None

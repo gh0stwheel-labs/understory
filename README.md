@@ -56,7 +56,7 @@ The [display vocabulary](understory/web/terms.json) gives noun phrases in both l
 
 A repeated step alone does not establish a defect. Recommendations and deadline flags come from the existing detectors. Route medians use elapsed time between first and last steps in dated histories with at least two steps. See each route for the number of usable observations.
 
-The checked-in reports are timestamped model results. Reading them requires no GPU, registration, external inference or Telegram token. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
+The checked-in reports are timestamped model results. Reading them requires no GPU, registration or external inference. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
 
 <table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile process map"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
 
@@ -72,7 +72,7 @@ make up
 
 Open **[http://127.0.0.1:8787](http://127.0.0.1:8787)** once the readiness check succeeds. Try [an editable financial example](http://127.0.0.1:8787/demo/finance) or [upload a de-identified conversation](http://127.0.0.1:8787/upload). The walkthrough below also uses port 8000 for the optional native installation.
 
-The first run downloads the pinned GGUF from Hugging Face, verifies its SHA-256, builds the CPU runtime and app, creates a random local database password and starts PostgreSQL. Only the web port is published, on loopback. Telegram and remote telemetry are disabled in this profile. No API key or host Python installation is required. Use `make up LOCAL_PORT=8788` to change the port. Stop with `make down`. The model, database volume and corresponding password in `.local/local-db-password` persist. In-memory uploads and sessions expire on restart.
+The first run downloads the pinned GGUF from Hugging Face, verifies its SHA-256, builds the CPU runtime and app, creates a random local database password and starts PostgreSQL. Only the web port is published, on loopback. Remote telemetry is disabled in this profile. No API key or host Python installation is required. Use `make up LOCAL_PORT=8788` to change the port. Stop with `make down`. The model, database volume and corresponding password in `.local/local-db-password` persist. In-memory uploads and sessions expire on restart.
 
 ### Native development and Metal
 
@@ -99,7 +99,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000). Run `make smoke` in a separate ter
 
 - UTF-8 CSV accepts comma or semicolon, an optional BOM, quoted multiline fields and string IDs. Required columns are conversation_id, role and text. Optional fields are message_id, timestamp, reply_to and participant_id. Supported aliases are ticket_id, sender_type, body and created_at.
 - TXT accepts customer, agent, Клиент, Менеджер and Оператор followed by a colon. Lines without a prefix continue the current message. A line containing three hyphens separates conversations.
-- Telegram Desktop JSON accepts one chat. Confirm participant roles in order of first appearance. Only plain text and text fragments are read. Media and service messages are counted and skipped.
+- **Telegram Desktop** — export a single chat as JSON and select `result.json` in [Upload chats](http://127.0.0.1:8787/upload). Try the [sample export](fixtures/result.json). Choose **Preview data** and assign customer and agent roles in order of first appearance. The importer reads the file locally without connecting to Telegram. Only plain text and text fragments are read. Media and service messages are counted and skipped.
 
 Public compatibility outputs are deliberately limited to bundled fixture bytes. General CLI exports contain counts and bounded outcome fields. The CLI uses the same importer, cutoffs, validator and mining code as the web process. Evaluation scripts read references separately.
 
@@ -143,7 +143,6 @@ An 8 vCPU, 16 GiB Linux machine is a candidate for load testing. Measure cold st
 ```mermaid
 flowchart LR
     Web[FastAPI + Jinja] --> Import
-    Bot[Optional aiogram] --> Import
     CLI[Local CLI] --> Import
     Import[Parse, validate roles, mask] --> Prefix[Whole history through cutoff]
     Prefix --> Q[Local Qwen via llama.cpp]
@@ -154,7 +153,6 @@ flowchart LR
     Gate --> Report[Owner report or public synthetic snapshot]
     E --> Report
     Web --> Meta[(SQLite or PostgreSQL counters)]
-    Bot --> Meta
     V -. generic keys within this import .-> Prefix
     subgraph Offline evaluation
         Inputs[Masked public inputs] --> CLI
@@ -279,7 +277,7 @@ The [local Compose check](experiments/verification/compose.json) on an ARM Linux
 
 Public demos and uploads are intended for synthetic or previously de-identified material. Format-based masking and local model redactions are incomplete. Names, atypical identifiers, or sensitive facts can remain visible in an owner session. The raw upload and reverse mapping are never written to persistent application storage. Default limits are 2 MiB, 200 conversations, 5,000 messages and 4,000 characters per message. Use “Удалить данные” or let the session expire after 60 minutes. On restart re-import the data.
 
-The web adapter enforces owner checks, Secure HttpOnly cookies, CSRF tokens, rate and queue limits, output escaping, and signed, fresh Telegram Mini App identity. Telegram handles any content sent there separately. No link or attachment from a conversation is fetched. Optional Langfuse receives numeric stage measurements through an isolated tracer. The same timings are available locally without credentials. [Deployment and rollback](docs/deploy.md) cover HTTPS, network isolation and operating limits.
+The web adapter enforces owner checks, Secure HttpOnly cookies, CSRF tokens, rate and queue limits, and output escaping. No link or attachment from a conversation is fetched. Optional Langfuse receives numeric stage measurements through an isolated tracer. The same timings are available locally without credentials. [Deployment and rollback](docs/deploy.md) cover HTTPS, network isolation and operating limits.
 
 ## Design decisions and trade-offs
 

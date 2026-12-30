@@ -17,7 +17,7 @@ The installer verifies the registered digest. Setting LLAMA_SERVER skips the nat
 ## Application
 
 1. Set DOMAIN to the bare hostname, MODEL_PATH to the absolute path above and POSTGRES_PASSWORD to a fresh URL-safe secret in the Dokploy environment. Set TRUSTED_PROXY_IP to the verified address from which Traefik connects to this container. Never trust all forwarded headers. Recheck after proxy recreation, as the IP can change and affect per-client rate limits.
-2. Keep one app replica and one worker. Keep the project identifier stable for the PostgreSQL volume. Leave BOT_TOKEN unset and UNDERSTORY_LANGFUSE at 0 unless separately configured.
+2. Keep one app replica and one worker. Keep the project identifier stable for the PostgreSQL volume. Leave UNDERSTORY_LANGFUSE at 0 unless separately configured.
 3. Point the DNS record at the server. In Domains select app, HTTP container port 8000, path / and HTTPS with a certificate. Set the proxy request body limit to 3 MB to match the standalone gateway. Publish no host ports for the stack.
 4. Check the effective service networks, volume mount and health checks. Verify /healthz and /readyz over HTTPS, then run `PUBLIC_URL=https://YOUR_DOMAIN make smoke` from a prepared workstation. Confirm that two clients have independent rate limits and that a forged forwarding header cannot change client identity.
 5. Test a short synthetic upload, deletion, model latency and memory before admitting traffic. A redeploy clears in-memory sessions and pending jobs. Roll back by selecting the previous Git revision with its corresponding configuration and weight digest. Preserve pg_data.
