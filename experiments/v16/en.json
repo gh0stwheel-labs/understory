@@ -1,0 +1,158 @@
+{
+  "input_sha256": "18815143020b7b1c57c8913ea7120d443108040c01ebcddf05278bd6a427e2f4",
+  "prompt_sha256": "9bceba8c94c71773b6bc1cdccec4e61bcf800fbfbe46925c3e026776cdd35901",
+  "version": "v16",
+  "case_output": {
+    "as_of": "2025-04-02T10:00:00+07:00",
+    "cases": {
+      "order_1": [
+        1,
+        2
+      ]
+    },
+    "repeat": [
+      [
+        1,
+        2
+      ]
+    ],
+    "rework": [],
+    "excluded_requests": [],
+    "customer_nudges": [],
+    "commitments": []
+  },
+  "errors": [],
+  "trace": [
+    {
+      "stage": "mask",
+      "ms": 0.04170904867351055
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1830,
+      "output_tokens": 139,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1830,
+          "output_tokens": 139,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1830,
+            "prompt_ms": 3717.466,
+            "prompt_per_token_ms": 2.03140218579235,
+            "prompt_per_second": 492.2708102777537,
+            "predicted_n": 139,
+            "predicted_ms": 4077.241,
+            "predicted_per_token_ms": 29.54522463768116,
+            "predicted_per_second": 33.846417221841925
+          }
+        }
+      ],
+      "ms": 7803.380791912787,
+      "input_hash": "387eacca585f5e9a7e61cf2a5af668bd1d752899178b19c2d3f2e80c9cd6965b",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1830,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.18674996681511402
+    },
+    {
+      "stage": "mine",
+      "ms": 0.32825011294335127
+    },
+    {
+      "stage": "report",
+      "ms": 0.009916024282574654
+    }
+  ],
+  "chats": [
+    {
+      "id": "1",
+      "messages": [
+        {
+          "m": 1,
+          "message_id": "m1",
+          "orders": [
+            "[ORDER_1]"
+          ],
+          "reply_to": null,
+          "role": "customer",
+          "text": "No news for [ORDER_1]. What's happening with that transfer?",
+          "timestamp": "2025-04-02T09:00:00+07:00"
+        },
+        {
+          "m": 2,
+          "message_id": "m2",
+          "orders": [],
+          "reply_to": null,
+          "role": "agent",
+          "text": "Could I have the reference number?",
+          "timestamp": "2025-04-02T09:01:00+07:00"
+        }
+      ],
+      "as_of": "2025-04-02T10:00:00+07:00",
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "order_1",
+          "process": "transfer_status",
+          "goal": "Узнать статус ранее отправленных денег",
+          "status": "open",
+          "messages": [
+            1,
+            2
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "provide",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "No news for [ORDER_1].",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            },
+            {
+              "m": 1,
+              "act": "request",
+              "object": "status",
+              "subject": "main",
+              "quote": "What's happening with that transfer?",
+              "due_text": "",
+              "actor": "customer",
+              "start": 23,
+              "end": 59,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "order_id",
+              "subject": "main",
+              "quote": "Could I have the reference number?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 34,
+              "ambiguous": false
+            }
+          ],
+          "status_evidence": [
+            2
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": []
+    }
+  ]
+}

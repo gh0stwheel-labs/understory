@@ -1,0 +1,2634 @@
+{
+  "chats": [
+    {
+      "id": "R01",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу взять авто",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Пришлите фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Отправил фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Права получил",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "booking_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "vehicle_rental",
+              "subject": "main",
+              "quote": "Хочу взять авто",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 15,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Пришлите фото прав",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Отправил фото прав",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Права получил",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 13,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": []
+    },
+    {
+      "id": "R02",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Нужна машина напрокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Скиньте водительское удостоверение",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Выслал водительское удостоверение",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Вижу ваше ВУ",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "vehicle_rental_request",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "vehicle_rental",
+              "subject": "main",
+              "quote": "Нужна машина напрокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 21,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Скиньте водительское удостоверение",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 34,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Выслал водительское удостоверение",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 33,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Вижу ваше ВУ",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 12,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status"
+      ]
+    },
+    {
+      "id": "R03",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу арендовать автомобиль",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Уточните дату получения",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Заберу в пятницу",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "На пятницу есть машина",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Хочу арендовать автомобиль",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 26,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "Уточните дату получения",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 23,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "Заберу в пятницу",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "На пятницу есть машина",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status"
+      ]
+    },
+    {
+      "id": "R04",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Ищу машину в аренду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Какого числа забираете машину?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Буду забирать во вторник",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Во вторник есть свободный автомобиль",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Ищу машину в аренду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 19,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "Какого числа забираете машину?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 30,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "Буду забирать во вторник",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Во вторник есть свободный автомобиль",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 36,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status",
+        "order",
+        "pickup_date"
+      ]
+    },
+    {
+      "id": "R05",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Нужна машина на прокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Пришлите фото паспорта",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Отправил паспорт",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Паспорт получил",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Нужна машина на прокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Пришлите фото паспорта",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 22,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Отправил паспорт",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "Паспорт получил",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 15,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status",
+        "order",
+        "pickup_date"
+      ]
+    },
+    {
+      "id": "R06",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Ищу авто напрокат",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "Скиньте паспорт, пожалуйста",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Выслал фото паспорта",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Вижу ваш паспорт",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Ищу авто напрокат",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 17,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Скиньте паспорт, пожалуйста",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 27,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Выслал фото паспорта",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 20,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Вижу ваш паспорт",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 16,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status",
+        "order",
+        "pickup_date"
+      ]
+    },
+    {
+      "id": "R07",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Хочу забронировать машину",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "У вас права уже с собой?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Да, права со мной",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "Тогда пришлите фото прав",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "open",
+          "status_evidence": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Хочу забронировать машину",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 25,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "У вас права уже с собой?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "confirm",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Да, права со мной",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 17,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "request",
+              "object": "driving_license",
+              "subject": "main",
+              "quote": "Тогда пришлите фото прав",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 24,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status",
+        "order",
+        "pickup_date"
+      ]
+    },
+    {
+      "id": "R08",
+      "messages": [
+        {
+          "message_id": "m1",
+          "role": "customer",
+          "text": "Мне бы взять машину в аренду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 1,
+          "orders": [],
+          "m": 1
+        },
+        {
+          "message_id": "m2",
+          "role": "agent",
+          "text": "На какую дату нужна машина?",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 2,
+          "orders": [],
+          "m": 2
+        },
+        {
+          "message_id": "m3",
+          "role": "customer",
+          "text": "Хочу забрать в среду",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 3,
+          "orders": [],
+          "m": 3
+        },
+        {
+          "message_id": "m4",
+          "role": "agent",
+          "text": "На среду машин нет",
+          "timestamp": null,
+          "reply_to": null,
+          "source_order": 4,
+          "orders": [],
+          "m": 4
+        }
+      ],
+      "as_of": null,
+      "complete_window": false,
+      "cases": [
+        {
+          "id": "vehiclerent_1",
+          "process": "vehicle_rental",
+          "goal": "booking_1",
+          "status": "waiting_agent",
+          "status_evidence": [
+            4
+          ],
+          "messages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "events": [
+            {
+              "m": 1,
+              "act": "request",
+              "object": "order",
+              "subject": "main",
+              "quote": "Мне бы взять машину в аренду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 28,
+              "ambiguous": false
+            },
+            {
+              "m": 2,
+              "act": "request",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "На какую дату нужна машина?",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 27,
+              "ambiguous": false
+            },
+            {
+              "m": 3,
+              "act": "provide",
+              "object": "pickup_date",
+              "subject": "main",
+              "quote": "Хочу забрать в среду",
+              "due_text": "",
+              "actor": "customer",
+              "start": 0,
+              "end": 20,
+              "ambiguous": false
+            },
+            {
+              "m": 4,
+              "act": "update",
+              "object": "status",
+              "subject": "main",
+              "quote": "На среду машин нет",
+              "due_text": "",
+              "actor": "agent",
+              "start": 0,
+              "end": 18,
+              "ambiguous": false
+            }
+          ]
+        }
+      ],
+      "unassigned": [],
+      "catalog": [
+        "vehicle_rental",
+        "driving_license",
+        "status",
+        "order",
+        "pickup_date"
+      ]
+    }
+  ],
+  "mining": {
+    "detector_version": "1.0.0",
+    "conversation_count": 8,
+    "message_count": 32,
+    "case_count": 8,
+    "membership_count": 32,
+    "unassigned_count": 0,
+    "episodes": [],
+    "commitments": [],
+    "timeliness": {
+      "on_time": 0,
+      "late": 0,
+      "pending": 0,
+      "unobserved": 0,
+      "review": 0,
+      "rate": null,
+      "excluded_by_reason": {}
+    },
+    "denominators": [
+      {
+        "signal": "repeat",
+        "kind": "first_id",
+        "process": "transfer_status",
+        "object": "order_id",
+        "eligible_ids": [],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": null
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "vehicle_rental",
+        "object": "driving_license",
+        "eligible_ids": [
+          "[\"R01\",\"booking_1\"]",
+          "[\"R02\",\"vehiclerent_1\"]",
+          "[\"R05\",\"vehiclerent_1\"]",
+          "[\"R06\",\"vehiclerent_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "vehicle_rental",
+        "object": "driving_license",
+        "eligible_ids": [
+          "[\"R01\",\"booking_1\"]",
+          "[\"R02\",\"vehiclerent_1\"]",
+          "[\"R05\",\"vehiclerent_1\"]",
+          "[\"R06\",\"vehiclerent_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "repeat",
+        "kind": "process",
+        "process": "vehicle_rental",
+        "object": "pickup_date",
+        "eligible_ids": [
+          "[\"R03\",\"vehiclerent_1\"]",
+          "[\"R04\",\"vehiclerent_1\"]",
+          "[\"R08\",\"vehiclerent_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      },
+      {
+        "signal": "rework",
+        "kind": "process",
+        "process": "vehicle_rental",
+        "object": "pickup_date",
+        "eligible_ids": [
+          "[\"R03\",\"vehiclerent_1\"]",
+          "[\"R04\",\"vehiclerent_1\"]",
+          "[\"R08\",\"vehiclerent_1\"]"
+        ],
+        "matched_ids": [],
+        "episode_count": 0,
+        "excluded_by_reason": {},
+        "rate": 0.0
+      }
+    ],
+    "unfinished": [],
+    "excluded_requests": [
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R01",
+          "case_id": "booking_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Пришлите фото прав",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 18,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R02",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Скиньте водительское удостоверение",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 34,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R02",
+          "case_id": "vehiclerent_1",
+          "m": 4,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Вижу ваше ВУ",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 12,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R03",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "pickup_date",
+          "subject": "main",
+          "quote": "Уточните дату получения",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 23,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R04",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "pickup_date",
+          "subject": "main",
+          "quote": "Какого числа забираете машину?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 30,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R05",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Пришлите фото паспорта",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 22,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R06",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Скиньте паспорт, пожалуйста",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 27,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R06",
+          "case_id": "vehiclerent_1",
+          "m": 4,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Вижу ваш паспорт",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 16,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "verification",
+        "ref": {
+          "conversation_id": "R07",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "confirm",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "У вас права уже с собой?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 24,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R07",
+          "case_id": "vehiclerent_1",
+          "m": 4,
+          "act": "request",
+          "object": "driving_license",
+          "subject": "main",
+          "quote": "Тогда пришлите фото прав",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 24,
+          "ambiguous": false
+        }
+      },
+      {
+        "reason": "no_prior_provision",
+        "ref": {
+          "conversation_id": "R08",
+          "case_id": "vehiclerent_1",
+          "m": 2,
+          "act": "request",
+          "object": "pickup_date",
+          "subject": "main",
+          "quote": "На какую дату нужна машина?",
+          "due_text": "",
+          "actor": "agent",
+          "start": 0,
+          "end": 27,
+          "ambiguous": false
+        }
+      }
+    ],
+    "cards": [],
+    "audit": {
+      "candidates": 0,
+      "rejected": 0,
+      "published": 0,
+      "published_errors": 0,
+      "reasons": {},
+      "candidate_error_rate": null,
+      "published_error_rate": null
+    },
+    "case_output": null,
+    "status_ids": [],
+    "repeat_order_id": {
+      "eligible_ids": [],
+      "matched_ids": [],
+      "rate": null,
+      "evidence": []
+    },
+    "graph": [
+      {
+        "process": "vehicle_rental",
+        "source": "agent:request:driving_license",
+        "target": "customer:provide:driving_license",
+        "count": 4,
+        "case_count": 4,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R02",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R05",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:request:order",
+        "target": "agent:request:pickup_date",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "agent:request:pickup_date",
+        "target": "customer:provide:pickup_date",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:provide:pickup_date",
+        "target": "agent:update:status",
+        "count": 3,
+        "case_count": 3,
+        "evidence": [
+          {
+            "conversation_id": "R03",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R04",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R08",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:request:vehicle_rental",
+        "target": "agent:request:driving_license",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R02",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:provide:driving_license",
+        "target": "agent:update:status",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R05",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:provide:driving_license",
+        "target": "agent:confirm:driving_license",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "R02",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:request:order",
+        "target": "agent:request:driving_license",
+        "count": 2,
+        "case_count": 2,
+        "evidence": [
+          {
+            "conversation_id": "R05",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          {
+            "conversation_id": "R06",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:request:order",
+        "target": "agent:confirm:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "agent:confirm:driving_license",
+        "target": "customer:confirm:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "vehiclerent_1",
+            "from_m": 2,
+            "to_m": 3
+          }
+        ]
+      },
+      {
+        "process": "vehicle_rental",
+        "source": "customer:confirm:driving_license",
+        "target": "agent:request:driving_license",
+        "count": 1,
+        "case_count": 1,
+        "evidence": [
+          {
+            "conversation_id": "R07",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "primary": {
+      "R01/m1": "customer:request:vehicle_rental",
+      "R01/m2": "agent:request:driving_license",
+      "R01/m3": "customer:provide:driving_license",
+      "R01/m4": "agent:update:status",
+      "R02/m1": "customer:request:vehicle_rental",
+      "R02/m2": "agent:request:driving_license",
+      "R02/m3": "customer:provide:driving_license",
+      "R02/m4": "agent:confirm:driving_license",
+      "R03/m1": "customer:request:order",
+      "R03/m2": "agent:request:pickup_date",
+      "R03/m3": "customer:provide:pickup_date",
+      "R03/m4": "agent:update:status",
+      "R04/m1": "customer:request:order",
+      "R04/m2": "agent:request:pickup_date",
+      "R04/m3": "customer:provide:pickup_date",
+      "R04/m4": "agent:update:status",
+      "R05/m1": "customer:request:order",
+      "R05/m2": "agent:request:driving_license",
+      "R05/m3": "customer:provide:driving_license",
+      "R05/m4": "agent:update:status",
+      "R06/m1": "customer:request:order",
+      "R06/m2": "agent:request:driving_license",
+      "R06/m3": "customer:provide:driving_license",
+      "R06/m4": "agent:confirm:driving_license",
+      "R07/m1": "customer:request:order",
+      "R07/m2": "agent:confirm:driving_license",
+      "R07/m3": "customer:confirm:driving_license",
+      "R07/m4": "agent:request:driving_license",
+      "R08/m1": "customer:request:order",
+      "R08/m2": "agent:request:pickup_date",
+      "R08/m3": "customer:provide:pickup_date",
+      "R08/m4": "agent:update:status"
+    },
+    "observations": {
+      "waiting": [],
+      "variants": [
+        {
+          "process": "vehicle_rental",
+          "source": "customer:provide:driving_license",
+          "known_objects": [
+            "driving_license"
+          ],
+          "routes": [
+            {
+              "target": "agent:update:status",
+              "outcomes": {
+                "waiting_agent": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "R01",
+                  "case_id": "booking_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R05",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:confirm:driving_license",
+              "outcomes": {
+                "waiting_agent": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "R02",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R06",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 3,
+                  "to_m": 4,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "process": "vehicle_rental",
+          "source": "customer:request:order",
+          "known_objects": [],
+          "routes": [
+            {
+              "target": "agent:request:pickup_date",
+              "outcomes": {
+                "waiting_agent": 3
+              },
+              "count": 3,
+              "case_count": 3,
+              "evidence": [
+                {
+                  "conversation_id": "R03",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R04",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R08",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:request:driving_license",
+              "outcomes": {
+                "waiting_agent": 2
+              },
+              "count": 2,
+              "case_count": 2,
+              "evidence": [
+                {
+                  "conversation_id": "R05",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                },
+                {
+                  "conversation_id": "R06",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "waiting_agent"
+                }
+              ]
+            },
+            {
+              "target": "agent:confirm:driving_license",
+              "outcomes": {
+                "open": 1
+              },
+              "count": 1,
+              "case_count": 1,
+              "evidence": [
+                {
+                  "conversation_id": "R07",
+                  "case_id": "vehiclerent_1",
+                  "from_m": 1,
+                  "to_m": 2,
+                  "outcome": "open"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "followup": {
+        "eligible": [],
+        "unanswered": [],
+        "excluded": {
+          "unconfirmed_window": 8
+        }
+      },
+      "handoffs": [],
+      "patterns": [
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "agent:request:driving_license",
+            "customer:provide:driving_license"
+          ],
+          "count": 4,
+          "case_count": 4,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:order",
+            "agent:request:pickup_date"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R05",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "agent:request:pickup_date",
+            "customer:provide:pickup_date"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 3,
+              "positions": [
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:order",
+            "agent:request:pickup_date",
+            "customer:provide:pickup_date"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R05",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:provide:pickup_date",
+            "agent:update:status"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "agent:request:pickup_date",
+            "customer:provide:pickup_date",
+            "agent:update:status"
+          ],
+          "count": 3,
+          "case_count": 3,
+          "evidence": [
+            {
+              "conversation_id": "R03",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R04",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R08",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:vehicle_rental",
+            "agent:request:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:vehicle_rental",
+            "agent:request:driving_license",
+            "customer:provide:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R02",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:provide:driving_license",
+            "agent:update:status"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R02",
+            "case_id": "vehiclerent_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "agent:request:driving_license",
+            "customer:provide:driving_license",
+            "agent:update:status"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R01",
+              "case_id": "booking_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R05",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:provide:driving_license",
+            "agent:confirm:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R02",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "vehiclerent_1",
+              "from_m": 3,
+              "to_m": 4,
+              "positions": [
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R01",
+            "case_id": "booking_1",
+            "from_m": 3,
+            "to_m": 4
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "agent:request:driving_license",
+            "customer:provide:driving_license",
+            "agent:confirm:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R02",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "vehiclerent_1",
+              "from_m": 2,
+              "to_m": 4,
+              "positions": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "exception": null,
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:order",
+            "agent:request:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R05",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 2,
+              "positions": [
+                1,
+                2
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R03",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        },
+        {
+          "process": "vehicle_rental",
+          "steps": [
+            "customer:request:order",
+            "agent:request:driving_license",
+            "customer:provide:driving_license"
+          ],
+          "count": 2,
+          "case_count": 2,
+          "evidence": [
+            {
+              "conversation_id": "R05",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "conversation_id": "R06",
+              "case_id": "vehiclerent_1",
+              "from_m": 1,
+              "to_m": 3,
+              "positions": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "exception": {
+            "conversation_id": "R03",
+            "case_id": "vehiclerent_1",
+            "from_m": 1,
+            "to_m": 2
+          },
+          "proposed_change": "Проверить подсказку следующего шага. Исключения оставить оператору."
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "trace": [
+    {
+      "stage": "import",
+      "ms": 0.07420906331390142
+    },
+    {
+      "stage": "mask",
+      "ms": 0.16437494195997715
+    },
+    {
+      "stage": "mask",
+      "ms": 0.04237494431436062
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1458,
+      "output_tokens": 163,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1458,
+          "output_tokens": 163,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1458,
+            "prompt_ms": 2869.509,
+            "prompt_per_token_ms": 1.9681131687242799,
+            "prompt_per_second": 508.10086324873004,
+            "predicted_n": 163,
+            "predicted_ms": 4856.041,
+            "predicted_per_token_ms": 29.975561728395064,
+            "predicted_per_second": 33.36050910608045
+          }
+        }
+      ],
+      "ms": 7733.707834035158,
+      "input_hash": "4937cf58a1194910d62df72a22646fe650dc9c8c72cb908489e836b9f30e0682",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1458,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.19887497182935476
+    },
+    {
+      "stage": "mask",
+      "ms": 0.0314170029014349
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1489,
+      "output_tokens": 190,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1489,
+          "output_tokens": 190,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1489,
+            "prompt_ms": 2930.755,
+            "prompt_per_token_ms": 1.968270651443922,
+            "prompt_per_second": 508.0602097411759,
+            "predicted_n": 190,
+            "predicted_ms": 5645.327,
+            "predicted_per_token_ms": 29.86945502645503,
+            "predicted_per_second": 33.479017247362286
+          }
+        }
+      ],
+      "ms": 8583.665707963519,
+      "input_hash": "dc29da4f4cb5910e62f0335db32f0532e9b897f783e5ba00dfb12509f3f64bcd",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1489,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20062504336237907
+    },
+    {
+      "stage": "mask",
+      "ms": 0.030082999728620052
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1481,
+      "output_tokens": 175,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1481,
+          "output_tokens": 175,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1481,
+            "prompt_ms": 2917.068,
+            "prompt_per_token_ms": 1.9696610398379475,
+            "prompt_per_second": 507.70156883555677,
+            "predicted_n": 175,
+            "predicted_ms": 5080.135,
+            "predicted_per_token_ms": 29.19617816091954,
+            "predicted_per_second": 34.25105828880532
+          }
+        }
+      ],
+      "ms": 8004.270583973266,
+      "input_hash": "36cfadbca6805396238393c4507c09e7baab908e8936e434502f5b104958235c",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1481,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20533299539238214
+    },
+    {
+      "stage": "mask",
+      "ms": 0.03458303399384022
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1491,
+      "output_tokens": 175,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1491,
+          "output_tokens": 175,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1491,
+            "prompt_ms": 2922.616,
+            "prompt_per_token_ms": 1.9601716968477532,
+            "prompt_per_second": 510.15939144930434,
+            "predicted_n": 175,
+            "predicted_ms": 5342.112,
+            "predicted_per_token_ms": 30.701793103448278,
+            "predicted_per_second": 32.57138749618129
+          }
+        }
+      ],
+      "ms": 8271.265291958116,
+      "input_hash": "833819fd9d15d2146c3615b485d8b880244ca6d8b2f3886e3d3154d98a15b4fb",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1491,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.1989590236917138
+    },
+    {
+      "stage": "mask",
+      "ms": 0.02995808608829975
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1487,
+      "output_tokens": 176,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1487,
+          "output_tokens": 176,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1487,
+            "prompt_ms": 2940.163,
+            "prompt_per_token_ms": 1.9772447881640889,
+            "prompt_per_second": 505.75427280732396,
+            "predicted_n": 176,
+            "predicted_ms": 5299.064,
+            "predicted_per_token_ms": 30.280365714285715,
+            "predicted_per_second": 33.02470021120711
+          }
+        }
+      ],
+      "ms": 8246.133583015762,
+      "input_hash": "fa8ba7177aa190c1df71931cddd5b0f483ef21379cc292f678dcee193d338993",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1487,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.21420803386718035
+    },
+    {
+      "stage": "mask",
+      "ms": 0.031083007343113422
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1491,
+      "output_tokens": 182,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1491,
+          "output_tokens": 182,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1491,
+            "prompt_ms": 2926.951,
+            "prompt_per_token_ms": 1.9630791415157613,
+            "prompt_per_second": 509.403813046409,
+            "predicted_n": 182,
+            "predicted_ms": 5425.726,
+            "predicted_per_token_ms": 29.97638674033149,
+            "predicted_per_second": 33.359590956122744
+          }
+        }
+      ],
+      "ms": 8360.486916964874,
+      "input_hash": "d1ca0f905816d4039dd99361043418a1dae393d31471813c3cab34f53863d4bd",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1491,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20525010768324137
+    },
+    {
+      "stage": "mask",
+      "ms": 0.031667063012719154
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1486,
+      "output_tokens": 179,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1486,
+          "output_tokens": 179,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1486,
+            "prompt_ms": 2935.695,
+            "prompt_per_token_ms": 1.9755686406460298,
+            "prompt_per_second": 506.1833739540381,
+            "predicted_n": 179,
+            "predicted_ms": 5166.704,
+            "predicted_per_token_ms": 29.026426966292135,
+            "predicted_per_second": 34.45136396433781
+          }
+        }
+      ],
+      "ms": 8109.770625014789,
+      "input_hash": "1770601966ceb4c7fdeaebb1449a0c95d25ded8b36c712386d38b92679e60d2f",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1486,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.20466709975153208
+    },
+    {
+      "stage": "mask",
+      "ms": 0.031540985219180584
+    },
+    {
+      "stage": "extract",
+      "input_tokens": 1492,
+      "output_tokens": 176,
+      "retries": 0,
+      "invalid_json": 0,
+      "attempts": [
+        {
+          "input_tokens": 1492,
+          "output_tokens": 176,
+          "stop": "eos",
+          "timing": {
+            "cache_n": 0,
+            "prompt_n": 1492,
+            "prompt_ms": 2917.611,
+            "prompt_per_token_ms": 1.9555033512064341,
+            "prompt_per_second": 511.37728778785106,
+            "predicted_n": 176,
+            "predicted_ms": 5269.172,
+            "predicted_per_token_ms": 30.10955428571428,
+            "predicted_per_second": 33.212049255556664
+          }
+        }
+      ],
+      "ms": 8193.558833911084,
+      "input_hash": "657e8a28877e02a26b14e9b41570e5d2b80b491dea7b0095037f2d22e8350bdf",
+      "context": 32768,
+      "server": "b13808-3e9bf4a13",
+      "prompt_tokens": 1492,
+      "code": "ok"
+    },
+    {
+      "stage": "validate",
+      "ms": 0.19950000569224358
+    },
+    {
+      "stage": "mine",
+      "ms": 0.665250001475215
+    },
+    {
+      "stage": "report",
+      "ms": 0.010750023648142815
+    }
+  ],
+  "model": "Qwen3-4B-Instruct-2507 · UD-Q4_K_XL",
+  "model_sha256": "4bbe1f2f8ebe69fad3be8e15d69f220b06448a9dd26f82d7d81cce88ebfc39fd",
+  "created_at": "2026-12-30T00:13:35.323557+00:00",
+  "version": "v15-6fb025f97e",
+  "source_sha256": "2d92267d368c56be847154f007497eb6aa932bbc8c714b17dfe072e6f52893a9"
+}
