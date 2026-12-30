@@ -18,39 +18,42 @@
 <header class="top"><div class="wrap bar">
   <a href="/" class="logo" aria-label="Understory · {{ t('Главная','Home') }}"><img src="/static/leaf.svg" alt="" width="34" height="34">Understory</a>
   <nav class="sections">
-    {% if base %}
+    {% if showcase %}
+    <a href="/" {% if view == 'home' %}aria-current="page"{% endif %}>{{ t("Главная","Home") }}</a>
+    {% elif base %}
     <a href="{{ base }}" {% if view == 'processes' %}aria-current="page"{% endif %}>{{ t("Процессы","Processes") }}</a>
     {% if result.chats %}<a href="{{ base }}?view=chat" {% if view == 'chat' %}aria-current="page"{% endif %}>{{ t("Чаты","Chats") }}</a>{% endif %}
     {% elif view != 'home' %}
     <a href="/">{{ t("Главная","Home") }}</a>
     {% endif %}
     <a href="/ontology" {% if view == 'ontology' %}aria-current="page"{% endif %}>{{ t("Онтология","Ontology") }}</a>
+    {% if showcase %}<a href="/benchmarks" {% if view == 'benchmarks' %}aria-current="page"{% endif %}>{{ t("Качество анализа","Benchmarks") }}</a>{% endif %}
   </nav>
-  {% if sources %}
-  <details class="menu" id="examples">
-    <summary><span>{{ sources.get(base, t("Выбрать набор","Choose dataset")) }}</span>{{ icon("chevron") }}</summary>
-    <nav aria-label="{{ t('Наборы данных','Datasets') }}">
-    {% for url, name in sources.items() %}
-      <a href="{{ url }}" {% if base == url %}aria-current="page"{% endif %}>{{ name }}{% if base == url %}{{ icon("check") }}{% endif %}</a>
-    {% endfor %}
-    </nav>
-  </details>
+  {% if sources and not showcase %}
+  {% include "dataset_menu.html" %}
   {% endif %}
   <nav class="language" aria-label="{{ t('Язык','Language') }}">
     {% for lang in ('ru', 'en') %}
     <a href="{{ '/benchmarks?lang=' ~ lang if view == 'benchmarks' else language_link(request, lang) }}" lang="{{ lang }}" {% if lang == t('ru','en') %}aria-current="true"{% endif %}>{{ lang|upper }}</a>
     {% endfor %}
   </nav>
-  {% if not showcase and request.url.path not in ("/upload","/") %}
+  {% if showcase %}
+  <a class="btn lime quickstart" href="{{ showcase }}#quickstart">{{ t("Запустить локально","Run locally") }} ↗</a>
+  {% elif request.url.path not in ("/upload","/") %}
   <a class="btn lime" href="/upload">{{ icon("up") }}<span class="wide">{{ t("Загрузить чаты","Upload chats") }}</span><span class="narrow">{{ t("Загрузить","Upload") }}</span></a>
   {% endif %}
 </div></header>
 {% if showcase %}{% include "pages_language.html" %}{% endif %}
 <main class="wrap">
-{% if showcase and view != 'benchmarks' %}<div class="summary-row" style="margin:14px 0;justify-content:space-between">
-  <a class="link" href="/benchmarks">{{ t("Качество анализа","Benchmarks") }} ↗</a>
-  <a class="link" href="{{ showcase }}#quickstart">{{ t("Запустить локально","Run locally") }} ↗</a>
-</div>{% endif %}
+{% if showcase and base %}
+<div class="report-nav">
+  <nav aria-label="{{ t('Отчёт','Report') }}">
+    <a href="{{ base }}" {% if view == 'processes' %}aria-current="page"{% endif %}>{{ t("Процессы","Processes") }}</a>
+    {% if result.chats %}<a href="{{ base }}?view=chat" {% if view == 'chat' %}aria-current="page"{% endif %}>{{ t("Чаты","Chats") }}</a>{% endif %}
+  </nav>
+  {% if sources %}{% include "dataset_menu.html" %}{% endif %}
+</div>
+{% endif %}
 {% block main %}{% endblock %}</main>
 
 <dialog id="progress" aria-labelledby="progress-title">

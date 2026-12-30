@@ -215,6 +215,28 @@ main { padding-bottom: 55px; }
 .language a:hover { color:white; }
 .language [aria-current] { background:#ffffff24; color:white; }
 .sections + .language { margin-left:auto; }
+html:has(.quickstart) { scrollbar-gutter:stable; }
+.bar .quickstart { width:190px; white-space:nowrap; }
+.report-nav, .report-nav > nav { display:flex; align-items:center; gap:14px; }
+.report-nav { padding-top:16px; font-size:14px; font-weight:700; }
+.report-nav > nav { flex-shrink:0; }
+.report-nav > nav [aria-current] { color:var(--green); text-decoration:underline; text-underline-offset:6px; }
+.report-nav > .menu { margin:0 0 0 auto; max-width:55%; }
+.report-nav summary { background:white; border-color:var(--rule); }
+@media (max-width:870px) {
+  .bar > .btn.quickstart { width:168px; }
+}
+@media (max-width:500px) {
+  .bar:has(.quickstart) .logo { font-size:0; gap:0; }
+  .bar:has(.quickstart) .logo img { width:29px; height:29px; }
+  .bar > .btn.quickstart { width:157px; padding-inline:6px; font-size:12px; }
+  .bar:has(.quickstart) .sections { justify-content:space-between; gap:4px; }
+  .report-nav, .report-nav > nav { gap:8px; font-size:12px; }
+}
+@media (max-width:355px) {
+  .bar:has(.quickstart) .sections a { font-size:11px; }
+  .bar > .btn.quickstart { width:142px; font-size:11px; }
+}
 .welcome { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:8%; padding:clamp(72px,14vh,156px) 0 55px; }
 .intro h1 { font-size:clamp(45px,4.65vw,65px); line-height:1.09; letter-spacing:-.054em; text-wrap:balance; }
 .intro p { margin:24px 0 29px; font-size:18px; max-width:52ch; line-height:1.6; }

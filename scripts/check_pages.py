@@ -24,6 +24,12 @@ with sync_playwright() as driver:
         )
         page.goto(base)
         expect(page.locator(".sample-link")).to_have_count(3)
+        expect(page.locator('header .sections a[href$="benchmarks/en.html"]')).to_be_visible()
+        expect(page.locator("header .language + .quickstart")).to_be_visible()
+        expect(page.locator("main > .summary-row")).to_have_count(0)
+        page.evaluate("document.fonts.ready")
+        switcher = page.locator("header .language")
+        position = switcher.bounding_box()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         Path(".local/pages").mkdir(exist_ok=True, parents=True)
         page.screenshot(path=f".local/pages/home-{width}.png")
@@ -52,6 +58,8 @@ with sync_playwright() as driver:
         page.wait_for_url("**/ru.html")
         page.locator('a[href$="benchmarks/index.html"]').click()
         expect(page.locator(".language [aria-current]")).to_have_text("RU")
+        page.evaluate("document.fonts.ready")
+        assert switcher.bounding_box() == position
         page.locator(".language [lang=en]").click()
         page.wait_for_url("**/benchmarks/en.html")
         page.locator(".logo").click()
@@ -70,6 +78,9 @@ with sync_playwright() as driver:
         assert 0 < page.locator("article").count() < 50
         page.locator(".language [lang=en]").click()
         page.wait_for_url("**/en-mixed-chat-0-case-*.html#m7")
+        page.evaluate("document.fonts.ready")
+        assert switcher.evaluate("el => el.getBoundingClientRect().top + scrollY") == position["y"]
+        assert switcher.bounding_box()["x"] == position["x"]
         page.reload()
         expect(page.locator(".language [aria-current]")).to_have_text("EN")
         for name in ("mixed", "finance", "rental"):

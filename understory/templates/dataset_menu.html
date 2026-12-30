@@ -1,0 +1,8 @@
+<details class="menu" id="examples">
+  <summary><span>{{ sources.get(base, t("Выбрать набор","Choose dataset")) }}</span>{{ icon("chevron") }}</summary>
+  <nav aria-label="{{ t('Наборы данных','Datasets') }}">
+  {% for url, name in sources.items() %}
+    <a href="{{ url }}" {% if base == url %}aria-current="page"{% endif %}>{{ name }}{% if base == url %}{{ icon("check") }}{% endif %}</a>
+  {% endfor %}
+  </nav>
+</details>
