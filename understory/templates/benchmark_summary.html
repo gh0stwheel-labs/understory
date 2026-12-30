@@ -24,7 +24,12 @@ thead th { font-size:13px; color:#526760 }
 tbody th { font-weight:550 }
 tbody tr:last-child > * { border:0 }
 tbody td:last-child { font-weight:750; color:#16624e }
+dl { background:white; border:1px solid #dae3dd; border-radius:16px; padding:4px 14px; margin:12px 0 }
+dl div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0 }
+dl div + div { border-top:1px solid #e6ece7 }
+dd { margin:0; text-align:right; color:#16624e; font-weight:750; white-space:nowrap }
 @media(max-width:580px){
+  dl { font-size:13px; padding:4px 10px }
   th, td { padding:10px 5px; font-size:13px }
   thead th { font-size:11px }
   th:first-child { padding-left:9px; width:38% }
@@ -61,6 +66,22 @@ tbody td:last-child { font-weight:750; color:#16624e }
 <div class="row"><h2>Ошибки</h2><a href="errors.jsonl" download>Скачать JSONL ↓</a></div>
 {{ table(['Лишние','Пропущенные'], ['fp','fn']) }}
 <p>Если границы обращения определены неверно, найденное обращение считается лишним, а эталонное — пропущенным.</p>
+</section>
+{% set perf = slices.synthetic.performance.product %}
+{% macro decimal(value) %}{{ ('%.2f'|format(value)).replace('.',',') }}{% endmacro %}
+<section id="qwen">
+<div class="row"><h2>Производительность Qwen</h2></div>
+<p>{{ manifest.model.model }} · {{ manifest.machine.cpu }}<br>{{ perf.n }} синтетических чатов · {{ perf.messages }} сообщений</p>
+<dl>
+  <div><dt>Скорость генерации</dt><dd>{{ decimal(perf.decode_tokens_per_second) }} токена/с</dd></div>
+  <div><dt>Время на чат · медиана</dt><dd>{{ decimal(perf.p50_ms / 1000) }} с</dd></div>
+  <div><dt>Время на чат · p95</dt><dd>{{ decimal(perf.p95_ms / 1000) }} с</dd></div>
+  <div><dt>Токены · вход / выход</dt><dd>{{ "{:,}".format(perf.input_tokens).replace(",", " ") }} / {{ "{:,}".format(perf.output_tokens).replace(",", " ") }}</dd></div>
+  <div><dt>Пиковая память процесса</dt><dd>{{ decimal(perf.peak_physical_footprint_bytes / 1073741824) }} ГиБ</dd></div>
+  <div><dt>Повторные попытки</dt><dd>{{ perf.retries }}</dd></div>
+  <div><dt>Ошибки формата JSON</dt><dd>{{ perf.invalid_json }}</dd></div>
+</dl>
+<p>Токены суммированы по всем чатам. Пик памяти учитывает прогрев модели.</p>
 </section>
 </main>
 </body></html>
