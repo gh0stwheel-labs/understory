@@ -12,8 +12,6 @@ Understory audits exported Russian and English support histories. It follows par
 
 The interface opens in English by default. Switch to Russian in the header. The browser remembers your language choice. The bundled examples are synthetic. The application uses one local Qwen model. Python computes route groups, timings and recommendations. The browser builds a prefix tree and counts the cases at each step.
 
-![The process dashboard showing branches in the transfer workflow](docs/images/overview.png)
-
 ## Try the product
 
 Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure. The [release checks](docs/verification.md) document what was reproduced locally and what still needs a deployment target.
@@ -57,8 +55,6 @@ The [display vocabulary](understory/web/terms.json) gives noun phrases in both l
 A repeated step alone does not establish a defect. Recommendations and deadline flags come from the existing detectors. Route medians use elapsed time between first and last steps in dated histories with at least two steps. See each route for the number of usable observations.
 
 The checked-in reports are timestamped model results. Reading them requires no GPU, registration or external inference. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
-
-<table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile process map"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
 
 ## Quickstart
 
@@ -241,8 +237,6 @@ The [mixed snapshot](snapshots/mixed.json) passed every field of `check_cases.py
 The [finance snapshot](snapshots/finance.json) has eight transfer status cases, six eligible first references and three repeats. Editing the first chat to remove its ID produced 2/5 on a live rerun with the other 11 results reused. Asking for the operation time instead produced 2/6. These are open regression cases. No observed difference represents measured financial savings.
 
 The [rental snapshot](snapshots/rental.json) illustrates an error missed by the citation checks. In R05 and R06, Qwen labels a passport request as a driving licence request. The graph exposes the source turns under each transition. Of 32 messages all received a primary action, yet action-pair F1 is 0.444 (18 TP, 20 FP, 25 FN) and transition-pair F1 is 0.500 (7 TP, 8 FP, 6 FN). Prior terminology from the same import may influence later classifications. Establishing that cause would require a separate catalog ablation.
-
-![The rental process and its observed branches](docs/images/rental.png)
 
 **Why a high pair score can hide the wrong decision.** In both separate 50-turn stress histories, 46 positions belong to the pricing conversation and four to the other goal. The product merged them. Pairwise F1 was 0.919, exactly the one-chat baseline. Zero of four cases matched exactly. Zero of two expected commitment outcomes matched end to end, versus two of two with the supplied case memberships. The task also exposes a scoring limitation. Qwen repeatedly used `detail_cost` and `part_cost` where the frozen label was `price`. The object map had no such entries. Those differences count as errors even if a reviewer might accept the interpretation. The map was kept frozen.
 
