@@ -1,6 +1,6 @@
 # Understory
 
-**[Open the interactive demo](https://gh0stwheel-labs.github.io/understory/)** · [Русская версия](https://gh0stwheel-labs.github.io/understory/ru.html) · [Benchmark report](https://gh0stwheel-labs.github.io/understory/benchmarks/) · [Run locally](#quickstart)
+**[Open the interactive demo](https://gh0stwheel-labs.github.io/understory/)** · [Русская версия](https://gh0stwheel-labs.github.io/understory/ru.html) · [Watch a local run](#from-csv-to-report) · [Benchmark report](https://gh0stwheel-labs.github.io/understory/benchmarks/) · [Run locally](#quickstart)
 
 An agent replied at 10:11, but the reply concerned rent. The promised transfer update was due at 10:30 and arrived at 10:47. [Inspect the 17-minute delay](https://gh0stwheel-labs.github.io/understory/en-mixed-process-0.html) in the process map and follow the finding to the chat. One message belongs to both requests.
 
@@ -21,6 +21,17 @@ Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational d
 Start at [Home](http://127.0.0.1:8787/) to paste text, upload a file or download a sample CSV. Open the [financial services dashboard](http://127.0.0.1:8787/demo/finance) and choose a process. Select any step or branch to see the relevant cases. “Весь чат” restores the surrounding chat. “Маршруты” lists every distinct sequence. “Все пути” expands a paged map. The numbers on steps cover the entire process even when only some branches are visible.
 
 Switch datasets in the header to explore [interleaved requests](http://127.0.0.1:8787/demo/mixed) or [car rentals](http://127.0.0.1:8787/demo/rental). [Upload de-identified chats](http://127.0.0.1:8787/upload) or choose “Изменить чаты” to rerun a report. Completed uploads remain in the same session’s dataset menu until deleted, expired or the server restarts. Benchmark results are in [Evaluation](#measured-results).
+
+### From CSV to report
+
+The customer said “Small, please.” At 11:30, 28 minutes later, the agent asked for the size again. This Playwright walkthrough follows four synthetic print shop chats through the local Docker app. It condenses the wait for Qwen and shows both downloads at the end.
+
+![Upload a print shop CSV, review the import, follow local inference, explore process routes and download JSON and PDF reports](docs/images/printing.gif)
+
+1. Follow the [quickstart](#quickstart) to run `make up`. Open [Upload chats](http://127.0.0.1:8787/upload), select [fixtures/custom-printing.csv](fixtures/custom-printing.csv) from your clone and choose **Preview data**.
+2. Check that the preview shows **4 chats**, **22 messages** and both customer and agent roles. Choose **Run analysis**.
+3. Open **Routes** to compare the paths. This run found one process with four routes. Select **Repeated request** and open **Chat 3** to verify messages 3 and 4. Check whether policy requires reconfirmation before changing the workflow.
+4. Choose **Download report** to save the PDF and JSON separately. The last frame shows the first PDF page and the JSON totals.
 
 ### Download an analysis
 

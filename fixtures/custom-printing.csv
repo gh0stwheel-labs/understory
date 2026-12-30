@@ -1,0 +1,23 @@
+conversation_id,timestamp,role,text
+print_a,2026-12-10T09:00:00+03:00,customer,I'd like a custom T-shirt printed.
+print_a,2026-12-10T09:01:00+03:00,agent,What size do you need?
+print_a,2026-12-10T09:02:00+03:00,customer,"Medium, please."
+print_a,2026-12-10T09:45:00+03:00,agent,Your T-shirt is printed and ready for pickup.
+print_b,2026-12-10T10:00:00+03:00,customer,I'd like a custom T-shirt printed.
+print_b,2026-12-10T10:02:00+03:00,agent,What size do you need?
+print_b,2026-12-10T10:03:00+03:00,customer,"Large, please."
+print_b,2026-12-10T10:05:00+03:00,agent,What color would you like?
+print_b,2026-12-10T10:07:00+03:00,customer,Dark green.
+print_b,2026-12-10T11:20:00+03:00,agent,Your T-shirt is printed and ready for pickup.
+print_c,2026-12-10T11:00:00+03:00,customer,I'd like a custom T-shirt printed.
+print_c,2026-12-10T11:01:00+03:00,agent,What size do you need?
+print_c,2026-12-10T11:02:00+03:00,customer,"Small, please."
+print_c,2026-12-10T11:30:00+03:00,agent,What size do you need?
+print_c,2026-12-10T11:35:00+03:00,customer,I already said small.
+print_c,2026-12-10T12:10:00+03:00,agent,Your T-shirt is printed and ready for pickup.
+print_d,2026-12-10T13:00:00+03:00,customer,I'd like a custom T-shirt printed.
+print_d,2026-12-10T13:02:00+03:00,agent,What size do you need?
+print_d,2026-12-10T13:03:00+03:00,customer,Extra large.
+print_d,2026-12-10T13:04:00+03:00,agent,We are out of extra large shirts.
+print_d,2026-12-10T13:06:00+03:00,customer,Please cancel my order.
+print_d,2026-12-10T13:07:00+03:00,agent,Your order has been cancelled.
