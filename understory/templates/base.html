@@ -1,49 +1,60 @@
 {% from "ui.html" import icon %}
 <!doctype html>
-<html lang="ru">
+<html lang="{{ t('ru','en') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102f29">
   <meta name="robots" content="noindex,nofollow">
-  <title>{{ title|default("Анализ поддержки") }} · Understory</title>
+  <title>{{ title|default(t("Анализ чатов","Chat analysis")) }} · Understory</title>
   <link rel="icon" href="/static/leaf.svg">
   <link rel="preload" href="/static/manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/dashboard.css">
   <script defer src="/static/app.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <a href="/" class="logo" aria-label="Understory · Главная"><img src="/static/leaf.svg" alt="" width="34" height="34">Understory</a>
+  <a href="/" class="logo" aria-label="Understory · {{ t('Главная','Home') }}"><img src="/static/leaf.svg" alt="" width="34" height="34">Understory</a>
+  <nav class="sections">
+    {% if base %}
+    <a href="{{ base }}" {% if view == 'processes' %}aria-current="page"{% endif %}>{{ t("Процессы","Processes") }}</a>
+    {% if result.chats %}<a href="{{ base }}?view=chat" {% if view == 'chat' %}aria-current="page"{% endif %}>{{ t("Чаты","Chats") }}</a>{% endif %}
+    {% elif view != 'home' %}
+    <a href="/">{{ t("Главная","Home") }}</a>
+    {% endif %}
+    <a href="/ontology" {% if view == 'ontology' %}aria-current="page"{% endif %}>{{ t("Онтология","Ontology") }}</a>
+  </nav>
+  {% if sources %}
   <details class="menu" id="examples">
-    <summary>Примеры {{ icon("chevron") }}</summary>
-    <nav>
-      <a href="/demo/mixed">{{ icon("chat") }} Разобрать переписку</a>
-      <a href="/demo/finance">{{ icon("repeat") }} Что изменить в процессе</a>
-      <a href="/demo/rental">{{ icon("flow") }} Другой бизнес · Прокат</a>
-      <a href="/benchmarks">{{ icon("bars") }} Бенчмарки</a>
-      <a href="/benchmarks/development">{{ icon("flow") }} История экспериментов</a>
+    <summary><span>{{ sources.get(base, t("Выбрать набор","Choose dataset")) }}</span>{{ icon("chevron") }}</summary>
+    <nav aria-label="{{ t('Наборы данных','Datasets') }}">
+    {% for url, name in sources.items() %}
+      <a href="{{ url }}" {% if base == url %}aria-current="page"{% endif %}>{{ name }}{% if base == url %}{{ icon("check") }}{% endif %}</a>
+    {% endfor %}
     </nav>
   </details>
-  <div class="bar-actions">
-    <a href="/benchmarks" class="bench">{{ icon("bars") }} Бенчмарки</a>
-    <a class="btn lime" href="/upload">{{ icon("up") }}<span class="wide">Своя переписка</span><span class="narrow">Загрузить</span></a>
-  </div>
+  {% endif %}
+  <nav class="language" aria-label="{{ t('Язык','Language') }}">
+    {% for lang in ('ru', 'en') %}
+    <a href="{{ language_link(request, lang) }}" lang="{{ lang }}" {% if lang == t('ru','en') %}aria-current="true"{% endif %}>{{ lang|upper }}</a>
+    {% endfor %}
+  </nav>
+  {% if request.url.path not in ("/upload","/") %}
+  <a class="btn lime" href="/upload">{{ icon("up") }}<span class="wide">{{ t("Загрузить чаты","Upload chats") }}</span><span class="narrow">{{ t("Загрузить","Upload") }}</span></a>
+  {% endif %}
 </div></header>
 <main class="wrap">{% block main %}{% endblock %}</main>
-<footer class="wrap footer">
-  <span>{{ icon("lock") }} Локальный анализ · RU / EN</span>
-  <a href="/benchmarks">Оценка качества {{ icon("external") }}</a>
-</footer>
+
 <dialog id="progress" aria-labelledby="progress-title">
   <div class="dialog-body">
-    <h2 id="progress-title">Обработка</h2>
+    <h2 id="progress-title">{{ t("Обработка","Processing") }}</h2>
     <p id="progress-detail" role="status"></p>
-    <progress aria-label="Готовые диалоги"></progress>
+    <progress aria-label="{{ t('Готовые чаты','Chats processed') }}"></progress>
     <div class="buttons">
-      <button class="btn" id="cancel" hidden>Отменить</button>
-      <button class="btn primary" id="retry" hidden>Повторить</button>
-      <button class="btn" id="stop" hidden>Закрыть</button>
+      <button class="btn" id="cancel" hidden>{{ t("Отменить","Cancel") }}</button>
+      <button class="btn primary" id="retry" hidden>{{ t("Повторить","Retry") }}</button>
+      <button class="btn" id="stop" hidden>{{ t("Закрыть","Close") }}</button>
     </div>
   </div>
 </dialog>

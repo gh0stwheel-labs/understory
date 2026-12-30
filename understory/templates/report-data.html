@@ -1,0 +1,60 @@
+{# Owner-checked report slices for the local writer. Always use tojson, even for labels.
+   Read the same routes, medians and coverage as the dashboard. No free text or source IDs. #}
+{% if general %}
+{
+  "dataset": {{ (t("Загруженные чаты", "Uploaded chats") if run else sources[base])|tojson }},
+  "created_at": {{ result.created_at|tojson }},
+  "period": {{ period|tojson }},
+  "totals": {
+    "chats": {{ mining.conversation_count }},
+    "messages": {{ mining.message_count }},
+    "cases": {{ mining.case_count }},
+    "processes": {{ catalog|length }},
+    "routes": {{ catalog|sum(attribute="count") }},
+    "unassigned_messages": {{ mining.unassigned_count }},
+    "undated_chats": {{ undated }},
+    "excluded_chats": {{ result.errors|length }}
+  },
+  "errors": [{% for error in result.errors %}{{ {"code": error.code, "reason": error.code|label}|tojson }}{{ "," if not loop.last }}{% endfor %}],
+  "timeliness": {
+    {% for state in ("on_time", "late", "unobserved", "pending", "review") %}
+      {{ state|tojson }}: {{ mining.timeliness[state] }}{{ "," if not loop.last }}
+    {% endfor %}
+  },
+  "signals": {
+    {% for signal in ("commitment", "repeat", "rework") %}
+      {{ signal|tojson }}: {{ mining.episodes|selectattr("signal","equalto",signal)|list|length }}{{ "," if not loop.last }}
+    {% endfor %}
+  },
+  "cases": [
+    {% if board %}{% for row in board.cases %}
+      {% set chat = result.chats[row.chat] %}
+      {% set case = chat.cases[row.index] %}
+      {
+        "id": {{ loop.index }},
+        "chat": {{ row.chat + 1 }},
+        "case_in_chat": {{ row.index + 1 }},
+        "process": {{ case.process|tojson }},
+        "status": {{ case.status|tojson }},
+        "status_label": {{ row.status|tojson }},
+        "messages": {{ row.positions|tojson }},
+        "status_evidence": {{ case.status_evidence|tojson }},
+        "as_of": {{ chat.as_of|default(none)|tojson }},
+        "events": [
+          {% for event in case.events %}
+          {% set msg = chat.messages[event.m - 1] %}
+          {{ {"message": event.m, "timestamp": msg.timestamp|default(none), "role": msg.role, "action": event.act, "object": event.object}|tojson }}{{ "," if not loop.last }}
+          {% endfor %}
+        ]
+      }{{ "," if not loop.last }}
+    {% endfor %}{% endif %}
+  ],
+  "recommendations": {{ (board.findings if board else [])|tojson }},
+  "maps": {{ maps|default(none)|tojson }},
+  "general": {{ ({"name": process.name, "members": board.members, "routes": board.routes, "skipped": board.skipped, "activities": board.activities} if board else none)|tojson }}
+}
+{% elif board %}
+{{ {"created_at": result.created_at, "index": selected, "name": process.name, "members": board.members, "routes": board.routes, "skipped": board.skipped, "activities": board.activities if selected == 0 else []}|tojson }}
+{% else %}
+null
+{% endif %}

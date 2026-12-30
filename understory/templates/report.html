@@ -1,81 +1,84 @@
-{% extends "base.html" %}
+{% extends "report-data.html" if request.query_params.get("part") == "report" and view == "processes" else "base.html" %}
 {% block main %}
-<section class="intro">
+<section class="overview">
   <div>
-    <div class="eyebrow">{% if run %}Ваш анализ{% else %}Синтетический пример{% endif %}<span>·</span>{{ mining.message_count }} {{ mining.message_count|plural("сообщение","сообщения","сообщений") }}<span>·</span>{{ mining.case_count }} {{ mining.case_count|plural("обращение","обращения","обращений") }}</div>
     <h1>{{ title }}</h1>
+    <div class="summary-row">
+      {% if result.chats %}
+      <a href="{{ base }}?view=chat">{{ mining.conversation_count }} {{ mining.conversation_count|plural("чат","чата","чатов") }}</a>
+      <span>{{ mining.message_count }} {{ mining.message_count|plural("сообщение","сообщения","сообщений") }}</span>
+      {% if view == 'processes' and catalog %}
+      <button id="all-cases">{{ mining.case_count }} {{ mining.case_count|plural("обращение","обращения","обращений") }}</button>
+      <span>{{ catalog|length }} {{ catalog|length|plural("процесс","процесса","процессов") }}</span>
+      <span>{{ route_count }} {{ route_count|plural("маршрут","маршрута","маршрутов") }}</span>
+      {% endif %}
+      {% if period %}<span>{{ period }}{% if undated %} · {{ t('без дат','undated') }} {{ undated }}{{ t(' из ',' of ') }}{{ mining.conversation_count }}{% endif %}</span>{% endif %}
+      {% endif %}
+    </div>
   </div>
-  <div class="intro-actions">
-    {% if result.chats %}
-    <a class="stamp" href="{{ base }}?view=method" title="{{ result.created_at }}">{% if not run %}Готовый расчёт{% else %}Результат{% endif %} · {{ result.version }}<br>{{ result.created_at|run_time }}</a>
-    <button class="btn" id="edit-open">{{ icon("edit") }} Изменить и запустить</button>
-    {% endif %}
-    {% if run %}<button class="btn danger" id="delete" data-id="{{ run.import_id }}" title="Удалить данные" aria-label="Удалить данные">{{ icon("trash") }}</button>{% endif %}
+  <div class="buttons">
+    <details class="export" id="export" data-base="{{ base }}">
+      <summary class="btn" aria-label="{{ t('Скачать отчёт', 'Download report') }}" title="{{ t('Скачать отчёт', 'Download report') }}">
+        {{ icon("down") }}<span>{{ t('Скачать отчёт', 'Download report') }}</span>{{ icon("chevron") }}
+      </summary>
+      <div class="export-menu sheet">
+        <button data-format="pdf"><strong>PDF</strong><span>{{ t('Карты, маршруты и выводы', 'Maps, routes and findings') }}</span></button>
+        <button data-format="json"><strong>JSON</strong><span>{{ t('Данные для обработки', 'Structured analysis data') }}</span></button>
+        <small>{{ t('Все процессы набора без текста сообщений.', 'All processes in this dataset. Message text excluded.') }}</small>
+      </div>
+    </details>
+    {% if result.chats %}<button class="link" id="edit-open" aria-label="{{ t('Изменить чаты','Edit chats') }}">{{ icon("edit") }} {{ t('Изменить чаты','Edit chats') }}</button>{% endif %}
+    {% if run %}<button class="plain danger" id="delete" data-id="{{ run.import_id }}" title="{{ t('Удалить данные','Delete data') }}" aria-label="{{ t('Удалить данные','Delete data') }}">{{ icon("trash") }}</button>{% endif %}
   </div>
 </section>
-<nav class="tabs" aria-label="Разделы отчёта">
-  {% for key, symbol, name in [('issues','grid','Находки'),('chat','chat','Переписка'),('flow','flow','Карта процесса'),('method','info','Как посчитано')] %}
-  <a href="{{ base }}?view={{ key }}" {% if view == key %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ name }}</a>
-  {% endfor %}
-</nav>
+<script defer src="/static/process-tree.js"></script>
+<script defer src="/static/export.js"></script>
+<dialog id="exporting" aria-labelledby="export-title">
+  <div class="dialog-body">
+    <h2 id="export-title">{{ t("Подготовка отчёта","Preparing report") }}</h2>
+    <p id="export-status" role="status"></p>
+    <button id="export-stop" class="btn">{{ t("Отменить", "Cancel") }}</button>
+  </div>
+</dialog>
 {% if result.errors %}
-<div class="warning" role="status">{{ icon("info") }}<span>Частичный отчёт. Исключено чатов — {{ result.errors|length }}. <a href="{{ base }}?view=method">Причины исключений</a></span></div>
+<details class="sheet panel">
+  <summary>{{ t('Не удалось разобрать ','Could not analyse ') }}{{ result.errors|length }} {{ result.errors|length|plural("чат","чата","чатов") }} {{ icon("chevron") }}</summary>
+  {% for error in result.errors %}<p>{{ error.code|label }}</p>{% endfor %}
+</details>
 {% endif %}
-{% if result.revision %}
-{% set edit = result.revision %}
-<div class="privacy revision">
-  {{ icon("repeat") }}
-  <span>Заново обработано чатов — {{ edit.extracted }}. Использовано прежних результатов — {{ edit.reused }}.
-    {% if edit.previous_errors or result.errors or edit.previous_version != result.version %}
-      Состав данных или версия расчёта различаются. Прямое сравнение ограничено.
-    {% elif edit.previous_d and mining.repeat_order_id.eligible_ids %}
-      Повтор номера, указанного сразу, до правки — <b>{{ edit.previous_n }} из {{ edit.previous_d }}</b>, после — <b>{{ mining.repeat_order_id.matched_ids|length }} из {{ mining.repeat_order_id.eligible_ids|length }}</b>.
-    {% endif %}
-  </span>
-</div>
-{% endif %}
-{% if view == "method" %}
-  {% include "method.html" %}
-{% elif not result.chats %}
-  <section class="sheet single"><h2>Нет проверенных обращений</h2>
-    <p>Ни один чат не прошёл проверку. Метрики не рассчитаны.</p>
-    <a class="btn primary" href="{{ base }}?view=method">Посмотреть причины</a>
-  </section>
-{% elif view == "chat" %}
+{% if view == "chat" %}
   {% include "chat.html" %}
-{% elif view == "flow" %}
-  {% include "flow.html" %}
+{% elif catalog %}
+  {% include "dashboard.html" %}
 {% else %}
-  {% include "issues.html" %}
+  <section class="sheet single">
+    <h2>{{ t("Обращения не обнаружены","No cases found") if result.chats else t("Не удалось обработать чаты","Chat analysis failed") }}</h2>
+    <p>{{ t('Проверьте роли участников и убедитесь, что в чате есть сообщения клиента и оператора.','Check the participant roles and make sure the chat includes messages from both the customer and the agent.') }}</p>
+    {% if result.chats %}<a class="btn" href="{{ base }}?view=chat">{{ t('Посмотреть сообщения','View messages') }}</a>{% endif %}
+    <a class="btn primary" href="/upload">{{ t('Загрузить чаты','Upload chats') }}</a>
+  </section>
 {% endif %}
-<div class="provenance">
-  <a href="{{ base }}?view=method">{{ icon("clock") }} {% if run %}Анализ{% else %}Готовый расчёт{% endif %} · {{ result.created_at|run_time }}</a>
-  <span>{{ result.model }} · {{ result.version }}</span>
-</div>
 {% if result.chats %}
 <dialog id="editor" data-endpoint="/revise/{% if run %}private/{{ run.id }}{% else %}demo/{{ source }}{% endif %}" aria-labelledby="editor-title">
   <div class="dialog-body">
-    <div class="heading"><h2 id="editor-title">Изменить переписку</h2><button class="plain" data-close aria-label="Закрыть">{{ icon("x") }}</button></div>
-    <p>При правке пересчитаются изменённые чаты и общие показатели. Без правок модель разберёт весь пример заново.</p>
-    {% if result.errors %}<p class="warning">Здесь доступны только чаты, прошедшие проверку. Для повторного анализа всего файла загрузите его заново.</p>{% endif %}
-    {% if source == 'finance' and result.chats[0].id == 'C01' and ', заявка [ORDER_1]' in result.chats[0].messages[0].text %}
-    <div class="buttons"><button class="btn" id="remove-number">Убрать номер из начала</button><button class="btn" id="ask-time">Спросить время вместо номера</button></div>
-    {% endif %}
-    <p class="fine">Используйте только обезличенный текст. Маскирование неполное.</p>
-    <label {% if result.chats|length == 1 %}hidden{% endif %}>Диалог
-      <select id="edit-chat">{% for chat in result.chats %}<option value="{{ loop.index0 }}">Чат {{ loop.index }} · {{ chat.messages|length }} сообщ.</option>{% endfor %}</select>
+    <div class="heading"><h2 id="editor-title">{{ t('Изменить сообщения','Edit messages') }}</h2><button class="plain" data-close aria-label="{{ t('Закрыть','Close') }}">{{ icon("x") }}</button></div>
+    <p>{{ t('Отредактируйте сообщения и запустите анализ ещё раз.','Edit the messages and run the analysis again.') }}</p>
+    {% if result.errors %}<p class="warning">{{ t('Здесь доступны только чаты, прошедшие проверку. Для повторного анализа всего файла загрузите его заново.','Only validated chats are available here. Upload the file again to analyse all chats.') }}</p>{% endif %}
+    <p class="fine">{{ t('Используйте только обезличенный текст. Маскирование неполное.','Use only de-identified text. Masking can miss sensitive details.') }}</p>
+    <label {% if result.chats|length == 1 %}hidden{% endif %}>{{ t('Диалог','Conversation') }}
+      <select id="edit-chat">{% for chat in result.chats %}<option value="{{ loop.index0 }}" {% if history_index == loop.index0 %}selected{% endif %}>{{ t('Чат ','Chat ') }}{{ loop.index }} · {{ chat.messages|length }} {{ t('сообщ.','msg.') }}</option>{% endfor %}</select>
     </label>
     <div id="edit-fields"></div>
     <div class="error" id="edit-error" role="alert" hidden></div>
     <div class="buttons">
-      <button class="btn primary" id="rerun">{{ icon("play") }} Запустить анализ</button>
-      <button class="btn" data-close>Отмена</button>
+      <button class="btn primary" id="rerun">{{ icon("play") }} {{ t('Запустить анализ','Run analysis') }}</button>
+      <button class="btn" data-close>{{ t('Отмена','Cancel') }}</button>
     </div>
   </div>
 </dialog>
 <script type="application/json" id="edit-input">[
 {% for chat in result.chats %}[
-{% for msg in chat.messages %}{{ [msg.m,msg.role,msg.text]|tojson }}{{ "," if not loop.last }}{% endfor %}
+{% for msg in chat.messages %}{{ [msg.m,msg.role,msg.text,(msg.timestamp|date_time if msg.timestamp else "")]|tojson }}{{ "," if not loop.last }}{% endfor %}
 ]{{ "," if not loop.last }}{% endfor %}
 ]</script>
 {% endif %}

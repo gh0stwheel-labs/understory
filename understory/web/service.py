@@ -184,10 +184,10 @@ class Store:
                 }
             )
         if remaining or not chats:
-            raise HTTPException(422, "Сообщение или переписка недоступны.")
+            raise HTTPException(422, "Сообщение или чат недоступны.")
         total = sum(len(c["messages"]) for c in chats)
         if sum(len(m["text"].encode()) for c in chats for m in c["messages"]) > MAX_UPLOAD:
-            raise HTTPException(413, "Текст переписки превышает 2 МиБ.")
+            raise HTTPException(413, "Текст чата превышает 2 МиБ.")
         preview = {"conversation_count": len(chats), "message_count": total, "participants": []}
         parsed = {"chats": chats, "preview": preview, "trace": []}
         return self._add(
@@ -221,7 +221,7 @@ class Store:
         if complete_window and not as_of:
             raise HTTPException(422, "Для проверки полного окна укажите конец наблюдения.")
         if not source.parsed["chats"]:
-            raise HTTPException(422, "После исключений не осталось переписок для анализа.")
+            raise HTTPException(422, "После исключений не осталось чатов для анализа.")
         if set(source.parsed["preview"]["participants"]) != set(roles) or not set(roles.values()) <= {
             "customer",
             "agent",

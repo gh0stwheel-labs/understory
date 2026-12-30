@@ -48,7 +48,7 @@ class Sessions:
     def owner(self, request: Request) -> str:
         session = self.active.get(request.cookies.get(COOKIE, ""))
         if not session or session.expires_at <= time():
-            raise HTTPException(401, "Сессия истекла. Загрузите переписку заново.")
+            raise HTTPException(401, "Сессия истекла. Загрузите чаты заново.")
         if request.method != "GET":
             provided = request.headers.get("X-CSRF-Token", "").encode()
             if not secrets.compare_digest(session.csrf.encode(), provided):

@@ -15,6 +15,8 @@ if not logger.handlers:
 STAGES = {"import", "mask", "extract", "validate", "mine", "report", "reuse"}
 MEASURES = {"ms", "input_tokens", "output_tokens", "invalid_json", "retries", "context"}
 COUNTS = {"processed", "excluded"}
+QUALITY = {"tp", "fp", "fn", "support", "precision", "recall", "f1"}
+PERFORMANCE = MEASURES | {"p50_ms", "p95_ms", "wall_ms", "valid", "n", "messages"}
 
 
 def _numbers(data: dict, allowed: set[str]) -> dict:
@@ -29,7 +31,7 @@ def _numbers(data: dict, allowed: set[str]) -> dict:
 
 def _mask(*, data: object, **_) -> dict | None:
     """Langfuse applies the same callback to metadata, input and output."""
-    return (_numbers(data, MEASURES | COUNTS) or None) if isinstance(data, dict) else None
+    return (_numbers(data, PERFORMANCE | QUALITY | COUNTS) or None) if isinstance(data, dict) else None
 
 
 @lru_cache
@@ -59,5 +61,19 @@ def record(trace: list[dict], ok: int, excluded: int) -> None:
             # around an already finished stage would time the exporter itself.
             for stage, metrics in rows:
                 sink.create_event(name=stage, metadata=metrics)
+    except Exception:
+        logger.warning('{"event":"telemetry_unavailable"}')
+
+
+def record_benchmark(run_id: str, events: list[tuple[str, dict]]) -> None:
+    """Only called with public run names and fixed event names from bench.report."""
+    if os.getenv("UNDERSTORY_LANGFUSE") != "1":
+        return
+    try:
+        sink = _client()
+        with sink.start_as_current_observation(name="benchmark", version=run_id, metadata={}):
+            for name, values in events:
+                if metrics := _numbers(values, QUALITY | PERFORMANCE):
+                    sink.create_event(name=name, metadata=metrics)
     except Exception:
         logger.warning('{"event":"telemetry_unavailable"}')

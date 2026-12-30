@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartParser
 
+from .i18n import english, message
 from .security import telegram_owner
 from .service import MAX_UPLOAD, Store
 
@@ -137,7 +138,9 @@ async def telegram(request: Request, response: Response) -> dict:
 
 @api.post("/imports")
 async def create(request: Request) -> dict:
-    return await request.app.state.store.upload(request.state.owner, lambda: _upload(request))
+    item = await request.app.state.store.upload(request.state.owner, lambda: _upload(request))
+    warnings = item["preview"]["warnings"]
+    return {**item, "warnings_en": [english(w) for w in warnings]}
 
 
 @api.post("/imports/{key}/runs")
@@ -151,7 +154,10 @@ async def start(request: Request, key: str) -> dict:
 @api.get("/runs/{key}")
 async def status(request: Request, key: str) -> dict:
     owner = request.app.state.sessions.owner(request)
-    return request.app.state.store.status(owner, key)
+    data = request.app.state.store.status(owner, key)
+    if data["error"]:
+        data["error"] = message(data["error"])
+    return data
 
 
 @api.get("/runs/{key}/report")

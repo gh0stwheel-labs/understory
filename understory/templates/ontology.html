@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="overview">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>{{ t("Процессы, действия и объекты из примеров и ваших загрузок. Выберите набор, чтобы открыть карту или сообщения.", "Processes, actions and objects observed in samples and your uploads. Select a dataset to open the map or source messages.") }}</p>
+  </div>
+</section>
+<section class="ontology">
+  <div class="filters">
+    <input type="search" id="lookup" placeholder="{{ t('Найти процесс, действие или объект','Find a process, action or object') }}" aria-label="{{ t('Поиск','Search') }}">
+    <select id="dataset" aria-label="{{ t('Набор данных','Dataset') }}">
+      <option value="">{{ t("Все наборы","All datasets") }}</option>
+      {% for url, name in datasets.items() %}<option value="{{ url }}">{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="sheet registry">
+    {% for entry in entries %}
+    <details class="entity">
+      <summary>
+        <span class="emblem">{{ icon("flow") }}</span>
+        <span class="term"><strong>{{ entry.name }}</strong><small>{{ entry.key }}</small></span>
+        <span class="relation-count">{{ t("Обращения","Cases") }} · {{ entry.size }}　{{ t("Действия","Actions") }} · {{ entry.actions|length }}</span>
+        {{ icon("chevron") }}
+      </summary>
+      <div class="relations">
+        <div class="maps">
+          {% for ref in entry.sources %}
+          <a data-source="{{ ref.base }}" href="{{ ref.href }}" data-size="{{ ref.size }}">
+            {{ datasets[ref.base] }} · {{ ref.size }} {{ ref.size|plural("обращение","обращения","обращений") }}
+            · {{ ref.routes }} {{ ref.routes|plural("маршрут","маршрута","маршрутов") }} {{ icon("arrow") }}
+          </a>
+          {% endfor %}
+        </div>
+        {% for row in entry.actions %}
+        <div class="relation">
+          <span class="actor {{ row.actor }}">{{ icon("headset" if row.actor == "agent" else "person") }}{{ row.role }}</span>
+          <span class="term"><strong>{{ row.name }}</strong><small>{{ row.act }} · {{ row.obj }}</small></span>
+          <div>
+          {% for ref in row.sources %}
+            <a data-source="{{ ref.base }}" href="{{ ref.href }}">{{ datasets[ref.base] }} · {{ ref.size }} {{ ref.size|plural("обращение","обращения","обращений") }} {{ icon("right") }}</a>
+          {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endfor %}
+    <p class="empty" id="nothing" hidden>{{ t("Совпадений нет","No matches") }}</p>
+  </div>
+  <p class="fine">{{ t("Каждый набор учитывается отдельно. После удаления или истечения срока хранения его данные исчезнут из онтологии.", "Each dataset is counted separately. Its entries disappear when the upload expires or is deleted.") }}</p>
+</section>
+{% endblock %}

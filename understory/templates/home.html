@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="welcome">
+  <div class="intro">
+    <h1>{{ t("Найдите процессы в чатах клиентов", "Discover processes in customer chats") }}</h1>
+    <p>{{ t("Understory покажет, как решаются вопросы клиентов, где задерживаются ответы и какие данные запрашивают повторно.", "Understory maps how your team handles customer requests, where replies take longer and which details customers have to repeat.") }}</p>
+    <a class="btn primary" href="/upload">{{ t("Вставить текст или загрузить файл","Paste text or upload a file") }} {{ icon("arrow") }}</a>
+    <small>{{ t("Используйте обезличенные чаты на русском или английском.","Use de-identified chats in English or Russian.") }}</small>
+  </div>
+  <section class="sheet samples">
+    <h2>{{ t("Попробуйте на примере","Explore a sample") }}</h2>
+    {% for item in examples %}
+    <div class="sample-row">
+      <a href="/demo/{{ item.key }}" class="sample-link">
+        <span class="emblem">{{ icon("flow") }}</span>
+        <span><strong>{{ item.name }}</strong>
+          {% if item.mining %}
+          <small>{{ item.mining.conversation_count }} {{ item.mining.conversation_count|plural("чат","чата","чатов") }} · {{ item.mining.case_count }} {{ item.mining.case_count|plural("обращение","обращения","обращений") }}</small>
+          {% else %}<small>{{ t("Пример пока недоступен","Sample unavailable") }}</small>{% endif %}
+        </span>
+        {{ icon("arrow") }}
+      </a>
+      <a href="/examples/{{ item.key }}.csv" class="download" aria-label="{{ t('Скачать','Download') }} {{ item.name }} CSV">{{ icon("down") }} CSV</a>
+    </div>
+    {% endfor %}
+  </section>
+</section>
+{% if uploads %}
+<section class="recent">
+  <h2>{{ t("Мои загрузки", "My uploads") }}</h2>
+  {% for url, name in uploads.items()|reverse %}<a class="link" href="{{ url }}">{{ name }} {{ icon("arrow") }}</a>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

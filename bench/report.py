@@ -11,6 +11,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from understory.telemetry import record_benchmark
+
 from .aggregate import aggregate
 from .common import ROOT, Row, checksum, digest, encode, read_lines, save
 from .prepare import targets
@@ -305,6 +307,21 @@ def render(manifest: Row, metrics: Row, errors: list[Row]) -> str:
     )
 
 
+def benchmark_events(metrics: Row) -> list[tuple[str, Row]]:
+    """Full attempted cohort per source, without per-sample or user-provided keys."""
+    events = []
+    for mode in MODES:
+        if perf := metrics["performance"].get(mode):
+            events.append((f"performance.{mode}", perf))
+        for source in NAMES:
+            bucket = metrics["slices"].get(source, {})
+            scores = bucket.get("metrics", {}).get(mode, {}).get("attempted", {}).get("all", {})
+            for metric in METRICS:
+                if isinstance(scores.get(metric), dict):
+                    events.append((f"{source}.{mode}.{metric}", scores[metric]))
+    return events
+
+
 def publish(profile: str | None = None, *, latest: bool = True) -> Path:
     if not profile:
         profile = next(
@@ -358,5 +375,6 @@ def publish(profile: str | None = None, *, latest: bool = True) -> Path:
     for folder in (target, Path("reports/latest")) if latest else (target,):
         for key, body in outputs.items():
             save(folder / key, body)
+    record_benchmark(manifest["run_id"], benchmark_events(metrics))
     print(target / "index.html")
     return target

@@ -13,8 +13,10 @@ with httpx.Client(base_url=base, trust_env=False, follow_redirects=True) as clie
         "/demo/mixed",
         "/demo/finance",
         "/demo/rental",
-        "/benchmarks",
+        "/",
         "/upload",
+        "/ontology",
+        "/demo/finance?view=actions&lang=en",
     ):
         r = client.get(route)
         print(route, r.status_code)

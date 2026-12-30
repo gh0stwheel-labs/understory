@@ -1,0 +1,80 @@
+{% macro process_link(item, idx) %}
+<a class="process" href="{{ base }}?process={{ idx }}" {% if selected == idx %}aria-current="true"{% endif %}>
+  <strong>{{ item.name }}</strong>
+  <span>{{ item.size }} {{ item.size|plural("обращение","обращения","обращений") }} · {{ item.count }} {{ item.count|plural("маршрут","маршрута","маршрутов") }}</span>
+  <progress value="{{ item.size }}" max="{{ mining.case_count }}" aria-label="{{ t('Доля обращений','Share of cases') }}">{{ item.size }} {{ t("из","of") }} {{ mining.case_count }}</progress>
+</a>
+{% endmacro %}
+<nav class="mode" aria-label="{{ t('Группировка маршрутов','Route grouping') }}">
+  <a href="{{ base }}?process={{ selected }}" {% if not general %}aria-current="page"{% endif %}>{{ t("По процессам","By process") }}</a>
+  <a href="{{ base }}?view=actions&amp;process={{ selected }}" {% if general %}aria-current="page"{% endif %}>{{ t("Общая схема","Across processes") }}</a>
+  {% if general %}<span>{{ t("Одинаковые роли и типы действий образуют один маршрут. Объекты видны в обращениях.", "Routes group the same roles and action types. Open a case to see the objects.") }}</span>{% endif %}
+</nav>
+{% if not general %}
+<nav id="catalog" aria-label="{{ t('Выбор процесса','Select process') }}">
+  {% for item in catalog %}
+    {% if loop.index0 < (3 if selected >= 4 else 4) or loop.index0 == selected %}
+      {{ process_link(item, loop.index0) }}
+    {% endif %}
+  {% endfor %}
+  {% if catalog|length > 4 %}
+  <button id="browse" class="btn">{{ icon("grid") }} {{ t("Все","All") }} {{ catalog|length }}</button>
+  <dialog id="library" aria-labelledby="library-title">
+    <div class="dialog-body">
+      <div class="heading"><h2 id="library-title">{{ t("Все процессы","All processes") }}</h2><button class="plain" data-close aria-label="{{ t('Закрыть','Close') }}">{{ icon("x") }}</button></div>
+      <input type="search" id="search" placeholder="{{ t('Найти процесс','Find a process') }}" aria-label="{{ t('Найти процесс','Find a process') }}" autofocus>
+      <div class="results">
+        {% for item in catalog %}{{ process_link(item, loop.index0) }}{% endfor %}
+        <p hidden>{{ t("Нет подходящих процессов","No matching processes") }}</p>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
+</nav>
+{% endif %}
+<section class="sheet workspace" aria-labelledby="process-title">
+  <div class="workspace-head">
+    <div>
+      <h2 id="process-title">{{ process.name }}</h2>
+      <div class="scope">
+        <button id="members">{{ t("Обращения","Cases") }} · {{ process.size }}{% if catalog|length > 1 and not general %} {{ t("из","of") }} {{ mining.case_count }}{% endif %} {{ icon("right") }}</button>
+        {% if board.skipped %}<button id="skipped">{{ t("Без полного пути","Incomplete routes") }} · {{ board.skipped|length }}</button>{% endif %}
+      </div>
+    </div>
+    <div id="statuses"></div>
+    {% if board.routes %}
+    <div class="switch" aria-label="{{ t('Вид процесса','Process view') }}">
+      <button aria-pressed="true" id="map">{{ icon("flow") }} {{ t("Карта","Map") }}</button>
+      <button aria-pressed="false" id="variants">{{ icon("bars") }} {{ t("Маршруты","Routes") }} · {{ process.count }}</button>
+    </div>
+    {% endif %}
+  </div>
+  {% if board.routes %}
+  <div id="canvas" tabindex="0" role="region" aria-label="{{ t('Карта процесса','Process map') }}">
+    <div id="tree"></div>
+  </div>
+  <div id="map-tools">
+    <span id="coverage" aria-live="polite"></span>
+    <div class="paging">
+      <button id="expand" aria-pressed="false">{{ t("Все пути","All routes") }}</button>
+      <button id="prev" aria-label="{{ t('Предыдущие маршруты','Previous routes') }}">{{ icon("back") }}</button>
+      <span id="range"></span>
+      <button id="next" aria-label="{{ t('Следующие маршруты','Next routes') }}">{{ icon("arrow") }}</button>
+    </div>
+  </div>
+  <div id="routes" hidden></div>
+  {% else %}
+  <p class="empty">{{ t("В обращениях есть пропуски. Для карты нужна хотя бы одна непрерывная цепочка действий.", "No complete routes. The map needs at least one uninterrupted sequence of actions.") }}</p>
+  {% endif %}
+</section>
+<section id="findings" aria-label="{{ t('Что проверить','Review') }}"></section>
+<dialog id="drawer" aria-labelledby="detail-title">
+  <div class="drawer-head">
+    <button class="link" id="return">{{ icon("back") }} {{ t("Назад","Back") }}</button>
+    <span id="crumb"></span>
+    <button class="plain" aria-label="{{ t('Закрыть','Close') }}" data-close>{{ icon("x") }}</button>
+  </div>
+  <div id="content"></div>
+</dialog>
+<script type="application/json" id="data">{{ board|tojson }}</script>
+<script defer src="/static/dashboard.js"></script>

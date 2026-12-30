@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block main %}
 <section class="sheet single">
-  <h1>Отчёт недоступен</h1>
+  <h1>{{ t('Отчёт недоступен','Report unavailable') }}</h1>
   <p>{{ message }}</p>
-  <a class="btn primary" href="/upload">Загрузить переписку</a>
-  <a class="btn" href="/demo/mixed">Открыть пример</a>
+  <a class="btn primary" href="/upload">{{ t('Загрузить чаты','Upload chats') }}</a>
+  <a class="btn" href="/">{{ t('На главную','Home') }}</a>
 </section>
 {% endblock %}

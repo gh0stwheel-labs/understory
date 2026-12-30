@@ -201,6 +201,22 @@ def test_observations_keep_real_numeric_timings_without_sensitive_fields(monkeyp
             ("extract", {"ms": 11.25, "input_tokens": 99}),
             ("validate", {"ms": 0.5}),
         ]
+        from bench.report import benchmark_events
+
+        scores = {"event": {"f1": 0.0, "fp": 2, "precision": None, "text": "CANARY"}}
+        bucket = {"metrics": {"product": {"attempted": {"all": scores}}}}
+        events = benchmark_events(
+            {
+                "performance": {"product": {"p95_ms": 10.25, "CANARY": 99}},
+                "slices": {"synthetic": bucket, "CANARY": bucket},
+            }
+        )
+        telemetry.record_benchmark("dev-123456789abc", events)
+        assert spans[3:] == [
+            ("benchmark", None),
+            ("performance.product", {"p95_ms": 10.25}),
+            ("synthetic.product.event", {"f1": 0.0, "fp": 2}),
+        ]
         assert telemetry._mask(data="CANARY") is None
         assert telemetry._mask(data={"user": "CANARY", "processed": True, "ms": float("nan")}) is None
         assert "CANARY" not in caplog.text

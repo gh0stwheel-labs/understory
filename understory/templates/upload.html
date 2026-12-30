@@ -1,38 +1,46 @@
 {% extends "base.html" %}
 {% block main %}
 <section class="sheet single">
-  <h1>Свой диалог</h1>
-  <div class="privacy">{{ icon("lock") }}<span>Загружайте только синтетические или обезличенные примеры. Маскирование неполное. Обработка идёт на сервере Understory. Текст хранится в памяти до {{ request.app.state.store.ttl // 60 }} минут.</span></div>
+  <h1>{{ t('Загрузить чаты','Upload chats') }}</h1>
+  <div class="privacy">{{ icon("lock") }}<span>{{ t('Удалите личные данные перед загрузкой. Автоматическая маскировка может их пропустить. Сервер Understory хранит текст в памяти до','Remove personal data before uploading. Automatic masking may miss details. Understory keeps your text in server memory for up to') }} {{ request.app.state.store.ttl // 60 }}{{ t(' минут.',' minutes.') }}</span></div>
   <div id="upload">
-    <label for="transcript">Вставьте текст с указанием ролей</label>
-    <textarea id="transcript" rows="4" autocomplete="off" spellcheck="false" placeholder="Клиент: Где мой перевод?&#10;Оператор: Отвечу через 15 минут."></textarea>
-    <p class="fine">Клиент, Менеджер, Оператор, customer или agent и двоеточие. Отдельные чаты разделяйте строкой из трёх дефисов.</p>
-    <label class="pick-file">{{ icon("up") }}<span id="file-label">Или выберите файл</span>
-      <input type="file" id="file" aria-label="Выбрать файл" accept=".csv,.txt,.json">
+    <label for="transcript">{{ t('Вставьте сообщения из чата','Paste chat messages') }}</label>
+    <textarea id="transcript" rows="4" autocomplete="off" spellcheck="false" placeholder="{{ t('Клиент','Customer') }}: …&#10;{{ t('Оператор','Agent') }}: …"></textarea>
+    <p class="fine">{{ t('Начните каждую реплику с роли, как в примере выше.','Start each message with a role as shown above.') }}</p>
+    <label class="pick-file">{{ icon("up") }}<span id="file-label">{{ t('Или выберите TXT, CSV или JSON','Or choose a TXT, CSV or JSON file') }}</span>
+      <input type="file" id="file" aria-label="{{ t('Выбрать файл','Choose file') }}" accept=".csv,.txt,.json">
     </label>
-    <p class="fine">CSV или TXT в UTF-8, JSON одного чата Telegram Desktop. До 2 МиБ, 200 чатов, 5000 сообщений и 4000 символов на реплику.</p>
+    <details class="extra"><summary>{{ t('Форматы и ограничения','Formats and limits') }} {{ icon("chevron") }}</summary>
+    <p class="fine">{{ t('Роли — Клиент, Менеджер, Оператор, customer или agent и двоеточие. Отдельные чаты разделяйте строкой из трёх дефисов.','Use customer or agent followed by a colon. Separate chats with three hyphens on their own line.') }}</p>
+    <p class="fine">{{ t('CSV или TXT в UTF-8, JSON одного чата Telegram Desktop. До 2 МиБ, 200 чатов, 5000 сообщений и 4000 символов на реплику.','UTF-8 CSV or TXT, or JSON from a single Telegram Desktop chat. Up to 2 MiB, 200 chats, 5,000 messages and 4,000 characters per message.') }}</p></details>
     <div class="buttons">
-      <button id="preview" class="btn primary">Проверить данные {{ icon("arrow") }}</button>
-      <a class="link" href="/examples/mixed.csv">{{ icon("down") }} Скачать пример CSV</a>
+      <button id="preview" class="btn primary">{{ t('Проверить данные','Preview data') }} {{ icon("arrow") }}</button>
+      <details class="files">
+        <summary class="link">{{ icon("down") }} {{ t('Примеры CSV','CSV samples') }} {{ icon("chevron") }}</summary>
+        {% for url,name in sources.items() if url.startswith('/demo/') %}
+        <a class="link" href="/examples/{{ url.split('/')[-1] }}.csv">{{ name }}</a>
+        {% endfor %}
+      </details>
     </div>
   </div>
   <div id="confirm" hidden>
     <h2 id="counts"></h2>
     <div id="warnings"></div>
     <div id="roles"></div>
-    <label>Конец наблюдения <span class="quiet">· необязательно</span>
+    <details class="extra"><summary>{{ t('Настроить период анализа','Set analysis period') }} {{ icon("chevron") }}</summary>
+    <label>{{ t('Конец наблюдения','Observation cutoff') }} <span class="quiet">· {{ t('необязательно','optional') }}</span>
       <input id="cutoff" placeholder="2026-12-04T14:30:00+07:00" autocomplete="off">
     </label>
-    <p class="fine">По умолчанию — последняя дата чата. Сообщения позднее выбранного времени не попадут в анализ. Если указать срез, чаты без надёжных дат будут исключены.</p>
-    <label class="confirm-window"><input type="checkbox" id="complete">Подтверждаю полноту истории в этом канале до указанного времени для проверки ответов за 24 часа. Нужно заполнить дату выше.</label>
+    <p class="fine">{{ t('По умолчанию — последняя дата чата. Сообщения позднее выбранного времени не попадут в анализ. Если указать срез, чаты без надёжных дат будут исключены.','Defaults to the last timestamp in each chat. A custom cutoff excludes later messages and chats without reliable dates.') }}</p>
+    <label class="confirm-window"><input type="checkbox" id="complete">{{ t('Подтверждаю полноту истории в этом канале до указанного времени для проверки ответов за 24 часа. Нужно заполнить дату выше.','I confirm this channel’s history is complete up to the cutoff for the 24-hour response check. Enter a date above.') }}</label></details>
     <div class="buttons">
-      <button class="btn primary" id="start">{{ icon("play") }} Запустить анализ</button>
-      <button class="btn" id="discard">Отменить и удалить</button>
+      <button class="btn primary" id="start">{{ icon("play") }} {{ t('Запустить анализ','Run analysis') }}</button>
+      <button class="btn" id="discard">{{ t('Отменить и удалить','Cancel and delete') }}</button>
     </div>
   </div>
   <p id="upload-error" class="error" hidden role="alert"></p>
 </section>
 <section class="single">
-  <button class="plain link danger" id="delete-all">{{ icon("trash") }} Удалить все мои загрузки</button>
+  <button class="plain link danger" id="delete-all">{{ icon("trash") }} {{ t('Удалить все мои загрузки','Delete all my uploads') }}</button>
 </section>
 {% endblock %}

@@ -1,5 +1,6 @@
 "use strict";
 
+const t = (ru, en) => document.documentElement.lang === "en" ? en : ru;
 const byId = id => document.getElementById(id);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const show = (node, text) => {
@@ -39,7 +40,7 @@ async function request(path, method = "GET", body) {
   }
   const response = await fetch(path, {method, body, headers, cache: "no-store"});
   const data = await response.json();
-  if (!response.ok) throw new Error(data.detail || "Сервер не принял запрос.");
+  if (!response.ok) throw new Error(data.detail || t("Сервер не принял запрос.", "The server rejected the request."));
   return data;
 }
 
@@ -61,13 +62,13 @@ async function track(run) {
         return;
       }
       if (["failed", "cancelled"].includes(run.state)) {
-        title.textContent = run.state === "failed" ? "Анализ прерван" : "Анализ отменён";
-        info.textContent = run.error || "Можно запустить обработку снова.";
+        title.textContent = run.state === "failed" ? t("Анализ прерван", "Analysis stopped") : t("Анализ отменён", "Analysis cancelled");
+        info.textContent = run.error || t("Можно запустить обработку снова.", "You can try again.");
         byId("retry").hidden = false;
         break;
       }
-      title.textContent = run.state === "queued" ? "Ожидаем модель" : "Разбираем переписку";
-      info.textContent = "Готово чатов: " + run.done + " из " + run.total + ". Локальная Qwen читает каждый чат целиком.";
+      title.textContent = run.state === "queued" ? t("Ожидаем модель", "Waiting for the model") : t("Анализируем чаты", "Analysing chats");
+      info.textContent = t("Готово чатов · ", "Chats processed · ") + run.done + t(" из ", " of ") + run.total + ".";
       progress.max = run.total;
       if (run.done) progress.value = run.done;
       else progress.removeAttribute("value");
@@ -77,7 +78,7 @@ async function track(run) {
     }
   } catch (error) {
     if (turn !== generation) return;
-    title.textContent = "Не удалось получить результат";
+    title.textContent = t("Не удалось получить результат", "Could not retrieve results");
     info.textContent = error.message;
   }
   if (turn === generation) {
@@ -90,51 +91,54 @@ action("cancel", async () => track(await request("/runs/" + current.id + "/cance
 action("retry", async () => track(await request("/runs/" + current.id + "/retry", "POST")), "progress-detail");
 action("stop", () => modal.close());
 
-if (byId("upload")) {
-  let item;
+function bindUpload(item) {
   byId("file").onchange = event => {
-    byId("file-label").textContent = event.target.files[0]?.name || "Или выберите файл";
+    byId("file-label").textContent = event.target.files[0]?.name || t("Или выберите файл", "Or choose a file");
   };
   const statuses = {
-    service: "Служебные события", media: "Вложения без текста", duplicate: "Дубликаты",
-    conflicting_chats: "Чаты с конфликтами", missing_reply: "Ссылки на отсутствующие сообщения",
+    service: t("Служебные события", "Service events"), media: t("Вложения без текста", "Attachments without text"), duplicate: t("Дубликаты", "Duplicates"),
+    conflicting_chats: t("Чаты с конфликтами", "Chats with conflicting IDs"), missing_reply: t("Ссылки на отсутствующие сообщения", "Links to missing messages"),
   };
   action("preview", async () => {
     const file = byId("file").files[0];
     const text = byId("transcript").value;
-    if (Boolean(file) === Boolean(text.trim())) throw new Error("Выберите один файл или вставьте текст.");
-    if (file && file.size > 2097152) throw new Error("Файл больше 2 МиБ.");
+    if (Boolean(file) === Boolean(text.trim())) throw new Error(t("Выберите один файл или вставьте текст.", "Choose one file or paste text."));
+    if (file && file.size > 2097152) throw new Error(t("Файл больше 2 МиБ.", "File exceeds 2 MiB."));
     const body = new FormData();
     if (file) body.set("file", file);
     else body.set("text", text);
     item = await request("/imports", "POST", body);
     byId("transcript").value = byId("file").value = "";
+    renderPreview();
+    window.scrollTo({top: 0});
+  }, "upload-error");
+  function renderPreview() {
     byId("upload").hidden = true;
     byId("confirm").hidden = false;
-    window.scrollTo({top: 0});
     const p = item.preview;
-    byId("counts").textContent = "Чатов: " + p.conversation_count + " · Сообщений: " + p.message_count;
+    byId("counts").textContent = t("Чаты · ", "Chats · ") + p.conversation_count + t(" · Сообщения · ", " · Messages · ") + p.message_count;
     const warnings = byId("warnings");
-    warnings.replaceChildren(...p.warnings.map(w => element("p", w)));
+    warnings.replaceChildren(...t(p.warnings, item.warnings_en).map(w => element("p", w)));
     for (const [code, n] of Object.entries(p.skipped)) warnings.append(element("p", (statuses[code] || code) + " — " + n));
     const roles = byId("roles");
     roles.replaceChildren();
-    if (!p.participants.length) roles.append(element("p", "Роли клиента и оператора заданы в переписке. Подтвердите их запуском анализа."));
+    if (!p.participants.length) roles.append(element("p", t("Роли клиента и оператора уже заданы. Подтвердите их запуском анализа.", "The chats already include customer and agent roles. Start analysis to confirm.")));
     for (const participant of p.participants) {
-      const label = element("label", "Участник " + participant);
+      const label = element("label", t("Участник ", "Participant ") + participant);
       label.append(element("small", p.samples[participant]));
       const select = document.createElement("select");
       select.name = participant;
       select.onchange = () => show(byId("upload-error"), "");
-      select.append(new Option("Выберите роль", ""), new Option("Клиент", "customer"), new Option("Оператор", "agent"));
+      select.append(new Option(t("Выберите роль", "Choose a role"), ""), new Option(t("Клиент", "Customer"), "customer"), new Option(t("Оператор", "Agent"), "agent"));
       label.append(select);
       roles.append(label);
     }
-  }, "upload-error");
+  }
+  if (item) renderPreview();
   action("start", async () => {
     const roles = {};
     for (const select of document.querySelectorAll("#roles select")) {
-      if (!select.value) throw new Error("Укажите роль каждого участника.");
+      if (!select.value) throw new Error(t("Укажите роль каждого участника.", "Choose a role for each participant."));
       roles[select.name] = select.value;
     }
     const as_of = byId("cutoff").value.trim() || null;
@@ -145,7 +149,54 @@ if (byId("upload")) {
     await request("/imports/" + item.id, "DELETE");
     location.reload();
   }, "upload-error");
+  action("delete-all", async () => {
+    if (confirm(t("Удалить все загрузки и отчёты этой сессии? Активные расчёты остановятся.", "Delete all uploads and reports in this session? Any active analyses will stop."))) {
+      await request("/imports", "DELETE");
+      location.replace("/upload");
+    }
+  });
+
+  // Keep drafts and file handles in the tab. A language change never uploads the draft.
+  const switcher = document.querySelector(".language a:not([aria-current])");
+  switcher.onclick = async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (document.querySelector("main button:disabled") || document.body.inert) return;
+    document.body.inert = true;
+    try {
+      const response = await fetch(switcher.href);
+      if (!response.ok) throw new Error(t("Не удалось сменить язык", "Could not change language"));
+      const next = new DOMParser().parseFromString(await response.text(), "text/html");
+      const selected = [...document.querySelectorAll("#roles select")].map(s => s.value);
+      const file = byId("file");
+      next.getElementById("transcript").value = byId("transcript").value;
+      next.getElementById("cutoff").value = byId("cutoff").value;
+      next.getElementById("complete").checked = byId("complete").checked;
+      next.querySelector("#confirm details").open = document.querySelector("#confirm details").open;
+      if (file.files.length) {
+        file.setAttribute("aria-label",next.getElementById("file").getAttribute("aria-label"));
+        next.getElementById("file").replaceWith(file);
+        next.getElementById("file-label").textContent = file.files[0].name;
+      }
+      document.documentElement.lang = next.documentElement.lang;
+      document.title = next.title;
+      for (const selector of ["header", "main"]) {
+        document.querySelector(selector).replaceWith(next.querySelector(selector));
+      }
+      for (const id of ["progress-title","cancel","retry","stop"]) byId(id).textContent = next.getElementById(id).textContent;
+      modal.querySelector("progress").ariaLabel = next.querySelector("progress").ariaLabel;
+      history.replaceState(null, "", response.url);
+      bindUpload(item);
+      document.querySelectorAll("#roles select").forEach((s,i) => s.value = selected[i]);
+    } catch (error) {
+      show(byId("upload-error"),error.message);
+    } finally {
+      document.body.inert = false;
+    }
+  };
 }
+
+if (byId("upload")) bindUpload();
 
 const editor = byId("editor");
 if (editor) {
@@ -156,7 +207,7 @@ if (editor) {
   function render() {
     const chat = chats[Number(select.value)];
     fields.replaceChildren(...chat.map(message => {
-      const label = element("label", "№" + message[0] + " · " + (message[1] === "customer" ? "Клиент" : "Оператор"));
+      const label = element("label", "№" + message[0] + " · " + (message[1] === "customer" ? t("Клиент", "Customer") : t("Оператор", "Agent")));
       const text = document.createElement("textarea");
       text.value = message[2];
       text.rows = 2;
@@ -170,19 +221,6 @@ if (editor) {
   }
   select.onchange = render;
   action("edit-open", () => { render(); editor.showModal(); });
-  // Explicit source edits for the public finance example; neither changes any labels.
-  action("remove-number", () => {
-    select.value = "0";
-    chats[0][0][2] = original[0][0][2].replace(", заявка [ORDER_1]", "");
-    render();
-    fields.querySelector("textarea").focus();
-  });
-  action("ask-time", () => {
-    select.value = "0";
-    chats[0][1][2] = "Добрый день! Подскажите, пожалуйста, время перевода.";
-    render();
-    fields.querySelectorAll("textarea")[1].focus();
-  });
   action("rerun", async () => {
     const changes = chats.flatMap((rows, chat) => rows.flatMap(([m, , text], i) =>
       text === original[chat][i][2] ? [] : [{chat, m, text}]));
@@ -194,25 +232,12 @@ if (editor) {
 for (const button of document.querySelectorAll("[data-close]")) {
   button.onclick = () => button.closest("dialog").close();
 }
-for (const button of document.querySelectorAll("[data-reveal]")) {
-  button.onclick = () => {
-    const panel = byId(button.dataset.reveal);
-    panel.open = !panel.open;
-    if (panel.open) panel.scrollIntoView({block: "nearest"});
-  };
-}
 if (byId("select-chat")) byId("select-chat").onchange = event => location.assign(event.target.value);
 
 action("delete", async () => {
-  if (confirm("Удалить эту загрузку и отчёт?")) {
+  if (confirm(t("Удалить эту загрузку и отчёт?", "Delete this upload and its report?"))) {
     await request("/imports/" + byId("delete").dataset.id, "DELETE");
     location.replace("/");
-  }
-});
-action("delete-all", async () => {
-  if (confirm("Удалить все загрузки и отчёты этой сессии? Активные расчёты остановятся.")) {
-    await request("/imports", "DELETE");
-    location.replace("/upload");
   }
 });
 const mini = byId("mini");
@@ -223,13 +248,52 @@ if (mini) {
     .then(() => location.replace("/r/" + encodeURIComponent(mini.dataset.run)))
     .catch(error => { mini.querySelector("p").textContent = error.message; });
 }
-const menu = byId("examples");
 document.addEventListener("click", event => {
-  if (!menu.contains(event.target)) menu.open = false;
+  const menu = byId("examples");
+  if (menu && !menu.contains(event.target)) menu.open = false;
+  const language = event.target.closest(".language a");
+  if (language && !event.defaultPrevented) {
+    if (language.hasAttribute("aria-current")) event.preventDefault();
+    else language.hash = location.hash;
+  }
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") menu.open = false;
+  const menu = byId("examples");
+  if (menu && event.key === "Escape") menu.open = false;
 });
 window.addEventListener("pageshow", event => {
-  if (event.persisted && location.pathname.startsWith("/r/")) location.reload();
+  if (event.persisted) location.reload();
 });
+
+
+if (byId("lookup")) {
+  const lookup = byId("lookup"), dataset = byId("dataset");
+  function filter() {
+    let found = false;
+    const query = lookup.value.trim().toLowerCase();
+    const matches = node => node.textContent.toLowerCase().includes(query);
+    for (const item of document.querySelectorAll(".entity")) {
+      const process = matches(item.querySelector("summary .term"));
+      for (const src of item.querySelectorAll("[data-source]")) {
+        src.hidden = Boolean(dataset.value) && src.dataset.source !== dataset.value;
+      }
+      const maps = [...item.querySelectorAll(".maps a:not([hidden])")];
+      const total = maps.reduce((n, link) => n + Number(link.dataset.size), 0);
+      let actions = 0;
+      for (const relation of item.querySelectorAll(".relation")) {
+        const match = process || matches(relation.querySelector(".term")) || matches(relation.querySelector(".actor"));
+        relation.hidden = !match || !relation.querySelector("a:not([hidden])");
+        if (!relation.hidden) actions++;
+      }
+      item.hidden = !maps.length || !(process || actions);
+      if (item.hidden) continue;
+      found = true;
+      item.querySelector(".relation-count").textContent =
+        t("Обращения · ", "Cases · ") + total + t("　Действия · ", "　Actions · ") + actions;
+      item.open = Boolean(query || dataset.value);
+    }
+    byId("nothing").hidden = found;
+  }
+  lookup.oninput = dataset.onchange = filter;
+  filter();
+}

@@ -35,14 +35,55 @@ def client():
         yield c
 
 
-def test_development_history_has_no_holdout_or_partial_inputs(client):
-    response = client.get("/benchmarks/development?metric=repeat")
-    assert response.status_code == 200
-    assert "F1 повторных запросов" in response.text
-    assert "v15-6fb025f97e" in response.text and "v4-10dda33caf" not in response.text
-    assert "v16-9bceba8c94" in response.text
-    assert "F1 событий" in client.get("/benchmarks/development?metric=untrusted").text
-    assert "Токены" in client.get("/benchmarks/development?metric=tokens").text
+def test_home_and_reports_keep_evaluation_off_the_web(client):
+    home = client.get("/").text
+    assert "Paste text or upload a file" in home and "finding-title" not in home
+    assert 'href="/ontology"' in home
+    for path in ("/upload", "/demo/mixed", "/demo/finance", "/demo/rental"):
+        assert f'href="{path}"' in home
+        page = client.get(path + "?view=method")
+        assert page.status_code == 200
+        for token in ("/benchmarks", "Как посчитано", "Готовый расчёт", "view=method"):
+            assert token not in page.text
+    for path in ("/benchmarks", "/benchmarks/development", "/benchmarks/metrics.json"):
+        assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("lang", ["ru", "en"])
+@pytest.mark.parametrize("dataset", ["rental", "mixed", "finance"])
+def test_export_uses_every_route_and_only_structured_evidence(client, lang, dataset):
+    path = f"/demo/{dataset}?lang={lang}"
+    page = client.get(path + "&view=chat")
+    assert 'data-format="pdf"' in page.text and 'data-format="json"' in page.text
+    response = client.get(path + "&part=report&view=actions")
+    assert response.headers["content-type"] == "application/json"
+    overview = response.json()
+    board = response.context["board"]
+    assert overview["general"]["routes"] == json.loads(json.dumps(board["routes"]))
+    assert overview["recommendations"] == json.loads(json.dumps(board["findings"]))
+    assert overview["totals"]["cases"] == len(overview["cases"]) == len(board["cases"])
+    for data, row in zip(overview["cases"], board["cases"], strict=True):
+        assert data["chat"] == row["chat"] + 1
+        assert data["case_in_chat"] == row["index"] + 1
+        assert data["messages"] == list(row["positions"])
+        assert "goal" not in data
+        for event in data["events"]:
+            assert set(event) == {"message", "timestamp", "role", "action", "object"}
+    for i in range(overview["totals"]["processes"]):
+        response = client.get(path + f"&part=report&process={i}")
+        scope = response.json()
+        assert scope["index"] == i
+        assert scope["routes"] == json.loads(json.dumps(response.context["board"]["routes"]))
+        assert scope["created_at"] == overview["created_at"]
+        batch = overview["maps"][i]
+        for key in ("members", "skipped", "name"):
+            assert batch[key] == scope[key]
+        for group, single in zip(batch["routes"], scope["routes"], strict=True):
+            assert [overview["general"]["activities"][k] for k in group["path"]] == [
+                response.context["board"]["activities"][k] for k in single["path"]
+            ]
+            for key in ("cases", "timed", "median"):
+                assert group[key] == single[key]
 
 
 def login(client):
@@ -50,6 +91,65 @@ def login(client):
     cookie = response.headers["set-cookie"].lower()
     assert all(attr in cookie for attr in ("secure", "httponly", "samesite=lax"))
     client.headers["X-CSRF-Token"] = response.json()["csrf"]
+
+
+def test_language_survives_navigation_without_altering_evidence_or_route_identity(client):
+    for path in ("/", "/upload", "/ontology", "/demo/mixed", "/?lang=invalid"):
+        page = client.get(path, headers={"Accept-Language": "ru"})
+        assert page.headers["content-language"] == "en"
+        assert '<html lang="en">' in page.text
+    before = client.get("/demo/mixed?lang=ru")
+    assert before.headers["content-language"] == "ru"
+    after = client.get("/demo/mixed?lang=en")
+    assert after.headers["content-language"] == "en"
+    assert before.context["board"]["members"] == after.context["board"]["members"]
+    assert [v["path"] for v in before.context["board"]["routes"]] == [
+        v["path"] for v in after.context["board"]["routes"]
+    ]
+    assert before.context["result"]["chats"] == after.context["result"]["chats"]
+    assert "Chat analysis" in client.get("/").text
+    assert "Process ontology" in client.get("/ontology").text
+    assert "Show full chat" in client.get("/demo/finance?view=chat").text
+    assert "Paste chat messages" in client.get("/upload").text
+    login(client)
+    err = client.post("/imports", json={"text": "No roles"})
+    assert err.json()["detail"] == "Start line 1 with a role and a colon."
+    assert "Загрузить чаты" in client.get("/upload?lang=ru").text
+    assert "Вставить текст" in client.get("/").text
+
+
+def test_ontology_respects_owner_expiry_and_deletion(client, monkeypatch):
+    from test_mining import FILE, chat
+
+    async def analysis(*args, **kwargs):
+        return _report([chat(FILE, process="private_process")])
+
+    monkeypatch.setattr(pipeline, "analyze", analysis)
+    login(client)
+    for expire in (False, True):
+        key = client.post("/imports", json={"text": TEXT}).json()["id"]
+        run = client.post(f"/imports/{key}/runs", json={}).json()["id"]
+        page = client.get("/ontology")
+        assert "private_process" in page.text
+        assert f"/r/{run}?process=0&amp;activity=0" in page.text
+        assert "private-sentinel" not in page.text
+        export = f"/r/{run}?part=report&view=actions"
+        response = client.get(export)
+        assert response.json()["cases"][0]["process"] == "private_process"
+        assert "no-store" in response.headers["cache-control"]
+        for token in (key, run, FILE[3], "private-sentinel", "example.org", "Test"):
+            assert token not in response.text
+        original = client.cookies
+        client.cookies = {}
+        assert "private_process" not in client.get("/ontology").text
+        assert client.get(export).status_code == 401
+        client.cookies = original
+        if expire:
+            app.state.store.imports[key].expires_at = 0
+        else:
+            assert client.delete(f"/imports/{key}").status_code == 200
+        assert "private_process" not in client.get("/ontology").text
+        assert client.get(export).status_code == 404
 
 
 def test_private_ownership_csrf_limits_and_masking(client):
@@ -128,6 +228,10 @@ def test_aggregate_never_leaks_text_and_deletion_invalidates_runs(client, monkey
     assert client.get(f"/runs/{run}").json()["state"] == "partial"
     aggregate = client.get(f"/runs/{run}/report")
     assert aggregate.json()["message_count"] == 2
+    export = client.get(f"/r/{run}?view=actions&part=report")
+    assert export.json()["general"] is None
+    assert export.json()["cases"] == []
+    assert export.json()["totals"]["excluded_chats"] == 1
     page = client.get(f"/r/{run}?view=chat")
     assert page.status_code == 200
     assert "private-sentinel" in page.text and "<script>private-sentinel" not in page.text
@@ -137,11 +241,13 @@ def test_aggregate_never_leaks_text_and_deletion_invalidates_runs(client, monkey
     for table in ["runs", "imports"]:
         records = str(metadata.execute(f"SELECT * FROM {table}").fetchall())
         for secret in ["private-sentinel", "secret-id", "example.org"]:
-            assert secret not in records and secret not in aggregate.text
+            assert secret not in records and secret not in aggregate.text and secret not in export.text
+    assert f'href="/r/{run}"' in client.get("/").text
     initial = client.cookies
     client.cookies = {}
     login(client)
-    for url in (f"/runs/{run}", f"/runs/{run}/report", f"/r/{run}"):
+    assert run not in client.get("/").text
+    for url in (f"/runs/{run}", f"/runs/{run}/report", f"/r/{run}", f"/r/{run}?part=report"):
         assert client.get(url).status_code == 404
     assert client.post(f"/runs/{run}/cancel").status_code == 404
     client.cookies = initial
@@ -196,13 +302,13 @@ def test_report_links_shared_messages_and_boundary(client, monkeypatch):
 
     result = _report([mixed()])
     monkeypatch.setattr(pages, "snapshot", lambda _: result)
-    assert "30 мин" in client.get("/").text
-    response = client.get("/demo/mixed?card=1")
-    assert all(t in response.text for t in ("10:11", "10:47", "17 мин"))
-    for page in ("flow", "method", "issues", "chat"):
-        assert client.get(f"/demo/rental?view={page}").status_code == 200
-    for number in range(len(result["mining"]["cards"])):
-        assert client.get(f"/demo/finance?card={number}").status_code == 200
+    response = client.get("/demo/mixed?lang=ru")
+    board = response.context["board"]
+    findings = {f["state"]: f for f in board["findings"]}
+    assert "30 мин" in findings["unobserved"]["summary"]
+    assert "17" in findings["late"]["summary"]
+    assert any("10:47" in detail for detail in findings["late"]["details"])
+    assert client.get("/demo/mixed?process=1").context["board"]["findings"] == []
     chat = client.get("/demo?view=chat&case=0")
     assert 'id="m7"' in chat.text and 'id="m8"' not in chat.text
     assert 'id="m18"' in chat.text

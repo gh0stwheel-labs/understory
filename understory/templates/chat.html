@@ -2,49 +2,42 @@
 {% set path = base ~ '?view=chat&chat=' ~ history_index %}
 <section class="transcript">
   <aside class="filter sheet">
-    <div class="heading"><h2>Обращения</h2><b>{{ history.cases|length }}</b></div>
+    <div class="heading"><h2>{{ t('Обращения','Cases') }}</h2><b>{{ history.cases|length }}</b></div>
     {% if result.chats|length > 1 %}
-    <label>Диалог
+    <label>{{ t('Диалог','Conversation') }}
       <select id="select-chat">
       {% for chat in result.chats %}
-        <option value="{{ base }}?view=chat&amp;chat={{ loop.index0 }}" {{ "selected" if loop.index0 == history_index }}>Чат {{ loop.index }} · {{ chat.messages|length }} сообщ.</option>
+        <option value="{{ base }}?view=chat&amp;chat={{ loop.index0 }}" {{ "selected" if loop.index0 == history_index }}>{{ t('Чат ','Chat ') }}{{ loop.index }} · {{ chat.messages|length }} {{ t('сообщ.','msg.') }}</option>
       {% endfor %}
       </select>
     </label>
     {% endif %}
     <nav class="legend">
       <a class="case-option" href="{{ path }}" {% if focus == -1 %}aria-current="page"{% endif %}>
-        {{ icon("chat") }}<strong>Показать весь чат</strong><b>{{ history.messages|length }}</b>
+        {{ icon("chat") }}<strong>{{ t('Показать весь чат','Show full chat') }}</strong><b>{{ history.messages|length }}</b>
       </a>
       {% for case in history.cases %}
       <a href="{{ path }}&amp;case={{ loop.index0 }}" class="case-option t{{ loop.index0 % 6 }}" {% if focus == loop.index0 %}aria-current="page"{% endif %}>
         <span class="tag">{{ loop.index }}</span>
         {% set began = history.messages[case.messages[0]-1].timestamp %}
-        <span><strong>{{ case.goal|label }}</strong><small>{% if began %}{{ (began|date_time)[:5] }} · {% endif %}{{ case.status|label }}</small></span>
+        <span><strong>{{ case.goal|replace('_',' ') }}</strong><small>{% if began %}{{ (began|date_time)[:5] }} · {% endif %}{{ case.status|label }}</small></span>
         <b>{{ case.messages|length }}</b>
       </a>
       {% endfor %}
     </nav>
     {% if overlaps %}
-    <p class="fine">Одно сообщение касается нескольких вопросов.
+    <p class="fine">{{ t('Одно сообщение касается нескольких вопросов.','One message belongs to multiple cases.') }}
       {% for m in overlaps %}<a href="{{ path }}#m{{ m }}">№{{ m }}</a> {% endfor %}</p>
-    {% else %}<p class="fine">В этом чате модель не отнесла ни одну реплику к нескольким обращениям.</p>{% endif %}
-    {% if history.unassigned %}<p class="fine">Без привязки
+    {% endif %}
+    {% if history.unassigned %}<p class="fine">{{ t("Без привязки","Unassigned") }}
       {% for m in history.unassigned %}<a href="{{ path }}#m{{ m }}">№{{ m }}</a> {% endfor %}</p>{% endif %}
-    <a class="link" href="{{ base }}?view=issues">{{ icon("back") }} К находкам</a>
+    <a class="link" href="{{ base }}">{{ icon("back") }} {{ t('К процессам','Back to processes') }}</a>
   </aside>
   <div class="sheet transcript-main">
     <div class="heading">
-      <h2>Чат {{ history_index + 1 }}</h2>
-      <span>{{ messages|length }} из {{ history.messages|length }} сообщений</span>
+      <h2>{{ t('Чат ','Chat ') }}{{ history_index + 1 }}</h2>
+      <span>{{ messages|length }}{{ t(' из ',' of ') }}{{ history.messages|length }}{{ t(' сообщений',' messages') }}</span>
     </div>
-    <nav class="ribbon" aria-label="Обращения по порядку сообщений">
-    {% for message in history.messages %}
-      <a title="№{{ message.m }} · {{ message.role|label }}" aria-label="К сообщению {{ message.m }}" href="{{ path }}{% if focus in all_tags[message.m] %}&amp;case={{ focus }}{% endif %}#m{{ message.m }}" class="{{ 'muted' if focus >= 0 and focus not in all_tags[message.m] }}">
-      {% for tag in all_tags[message.m] %}<i class="t{{ tag % 6 }}"></i>{% endfor %}
-      </a>
-    {% endfor %}
-    </nav>
     {% for msg in messages %}
       {% if msg.timestamp and loop.changed(msg.timestamp[:10]) %}<div class="day">{{ msg.timestamp[:10].split('-')|reverse|join('.') }}</div>{% endif %}
       <article class="message" id="m{{ msg.m }}">
@@ -55,14 +48,14 @@
         </div>
         {{ text(msg) }}
         <div class="tags">
-          {% for index in msg.tags %}<a class="case-pill t{{ index % 6 }}" href="{{ path }}&amp;case={{ index }}#m{{ msg.m }}">№{{ index + 1 }} · {{ history.cases[index].process|label }}</a>{% else %}<span class="fine">Без привязки · нужна проверка</span>{% endfor %}
+          {% for index in msg.tags %}<a class="case-pill t{{ index % 6 }}" href="{{ path }}&amp;case={{ index }}#m{{ msg.m }}">№{{ index + 1 }} · {{ history.cases[index].process|term }}</a>{% else %}<span class="fine">{{ t('Без привязки · нужна проверка','Unassigned · needs review') }}</span>{% endfor %}
           {% if msg.events %}
-          <details><summary>Действия {{ icon("chevron") }}</summary>
-            {% for tag, event in msg.events %}<div class="fine">№{{ tag + 1 }} · {{ event.act|label }} · {{ event.object|label }} · «{{ event.quote }}»</div>{% endfor %}
+          <details><summary>{{ msg.actions }} {{ icon("chevron") }}</summary>
+            {% for tag, event in msg.events %}<div class="fine">№{{ tag + 1 }} · {{ phrase(event.act, event.object) }} · «{{ event.quote }}»</div>{% endfor %}
           </details>
           {% endif %}
         </div>
-        {% if focus >= 0 %}<a class="link mobile-only" href="{{ path }}#m{{ msg.m }}">Показать весь чат {{ icon("external") }}</a>{% endif %}
+        {% if focus >= 0 %}<a class="link mobile-only" href="{{ path }}#m{{ msg.m }}">{{ t('Показать весь чат','Show full chat') }} {{ icon("external") }}</a>{% endif %}
       </article>
     {% endfor %}
   </div>

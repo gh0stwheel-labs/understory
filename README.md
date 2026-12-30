@@ -1,22 +1,47 @@
 # Understory
 
-**Which customer is still waiting, and what should support change first?**
+**Which support processes recur, where do their paths diverge and which steps need attention?**
 
 Understory audits exported Russian and English support histories. It follows parallel customer goals through interruptions, extracts a case-local event log and turns verified evidence into three operational checks. A missed update, a request for information the customer already supplied and a correction after an explicit defect each lead back to the source messages. Nothing is sent to customers.
 
-The interface is in Russian. The bundled examples are synthetic. The application uses one local Qwen model. All business arithmetic is Python.
+The interface opens in English by default. Switch to Russian in the header. The browser remembers your language choice. The bundled examples are synthetic. The application uses one local Qwen model. Python computes route groups, timings and recommendations. The browser builds a prefix tree and counts the cases at each step.
 
-![Understory support audit](docs/images/overview.png)
+![The process dashboard showing branches in the transfer workflow](docs/images/overview.png)
 
 ## Try the product
 
 Use the [five-minute walkthrough](docs/demo.md) to demonstrate one operational decision and one concrete model failure. The [release checks](docs/verification.md) document what was reproduced locally and what still needs a deployment target.
 
-Start with the [mixed conversation](http://127.0.0.1:8000/demo/mixed). Open the evidence, switch to the whole chat and inspect the two different actions in one shared message. Compare the next operator reply in the channel with the reply for the relevant case. Open [transfer audits](http://127.0.0.1:8000/demo/finance), change one customer message and rerun the changed conversation. [Car rental](http://127.0.0.1:8000/demo/rental) demonstrates process discovery in another domain. Use [your own de-identified example](http://127.0.0.1:8000/upload) or [inspect the evaluation](http://127.0.0.1:8000/benchmarks).
+Start at [Home](http://127.0.0.1:8000/) to paste text, upload a file or download a sample CSV. Open the [financial services dashboard](http://127.0.0.1:8000/demo/finance) and choose a process. Select any step or branch to see the relevant cases. “Весь чат” restores the surrounding chat. “Маршруты” lists every distinct sequence. “Все пути” expands a paged map. The numbers on steps cover the entire process even when only some branches are visible.
+
+Switch datasets in the header to explore [interleaved requests](http://127.0.0.1:8000/demo/mixed) or [car rentals](http://127.0.0.1:8000/demo/rental). [Upload de-identified chats](http://127.0.0.1:8000/upload) or choose “Изменить чаты” to rerun a report. Completed uploads remain in the same session’s dataset menu until deleted, expired or the server restarts. Benchmark results are in [Evaluation](#measured-results).
+
+### Download an analysis
+
+Choose **Download report** (Скачать отчёт) on the Processes or Chats page. On mobile, use the download icon next to the heading. Both formats cover the entire selected dataset in the current interface language, including routes on other pages and cases without a complete route.
+
+- **PDF** includes a linked process index, counts, recommendations with references, individual process maps, the combined map and a case register. Each route shows its median duration and sample size when reliable times exist.
+- **JSON** includes the same analysis, structured events, status evidence and recommendation references. In schema version 1, case IDs are one-based across the report. Message numbers are local to each chat. Each map has its own node and route IDs. A route’s `path` lists node IDs in order. `count` and `from_count` give the exact transition fraction. An `end` node marks a route ending before another branch continues.
+
+The browser generates both files from the existing analysis. Downloading does not rerun the model. Files exclude message bodies, quotes, original chat IDs and session identifiers. They still contain process terms and dates. Deleting the upload or ending the session leaves downloaded copies on your device. The aggregate API remains separate.
+
+The PDF writer loads the bundled [jsPDF 4.2.1](understory/static/pdf/jsPDF-LICENSE.txt) and static regular and bold instances of [Manrope](understory/static/Manrope-OFL.txt) on demand. It requires no third-party network requests.
+
+### What counts as a route
+
+The [dashboard adapter](understory/web/dashboard.py) reads the same validated reports for uploads and bundled snapshots. It groups cases by the extracted process key. Within a case, each message contributes one step containing the set of actor, act and object triples. Only identical sequences share a route. Only identical prefixes share a map node. An early end is a separate branch. Cases with missing actions or intervening unassigned messages remain accessible outside the complete routes.
+
+Use [Across processes](http://127.0.0.1:8000/demo/finance?view=actions) (“Общая схема”) to compare different services in one dataset. Each step uses the exact set of role and action pairs. The projection drops process and object keys only for grouping. Open a case for the original action objects and messages. A repeated action type can concern different objects.
+
+The [process ontology](http://127.0.0.1:8000/ontology) indexes every observed process and its role, action and object combinations. Search labels or keys and filter by dataset. Each link opens the matching cases in one report. A case contributes once per combination even if it repeats. A new analysis is a separate dataset. The index is rebuilt from the public reports and the current owner’s available uploads on each visit. Deleted and expired uploads leave no permanent vocabulary.
+
+The [display vocabulary](understory/web/terms.json) gives noun phrases in both languages. Model-generated process and object keys are open-ended. Untranslated keys keep their original words with spaces in place of underscores. Chat text and case goals remain in their original language. Labels never define identity. Different model terms for equivalent actions can split detailed routes.
+
+A repeated step alone does not establish a defect. Recommendations and deadline flags come from the existing detectors. Route medians use elapsed time between first and last steps in dated histories with at least two steps. See each route for the number of usable observations.
 
 The checked-in reports are timestamped model results. Reading them requires no GPU, registration, external inference or Telegram token. Live edits and uploads require llama-server. A quickstart without a model can stop after setup and use `make demo` for read-only exploration of the supplied reports.
 
-<table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile decision and next step"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
+<table><tr><td width="29%"><img src="docs/images/mobile.png" alt="Mobile process map"></td><td><img src="docs/images/evidence.png" alt="A filtered case with timestamped quotes"></td></tr></table>
 
 ## Quickstart
 
@@ -37,7 +62,7 @@ make model-smoke
 make demo
 ```
 
-Open [127.0.0.1:8000](http://127.0.0.1:8000). Run `make smoke` in a separate terminal to check liveness, model readiness, demos, the benchmark, preview ownership and deletion. The local launch binds to loopback. Use a modern browser on localhost or 127.0.0.1 so that Secure cookies work. For a remote machine use HTTPS. See [.env.example](.env.example) for optional settings. The local commands read exported environment variables. Compose reads its env file.
+Open [127.0.0.1:8000](http://127.0.0.1:8000). Run `make smoke` in a separate terminal to check liveness, model readiness, the start page, demos, preview ownership and deletion. The local launch binds to loopback. Use a modern browser on localhost or 127.0.0.1 so that Secure cookies work. For a remote machine use HTTPS. See [.env.example](.env.example) for optional settings. The local commands read exported environment variables. Compose reads its env file.
 
 ### Input formats and CLI
 
@@ -126,7 +151,7 @@ Use the same checkout and model configuration throughout the test. The quick pro
 
 ### Measured results
 
-Use [the interactive report](http://127.0.0.1:8000/benchmarks) or inspect the machine-readable [full](reports/full-6ab7ec2e3627/metrics.json) and [quick](reports/quick-6ab7ec2e3627/metrics.json) tables. Both use configuration `6ab7ec2e3627` and Qwen prompt `v17-a3fe43664e`. Scores below are micro F1 rounded to three decimal places. Counts are exact. These numbers measure agreement with specified reference tasks. There is no independent expert evaluation of business outcomes in real customer traffic.
+Inspect the machine-readable [full](reports/full-6ab7ec2e3627/metrics.json) and [quick](reports/quick-6ab7ec2e3627/metrics.json) tables. Both use configuration `6ab7ec2e3627` and Qwen prompt `v17-a3fe43664e`. Scores below are micro F1 rounded to three decimal places. Counts are exact. These numbers measure agreement with specified reference tasks. There is no independent expert evaluation of business outcomes in real customer traffic.
 
 **Bilingual synthetic test.** All 100 histories completed, including the 12 cached quick observations. The generator produced 50 Russian and 50 English scenarios. They include paired variants and translations, so the 100 histories are not statistically independent. Only 14 contained multiple goals. On those 14 histories Membership F1 was **0.974 versus 0.684** for one case per chat. The all-history comparison was 0.995 versus 0.938.
 
@@ -167,19 +192,34 @@ The [finance snapshot](snapshots/finance.json) has eight transfer status cases, 
 
 The [rental snapshot](snapshots/rental.json) illustrates an error missed by the citation checks. In R05 and R06, Qwen labels a passport request as a driving licence request. The graph exposes the source turns under each transition. Of 32 messages all received a primary action, yet action-pair F1 is 0.444 (18 TP, 20 FP, 25 FN) and transition-pair F1 is 0.500 (7 TP, 8 FP, 6 FN). Prior terminology from the same import may influence later classifications. Establishing that cause would require a separate catalog ablation.
 
-![The rental map with quotes behind the first transition](docs/images/rental.png)
+![The rental process and its observed branches](docs/images/rental.png)
 
 **Why a high pair score can hide the wrong decision.** In both separate 50-turn stress histories, 46 positions belong to the pricing conversation and four to the other goal. The product merged them. Pairwise F1 was 0.919, exactly the one-chat baseline. Zero of four cases matched exactly. Zero of two expected commitment outcomes matched end to end, versus two of two with the supplied case memberships. The task also exposes a scoring limitation. Qwen repeatedly used `detail_cost` and `part_cost` where the frozen label was `price`. The object map had no such entries. Those differences count as errors even if a reviewer might accept the interpretation. The map was kept frozen.
 
 ### Development history
 
-![Measured event F1 over development versions](docs/images/development.png)
+Four archived runs attempted all eight synthetic development histories with matching input and reference hashes, weights, server build, context and host configuration. The table counts event matches across all attempts, including rejected histories. Each link opens the full metrics. These examples were visible during prompt development.
 
-Open [experiment history](http://127.0.0.1:8000/benchmarks/development) to compare nine measurements on the same eight development histories. Click a bar to see its underlying counts, prompt identifier, retry count, run ID and commit. The chart requires matching input, reference and weight hashes, server build, context and host configuration. It excludes partial synthetic cohorts. The model weights never change, so there is no training loss curve.
+| Prompt | True positives | False positives | False negatives | Input tokens | Output tokens | Retries |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [v11-c233b52617](reports/dev-25c70c60709c/metrics.json) | 24 | 12 | 10 | 15049 | 2117 | 2 |
+| [v15-6fb025f97e](reports/dev-31c273a244d6/metrics.json) | 21 | 22 | 13 | 16195 | 2300 | 2 |
+| [v16-9bceba8c94](reports/dev-63c6adb92a0b/metrics.json) | 26 | 10 | 8 | 17463 | 2257 | 1 |
+| [v17-a3fe43664e](reports/dev-6ab7ec2e3627/metrics.json) | 28 | 15 | 6 | 15513 | 1846 | 0 |
 
 The [first open-fixture response](experiments/baseline/mixed.json) used 2,721 input tokens and 1,291 output tokens in 48.427 s. It passed JSON Schema validation but grouped the first 20 messages into the transfer case, including unrelated rental turns. It also failed exact evidence checking. The [decoding notes](docs/decoding.md) describe how subsequent versions constrained evidence and case membership. Some changes improved one metric while hurting another. In particular, v15 recovered all eight synthetic partitions while missing both expected redundant requests. V16 recovered the requests but failed validation on one entire history. These are development outcomes.
 
 The [16k tokenizer probe](experiments/v8/context-16k.json) counted 10,639 input tokens for 200 repeated messages. With 8,192 tokens reserved this exceeded 16,384. A [32k probe](experiments/context-32k.json) on a later prompt counted 10,827 and allowed the reserve. These probes measure capacity only. Generation and scoring on the independent long histories are reported separately.
+
+### Langfuse
+
+The web app exposes no benchmark pages or downloads. For local review, open `reports/latest/index.html` after generating a report. The [benchmark guide](bench/README.md) describes the files and cohorts.
+
+Export `UNDERSTORY_LANGFUSE=1`, `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` in the environment of each process that should export measurements. Restart the web worker after changing its environment. A separate benchmark shell needs its own settings. Export is off by default.
+
+- Live analyses emit an `audit` trace with processed and excluded counts. Stage events carry measured milliseconds, token counts, retries, invalid JSON counts and context size when available. Opening an existing example performs no inference.
+- Publishing a report, for example with `python -m bench report --profile quick` after a quick run, emits a `benchmark` trace versioned by the public run ID. Each publication creates a new trace. Check the [manifest](reports/latest/manifest.json) for coverage and completion before comparing runs.
+- Event metadata under `<source>.<mode>.<metric>` comes from `attempted.all` and includes TP, FP, FN, support, precision, recall and F1 when defined. For example, compare `synthetic.product.event` with `slices.synthetic.metrics.product.attempted.all.event` in the matching metrics file. `performance.<mode>` includes available sample counts, token counts, retries and latency in milliseconds. Missing values stay absent. Message text, prompts and model responses are excluded.
 
 ## Privacy and operations
 

@@ -6,7 +6,7 @@ The Compose stack runs Caddy, a single FastAPI worker, PostgreSQL and a private 
 
 Use a dedicated Linux host with Docker Engine, Compose v2, curl, Python 3.12, uv, and enough free disk for both images and weights. Point an authorized domain at the host. Open inbound TCP 80 and 443 to Caddy. Restrict administrative access separately. Do not expose port 8080, 8000, 5432 or Caddy's admin interface. All examples below assume the root of a trusted release checkout.
 
-1. Choose a release commit and record its hash. Inspect the packaged snapshots and public benchmark under reports/latest. Both are generated on the evaluation host. Only public synthetic data and safe aggregates belong there.
+1. Choose a release commit and record its hash. Inspect the packaged snapshots and review the benchmark separately under reports/latest. The web image excludes benchmark reports. Both are generated on the evaluation host. Only public synthetic data and safe aggregates belong there.
 2. Copy .env.example to .env, set permissions to 0600, set DOMAIN to the bare hostname and POSTGRES_PASSWORD to a unique URL-safe secret. Leave BOT_TOKEN empty unless a bot has been authorized. Compose constructs the container database URL and model address directly. Use a **dedicated** database. On restart the app clears transient import and run metadata because its in-memory content and sessions are gone.
 3. Retrieve the pinned GGUF. The host download checks its digest. Compose builds its own Ubuntu CPU server from the signed-off release digests in deploy/llama.Dockerfile. The weight bind mount must be a file readable by container UID 10001. Leave the directory private and never grant write access to the container.
 

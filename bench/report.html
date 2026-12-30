@@ -50,7 +50,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/" class="brand"><img src="/static/leaf.svg" width="32" height="32" alt="">Understory</a><a href="/demo/mixed">Вернуться к разбору ↗</a></div></header>
+<header><div class="wrap"><span class="brand">Understory</span></div></header>
 <main class="wrap">
 {% set smoke = manifest.profile=='smoke' %}
 {% set synth = slices.get('synthetic',{}) %}
@@ -66,7 +66,6 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
   <small>Включены отдельные проверки правил и модели. Завершённые отказы учтены. Данные на {{ manifest.updated_at[:19]|replace('T',' ') }} UTC.</small>
 </div>
 {% endif %}
-<a href="/benchmarks/development">Графики по версиям на выборке для разработки ↗</a>
 {% if smoke %}<p>Проверка правил на заданных событиях. Запросов к Qwen в режиме smoke нет.</p>
 {% elif manifest.profile=='dev' %}<p>Выборка для разработки. Эти истории использовались для настройки, независимой оценкой они не являются.</p>
 {% else %}<p>Сравниваем разбор по обращениям с простым правилом «один чат — одно обращение». У каждого источника своя задача и свой эталон.</p>{% endif %}
@@ -95,7 +94,6 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <div class="time"><time>10:30</time><span>Истёк срок ответа по переводу.</span></div>
 <div class="time warn"><time>10:47</time><span><b>Ответ по переводу задержался на 17 минут.</b></span></div>
 <p class="note">Если считать любой следующий ответ, задержка исчезнет из отчёта.</p>
-<p class="nav"><a href="/demo/mixed">Открыть анализ 50 сообщений ↗</a></p>
 </article></div>
 {% set stress=slices.get('long',{}).get('metrics',{}) %}
 {% set fifty=stress.get('product',{}).get('attempted',{}).get('length.50-99') %}
@@ -135,7 +133,7 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 {% if "due_fn" in eg.codes %}<p>Не удалось извлечь полную фразу со сроком из нужного обращения.</p>{% endif %}
 {% for key in ('commitment','repeat','rework') if key in eg %}<p>{{columns[key]}} · пропущено {{eg[key].fn}}, лишних {{eg[key].fp}}.</p>{% endfor %}
 <p class="note">{{eg.codes|join(' · ')}}</p></article>{% endif %}
-<p class="note">Случаи отказа и ошибки на каждом этапе доступны в <a href="/benchmarks/errors.jsonl" download>журнале без переписок</a>. Один пример может иметь несколько ошибок.</p></section>{% endif %}
+<p class="note">Случаи отказа и ошибки на каждом этапе доступны в <a href="errors.jsonl" download>журнале без переписок</a>. Один пример может иметь несколько ошибок.</p></section>{% endif %}
 <section><h2>От разбиения до вывода</h2>
 <p>Для каждого среза сравнивайте результаты на одной группе историй. У пустой выборки и неопределённой доли стоит прочерк.</p>
 {% for key,name in names.items() if key in slices and slices[key].metrics %}
@@ -212,6 +210,6 @@ header a:last-child{font-size:13px}main{padding-top:26px}article,details{padding
 <p>Запуск <code>{{manifest.run_id}}</code> · {{manifest.updated_at}}</p>
 {% if manifest.model.get("model") %}<p class="note">{{manifest.model.model}} · {{manifest.model.version}} · llama.cpp {{manifest.model.server}} · контекст {{manifest.model.context}}</p>{% endif %}
 <p class="note"><code>make bench-smoke</code> · <code>make benchmark</code> · <code>make bench-full</code> · <code>make report</code></p>
-<div class="resources">{% for file,title in [('manifest.json','Манифест'),('metrics.json','Метрики JSON'),('metrics.csv','Таблица CSV'),('errors.jsonl','Ошибки')] %}<a download href="/benchmarks/{{file}}">{{title}} ↓</a>{% endfor %}</div>
+<div class="resources">{% for file,title in [('manifest.json','Манифест'),('metrics.json','Метрики JSON'),('metrics.csv','Таблица CSV'),('errors.jsonl','Ошибки')] %}<a download href="{{file}}">{{title}} ↓</a>{% endfor %}</div>
 </section>
 </main></body></html>
